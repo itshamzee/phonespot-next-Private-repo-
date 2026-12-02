@@ -5,6 +5,10 @@ import {
   View,
   StyleSheet,
 } from "@react-pdf/renderer";
+import {
+  REPAIR_WARRANTY_RECEIPT_LINES,
+  REPAIR_WARRANTY_RECEIPT_TITLE,
+} from "@/lib/repairs/warranty-copy";
 import { THREE_FOR_TWO_LABEL } from "@/lib/lagersalg/three-for-two";
 
 /**
@@ -105,6 +109,19 @@ const styles = StyleSheet.create({
     marginTop: 6,
     textAlign: "center",
   },
+  warrantyTitle: {
+    fontSize: 8,
+    fontFamily: "Helvetica-Bold",
+    color: "#111",
+    marginTop: 8,
+    textAlign: "center",
+  },
+  warrantyLine: {
+    fontSize: 7,
+    color: "#333",
+    marginTop: 3,
+    textAlign: "center",
+  },
   footer: {
     marginTop: 10,
     alignItems: "center",
@@ -194,6 +211,11 @@ function lineCount(text: string, charsPerLine = 30): number {
  * a height (size: { width }), which hung every Kasse sale, so the receipt gets
  * an explicit height estimated generously from its content.
  */
+/** A paid repair on the receipt: prints the repair warranty certificate. */
+function hasRepairService(receipt: PosReceiptProps): boolean {
+  return receipt.items.some((item) => item.kind === "repair_service");
+}
+
 export function receiptHeight(receipt: PosReceiptProps): number {
   const credit = !!receipt.isCreditNote;
   let h = 24 + 60 + 4 * 14; // padding, header, dividers
@@ -210,6 +232,10 @@ export function receiptHeight(receipt: PosReceiptProps): number {
   if (credit && receipt.creditReason) h += 10 * lineCount(receipt.creditReason, 45) + 6;
   h += 3 * 26; // brugtmoms, warranty and deposit notices
   if (!credit && receipt.hasLagersalgItems) h += 26;
+  if (!credit && hasRepairService(receipt)) {
+    h += 20;
+    for (const line of REPAIR_WARRANTY_RECEIPT_LINES) h += 9 * lineCount(line, 60) + 3;
+  }
   h += 40; // footer
   return Math.ceil(h * 1.1);
 }
@@ -353,6 +379,18 @@ export function PosReceiptPDF({ receipt }: { receipt: PosReceiptProps }) {
           ) : receipt.items.some((item) => item.vatScheme === "regular" && !item.isDevice && !item.kind) ? (
             <Text style={styles.warrantyNotice}>2 års reklamationsret efter købeloven.</Text>
           ) : null)}
+
+        {/* Repair warranty certificate: the receipt is the customer's proof. */}
+        {!credit && hasRepairService(receipt) && (
+          <View>
+            <Text style={styles.warrantyTitle}>{REPAIR_WARRANTY_RECEIPT_TITLE}</Text>
+            {REPAIR_WARRANTY_RECEIPT_LINES.map((line) => (
+              <Text key={line} style={styles.warrantyLine}>
+                {line}
+              </Text>
+            ))}
+          </View>
+        )}
 
         {/* Lagersalg: sold as clearance, no return right; reklamationsret still applies. */}
         {!credit && receipt.hasLagersalgItems && (

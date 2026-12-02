@@ -37,3 +37,11 @@ export const REPAIR_WARRANTY_TERMS = [
     text: "Garantien er den samme, uanset om du afleverer enheden i butikken eller sender den ind med en gratis fragtlabel.",
   },
 ] as const;
+
+/** Garantibeviset på kvitteringen for en betalt reparation (kasse-PDF'en). */
+export const REPAIR_WARRANTY_RECEIPT_TITLE = "Garantibevis";
+export const REPAIR_WARRANTY_RECEIPT_LINES = [
+  "Livstidsgaranti på arbejde og dele på din reparation. Opstår den samme fejl igen på den del, vi har skiftet, reparerer vi den uden beregning, så længe du ejer enheden.",
+  "Batteriskift: 6 måneders garanti. Behandling af vandskade: 3 måneder. Husholdningsapparater: 12 måneder.",
+  "Garantien dækker ikke nye skader som fald, tryk eller væske. Gem kvitteringen, den er dit garantibevis.",
+] as const;

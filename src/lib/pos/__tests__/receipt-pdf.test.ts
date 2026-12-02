@@ -73,6 +73,25 @@ describe("PosReceiptPDF", () => {
     expect(pdf.subarray(0, 4).toString()).toBe("%PDF");
   }, 15000);
 
+  it("en betalt reparation får garantibevis på kvitteringen, på én side", async () => {
+    const r = receipt("Sag PS-2026-0195 · smartphone Samsung Galaxy S23 Ultra · Skærmskift (OEM)");
+    const text = textOf(createElement(PosReceiptPDF, { receipt: r }));
+    expect(text).toContain("Garantibevis");
+    expect(text).toContain("Livstidsgaranti på arbejde og dele");
+    expect(text).toContain("Batteriskift: 6 måneders garanti");
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const pdf = await renderToBuffer(createElement(PosReceiptPDF, { receipt: r }) as any);
+    expect(pdf.toString("latin1").match(/\/Type \/Page\b/g) ?? []).toHaveLength(1);
+  }, 15000);
+
+  it("intet garantibevis på varesalg, depositum eller kreditnota", () => {
+    const vare = { ...receipt("Cover"), items: [{ name: "Cover", quantity: 1, unitPrice: 9900, lineTotal: 9900, vatScheme: "regular" as const }] };
+    expect(textOf(createElement(PosReceiptPDF, { receipt: vare }))).not.toContain("Garantibevis");
+    const deposit = { ...receipt("Depositum"), items: [{ name: "Depositum", quantity: 1, unitPrice: 9900, lineTotal: 9900, vatScheme: "regular" as const, kind: "deposit" as const }] };
+    expect(textOf(createElement(PosReceiptPDF, { receipt: deposit }))).not.toContain("Garantibevis");
+    expect(textOf(createElement(PosReceiptPDF, { receipt: { ...receipt("Reparation"), isCreditNote: true } }))).not.toContain("Garantibevis");
+  });
+
   it("keeps a long receipt on one page", async () => {
     const long = receipt("x");
     long.items = Array.from({ length: 25 }, (_, i) => ({

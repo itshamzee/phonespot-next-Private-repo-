@@ -597,8 +597,9 @@ export function IntakeReceiptDocument({ data }: { data: IntakeReceiptData }) {
           <View style={styles.termsSection}>
             <Text style={styles.termsTitle}>Vilkår og betingelser</Text>
             <Text style={styles.termsText}>
-              1. PhoneSpot yder 3 måneders garanti på alle reparationer,
-              medmindre andet er aftalt.
+              1. PhoneSpot yder livstidsgaranti på arbejde og dele på reparationer.
+              Batteriskift har 6 måneders garanti, behandling af vandskade 3
+              måneder og husholdningsapparater 12 måneder.
             </Text>
             <Text style={styles.termsText}>
               2. Enheder der ikke afhentes inden 30 dage efter færdigmelding,
