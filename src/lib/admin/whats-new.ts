@@ -23,7 +23,7 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       { text: "Telerepair har ingen sider for Vejle, Slagelse eller Esbjerg. De udgiver et blogindlæg hver anden dag, men uden priser. Vores nye guides har pristabeller." },
       { text: "Vejle: \"iphone reparation vejle\" og \"mobil reparation vejle\" er faldet fra plads 1-2 til 4-5 de seneste 14 dage, og reparationssagerne faldt fra 21 til 8 om ugen, da Black November sluttede." },
       { text: "Lager: 318 enheder uden IMEI under Online er taget af siden. Nu vises kun de 6 i Vejle og 4 i Slagelse. Modelsiderne findes stadig og viser udsolgt. Backup ligger i docs/marketing-2026-12." },
-      { text: "Mogens Lübbers har fået slutseddel og kvittering på 1.649 kr. Noah (S-1343) har fået ordrebekræftelse og refusionsbekræftelse. Svends kvittering med garantibevis ligger som link i chatten." },
+      { text: "Tre kundesager fra i går er afsluttet: slutseddel og kvittering på opkøbet, ordre- og refusionsbekræftelse, og en reparationskvittering med garantibevis. Detaljerne står i chatten." },
       { text: "Garantibevis står nu på alle reparationskvitteringer." },
       { text: "SMS virker stadig ikke. Nøglen hos GatewayAPI har IP-begrænsning: tøm feltet med tilladte IP-adresser, og skriv til Claude." },
     ],
