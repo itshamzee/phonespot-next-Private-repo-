@@ -96,6 +96,11 @@ ${[...storeLines(), ...upcomingStoreLines()].join("\n\n")}
 - [Hvad er refurbished?](${SITE}/blog/hvad-er-refurbished): refurbished vs. brugt, standerne P/A/B/C, originale dele, tjekliste ved modtagelse
 - [Køb brugt iPhone: det skal du tjekke](${SITE}/blog/koeb-brugt-iphone) · [Bedste refurbished iPhone 2026](${SITE}/blog/bedste-refurbished-iphone-2026) · [Refurbished iPad](${SITE}/blog/refurbished-ipad-guide)
 - [Black Friday iPhone 2026](${SITE}/blog/black-friday-iphone-2026): danske nypriser, hvordan du tjekker en førpris, ny eller brugt
+- [Hvad koster skærmskift på iPhone?](${SITE}/blog/iphone-skaermskift-pris): pristabel for iPhone 11 til 17 i Budget, OEM og Original · [Bagglas på iPhone](${SITE}/blog/iphone-bagglas-smadret-pris) · [iPhone lader ikke](${SITE}/blog/iphone-lader-ikke-opladerstik): 7 tjek og pris på nyt ladestik
+- [Hvad koster skærmskift på Samsung Galaxy?](${SITE}/blog/samsung-skaermskift-pris): priser for S22 til S25 og A-serien · [Smadret iPad-skærm](${SITE}/blog/ipad-skaerm-smadret-pris): pris pr. model, glas eller hel skærm
+- [Stick drift på PS5- og Xbox-controller](${SITE}/blog/stick-drift-controller-reparation): hvad det er, hvad du selv kan prøve, og pris på reparation
+- [Hurtig start virker ikke på iPhone](${SITE}/blog/hurtig-start-iphone-virker-ikke): 8 løsninger · [Nulstil iPhone før salg](${SITE}/blog/nulstil-iphone-foer-salg): aktiveringslås, Find min og sikkerhedskopi trin for trin
+- [iPhone 17 vs iPhone 16](${SITE}/blog/iphone-17-vs-iphone-16-sammenligning): forskelle side om side · [Brugt iPhone i julegave](${SITE}/blog/refurbished-iphone-i-julegave): modelvalg og tjekliste
 - [Hvad er din brugte iPhone værd?](${SITE}/blog/hvad-er-din-brugte-iphone-vaerd) · [Sælg iPhone med ødelagt skærm](${SITE}/blog/saelg-iphone-med-oedelagt-skaerm)
 - [Hvornår skal iPhone-batteriet skiftes?](${SITE}/blog/hvornaar-skifte-batteri-iphone) · [Hvad koster MacBook-reparation?](${SITE}/blog/hvad-koster-macbook-reparation) · [MacBook-batteriskift](${SITE}/blog/macbook-batteriskift-guide)
 - Hver reparationsside pr. model (fx ${SITE}/reparation/iphone/iphone-15) starter med et kort svar: pris på skærm- og batteriskift, tid og garanti, efterfulgt af hele prislisten og en FAQ.
