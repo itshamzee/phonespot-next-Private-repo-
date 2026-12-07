@@ -318,6 +318,8 @@ interface IntakeReceiptData {
   customerType: string;
   companyName?: string;
   cvr?: string;
+  /** Erhvervskunde: adresse, EAN og kontaktperson, når de kendes. */
+  businessExtraLines?: string[];
   deviceBrand: string;
   deviceModel: string;
   serialNumber?: string;
@@ -557,6 +559,11 @@ export function IntakeReceiptDocument({ data }: { data: IntakeReceiptData }) {
                       {data.companyName}
                       {data.cvr ? ` (${data.cvr})` : ""}
                     </Text>
+                    {(data.businessExtraLines ?? []).map((line) => (
+                      <Text key={line} style={styles.fieldValue}>
+                        {line}
+                      </Text>
+                    ))}
                   </View>
                 ) : null}
               </View>

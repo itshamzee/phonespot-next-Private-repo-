@@ -1,3 +1,4 @@
+import { BUSINESS_CUSTOMER_COLUMNS, customerBusinessLines } from "@/lib/customers/business";
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@/lib/supabase/client";
 import {
@@ -25,7 +26,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     .select(
       `id, order_number, status, total, subtotal, discount_amount, bundle_discount_amount, shipping_cost,
        brugtmoms_total, created_at, confirmed_at, shipping_address, shipping_method, notes, location_id, legal_name, legal_cvr,
-       customer:customers(name, email, phone),
+       customer:customers(name, email, phone, ${BUSINESS_CUSTOMER_COLUMNS}),
        order_items(id, item_type, device_id, sku_product_id, quantity, unit_price, total_price, discount_amount, purchase_price, vat_scheme, upgrade_details, battery_upgrade)`,
     )
     .eq("id", id)
@@ -74,6 +75,17 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     delete rest.attributes;
     return { ...rest, lagersalg: lagersalg[row.id] ?? false };
   });
+
+  // Erhvervskunde: færdige linjer (firma, CVR, adresse, EAN, kontaktperson). Det rå CVR-opslag sendes ikke ud.
+  const rawCustomer = (publicOrder as { customer?: unknown }).customer;
+  const customerRow = (Array.isArray(rawCustomer) ? rawCustomer[0] : rawCustomer) as
+    | (Record<string, unknown> & { name?: string | null })
+    | null
+    | undefined;
+  if (customerRow) {
+    const { name, email, phone } = customerRow;
+    (publicOrder as { customer?: unknown }).customer = { name, email, phone, business_lines: customerBusinessLines(customerRow) };
+  }
 
   return NextResponse.json(
     { order: publicOrder, devices: devices.data ?? [], skus: publicSkus, boxes },

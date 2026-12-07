@@ -3,12 +3,15 @@ import { createElement } from "react";
 import { createServerClient } from "@/lib/supabase/client";
 import { generateWarrantyQR } from "./qr";
 import { WarrantyPDF } from "./pdf";
+import { BUSINESS_CUSTOMER_COLUMNS, customerBusinessLines } from "@/lib/customers/business";
 
 type GenerateWarrantyInput = {
   orderId: string;
   deviceId: string;
   customerId: string | null;
   customerName: string;
+  /** Erhvervskunde: firmanavn, CVR m.m. (customers/business.ts). */
+  customerBusinessLines?: string[];
   deviceModel: string;
   serialNumber: string | null;
   imei: string | null;
@@ -79,6 +82,7 @@ export async function generateWarranty(
       storage: input.storage,
       color: input.color,
       customerName: input.customerName,
+      customerBusinessLines: input.customerBusinessLines,
       purchaseDate: input.purchaseDate,
       expiryDate: expiryDate.toISOString(),
       qrCodeDataUrl: qrDataUrl,
@@ -131,7 +135,7 @@ export async function generateWarrantiesForOrder(orderId: string): Promise<Gener
       id,
       customer_id,
       created_at,
-      customers ( name ),
+      customers ( name, ${BUSINESS_CUSTOMER_COLUMNS} ),
       order_items (
         item_type,
         device_id,
@@ -153,7 +157,9 @@ export async function generateWarrantiesForOrder(orderId: string): Promise<Gener
     throw new Error(`Order not found: ${orderId}`);
   }
 
-  const customerName = (order.customers as unknown as { name: string } | null)?.name || "Kunde";
+  const customerRow = order.customers as unknown as ({ name: string } & Parameters<typeof customerBusinessLines>[0]) | null;
+  const customerName = customerRow?.name || "Kunde";
+  const businessLines = customerBusinessLines(customerRow);
   const results: GenerateWarrantyResult[] = [];
 
   for (const item of order.order_items as unknown as Array<{
@@ -185,6 +191,7 @@ export async function generateWarrantiesForOrder(orderId: string): Promise<Gener
       deviceId: item.device_id,
       customerId: order.customer_id,
       customerName,
+      customerBusinessLines: businessLines,
       deviceModel: item.devices.product_templates?.display_name || "Ukendt enhed",
       serialNumber: item.devices.serial_number,
       imei: item.devices.imei,

@@ -172,6 +172,8 @@ export type PosReceiptProps = {
   /** Fallback label for legacy sales without payment lines. */
   legacyPaymentLabel?: string;
   customerName?: string;
+  /** Erhvervskunde: firmanavn, CVR, adresse, EAN, kontaktperson (se customers/business.ts). */
+  customerBusinessLines?: string[];
   hasBrugtmomsItems: boolean;
   hasRegularVatItems: boolean;
   /** Any lagersalgsvare on the sale: prints the no-return notice (not on credit notes). */
@@ -220,6 +222,7 @@ export function receiptHeight(receipt: PosReceiptProps): number {
   const credit = !!receipt.isCreditNote;
   let h = 24 + 60 + 4 * 14; // padding, header, dividers
   h += 13 * (3 + (credit && receipt.originalReceiptNumber ? 1 : 0) + (receipt.customerName ? 1 : 0));
+  for (const line of receipt.customerBusinessLines ?? []) h += 13 * lineCount(line);
   for (const item of receipt.items) {
     h += 11 * lineCount(`${item.name}${item.grade ? ` (${item.grade})` : ""}`) + 2;
     if (Math.abs(item.quantity) > 1) h += 11;
@@ -273,6 +276,11 @@ export function PosReceiptPDF({ receipt }: { receipt: PosReceiptProps }) {
         {receipt.customerName && (
           <Text style={styles.receiptNumber}>Kunde: {receipt.customerName}</Text>
         )}
+        {(receipt.customerBusinessLines ?? []).map((line) => (
+          <Text key={line} style={styles.receiptNumber}>
+            {line}
+          </Text>
+        ))}
 
         <View style={styles.divider} />
 

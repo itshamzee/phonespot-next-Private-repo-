@@ -9,6 +9,18 @@ import type { IntakeReceiptDevice } from "@/lib/pdf/intake-receipt";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { legalEntityForStoreSlug } from "@/lib/legal-entity-server";
 import { loadReceiptMoney } from "@/lib/repairs/receipt";
+import { BUSINESS_CUSTOMER_COLUMNS, businessDetails, type BusinessDetails } from "@/lib/customers/business";
+
+/** Adresse, EAN og kontaktperson til beviset (firmanavn og CVR står i deres eget felt). */
+function businessExtraLines(details: BusinessDetails | null, customerName: string | null | undefined): string[] {
+  if (!details) return [];
+  const lines: string[] = [];
+  if (details.address) lines.push(details.address);
+  if (details.ean) lines.push(`EAN: ${details.ean}`);
+  const shown = (customerName ?? "").trim().toLowerCase();
+  if (details.contactPerson && details.contactPerson.toLowerCase() !== shown) lines.push(`Att.: ${details.contactPerson}`);
+  return lines;
+}
 
 type ChecklistRows = { label: string; status: "ok" | "fejl" | "ikke_relevant"; note: string; photo_url: string | null }[];
 
@@ -121,6 +133,7 @@ export async function GET(
         customerType: customer?.type ?? "privat",
         companyName: customer?.company_name ?? undefined,
         cvr: customer?.cvr ?? undefined,
+        businessExtraLines: businessExtraLines(businessDetails(customer), customer?.name ?? ticket.customer_name),
         deviceBrand: device?.brand ?? "",
         deviceModel: device?.model ?? ticket.device_model,
         serialNumber: device?.serial_number ?? undefined,
@@ -182,6 +195,19 @@ export async function POST(
     return NextResponse.json({ error: "Sag ikke fundet" }, { status: 404 });
   }
 
+  // Udskrift fra sagssiden sender ikke firmaoplysninger med: hent dem fra sagens kunde.
+  let business: BusinessDetails | null = null;
+  if (ticket.customer_id) {
+    const { data: customerRow } = await supabase
+      .from("customers")
+      .select(BUSINESS_CUSTOMER_COLUMNS)
+      .eq("id", ticket.customer_id)
+      .maybeSingle();
+    business = businessDetails(customerRow);
+  }
+  const companyName = body.companyName || business?.companyName;
+  const cvr = body.cvr || business?.cvr || undefined;
+
   const money = await loadReceiptMoney(supabase, ticketId, ticket);
   const legalEntity = await legalEntityForStoreSlug((ticket.store_id as string | null) ?? null);
   const wantsGroup = Array.isArray(body.devices) && body.devices.length > 1;
@@ -199,9 +225,10 @@ export async function POST(
         customerName: body.customerName,
         customerPhone: body.customerPhone,
         customerEmail: body.customerEmail,
-        customerType: body.companyName ? "erhverv" : "privat",
-        companyName: body.companyName,
-        cvr: body.cvr,
+        customerType: companyName ? "erhverv" : "privat",
+        companyName,
+        cvr,
+        businessExtraLines: businessExtraLines(business, body.customerName),
         deviceBrand: body.deviceBrand,
         deviceModel: body.deviceModel,
         serialNumber: body.serialNumber,

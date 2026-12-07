@@ -1,4 +1,5 @@
 import { renderToBuffer } from "@react-pdf/renderer";
+import { BUSINESS_CUSTOMER_COLUMNS, customerBusinessLines } from "@/lib/customers/business";
 import { createElement } from "react";
 import { createServerClient } from "@/lib/supabase/client";
 import { PosReceiptPDF, type PosReceiptProps } from "./receipt-pdf";
@@ -57,7 +58,7 @@ export async function loadReceiptProps(orderId: string): Promise<PosReceiptProps
       ? supabase.from("staff").select("name").eq("id", order.staff_id).maybeSingle()
       : Promise.resolve({ data: null }),
     order.customer_id
-      ? supabase.from("customers").select("name").eq("id", order.customer_id).maybeSingle()
+      ? supabase.from("customers").select(`name, ${BUSINESS_CUSTOMER_COLUMNS}`).eq("id", order.customer_id).maybeSingle()
       : Promise.resolve({ data: null }),
     order.original_order_id
       ? supabase.from("orders").select("order_number, receipt_number").eq("id", order.original_order_id).maybeSingle()
@@ -142,6 +143,7 @@ export async function loadReceiptProps(orderId: string): Promise<PosReceiptProps
     payments,
     legacyPaymentLabel: order.payment_method ? (LEGACY_LABELS[order.payment_method] ?? order.payment_method) : undefined,
     customerName: customer.data?.name,
+    customerBusinessLines: customerBusinessLines(customer.data),
     hasBrugtmomsItems: receiptItems.some((r) => r.vatScheme === "brugtmoms"),
     hasRegularVatItems: receiptItems.some((r) => r.vatScheme === "regular"),
     hasLagersalgItems: receiptItems.some((r) => r.lagersalg),

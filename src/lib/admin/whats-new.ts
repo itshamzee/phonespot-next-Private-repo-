@@ -12,6 +12,17 @@ export interface WhatsNewEntry {
 
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    id: "2026-12-07-erhverv-dokumenter",
+    date: "2026-12-07",
+    title: "Erhvervskunder står på kvitteringen",
+    items: [
+      { text: "Når kunden på salget er en erhvervskunde, står firmanavn og CVR-nummer nu på kvitteringen og kreditnotaen, også når den sendes på mail eller sms." },
+      { text: "Det samme gælder faktura, pakkeliste, garantibevis og indleveringsbevis. EAN-nummer, kontaktperson og firmaets adresse kommer med, når de er udfyldt på kunden." },
+      { text: "I kassen kan du søge kunden frem på firmanavn eller CVR-nummer under Tilføj kunde. Vælg kunden, før du tager betaling, så kommer oplysningerne med." },
+      { text: "Gamle kvitteringer får også firmaoplysningerne, når de udskrives igen." },
+    ],
+  },
+  {
     id: "2026-12-03-nat",
     date: "2026-12-03",
     ownerOnly: true,

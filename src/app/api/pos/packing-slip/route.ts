@@ -1,3 +1,4 @@
+import { BUSINESS_CUSTOMER_COLUMNS, customerBusinessLines } from "@/lib/customers/business";
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { BRAND } from "@/lib/email/brand";
@@ -42,7 +43,7 @@ export async function GET(req: NextRequest) {
       id, order_number, status, total, subtotal, shipping_cost, discount_amount, bundle_discount_amount,
       shipping_method, shipping_address, tracking_number, tracking_url,
       notes, created_at, confirmed_at, location_id,
-      customer:customers(name, email, phone),
+      customer:customers(name, email, phone, ${BUSINESS_CUSTOMER_COLUMNS}),
       order_items(id, item_type, device_id, sku_product_id, quantity, unit_price, total_price, discount_amount, battery_upgrade)
     `)
     .eq("id", orderId)
@@ -58,6 +59,10 @@ export async function GET(req: NextRequest) {
   }
 
   const customer = order.customer as any;
+  const escapeHtml = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const businessHtml = customerBusinessLines(Array.isArray(customer) ? customer[0] : customer)
+    .map((line, i) => `<div${i === 0 ? ' style="font-weight:600;"' : ""}>${escapeHtml(line)}</div>`)
+    .join("");
   const addr = (order.shipping_address || {}) as Record<string, any>;
   const items = (order.order_items || []) as any[];
   // 36-month warranty applies to graded refurbished devices only, not
@@ -354,7 +359,8 @@ export async function GET(req: NextRequest) {
     <div style="flex:1;">
       <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#1A3D2E;margin-bottom:8px;">Bestilt af</div>
       <div style="font-size:14px;line-height:1.6;">
-        <div style="font-weight:600;">${customer?.name || "—"}</div>
+        ${businessHtml}
+        <div style="font-weight:${businessHtml ? 400 : 600};">${customer?.name || "—"}</div>
         ${customer?.email ? `<div style="color:#6b7280;">${customer.email}</div>` : ""}
         ${customer?.phone ? `<div style="color:#6b7280;">${customer.phone}</div>` : ""}
       </div>

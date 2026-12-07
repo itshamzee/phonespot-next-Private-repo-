@@ -84,7 +84,7 @@ export function CartPanel(p: Props) {
         <b className="text-base">Kurv</b>
         {p.customer ? (
           <span className="flex items-center gap-2 text-sm">
-            <span className="max-w-[180px] truncate font-semibold">{p.customer.name}</span>
+            <span className="max-w-[180px] truncate font-semibold">{p.customer.company_name || p.customer.name}</span>
             <button type="button" onClick={p.onClearCustomer} className="text-[#5E6A63] hover:text-[#15211B]" aria-label="Fjern kunde">
               Fjern
             </button>

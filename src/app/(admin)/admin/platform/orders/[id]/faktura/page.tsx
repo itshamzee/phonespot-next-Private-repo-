@@ -28,7 +28,7 @@ interface OrderData {
   /** Seller snapshot taken when the order was created; null on older orders. */
   legal_name: string | null;
   legal_cvr: string | null;
-  customer: { name: string; email: string; phone: string | null } | null;
+  customer: { name: string; email: string; phone: string | null; business_lines?: string[] } | null;
   order_items: Array<{
     id: string;
     item_type: string;
@@ -187,7 +187,10 @@ export default function FakturaPage() {
           </div>
           <div style={{ flex: 1 }}>
             <div style={{ fontSize: 11, fontWeight: "bold", textTransform: "uppercase" as const, color: "#999", marginBottom: 6 }}>Til</div>
-            <div style={{ fontWeight: "bold" }}>{customer?.name || "—"}</div>
+            {(customer?.business_lines ?? []).map((line: string, i: number) => (
+              <div key={line} style={i === 0 ? { fontWeight: "bold" } : undefined}>{line}</div>
+            ))}
+            <div style={{ fontWeight: customer?.business_lines?.length ? "normal" : "bold" }}>{customer?.name || "—"}</div>
             <div>{customer?.email || "—"}</div>
             {customer?.phone && <div>{customer.phone}</div>}
             {addr.line1 && <div>{addr.line1}</div>}

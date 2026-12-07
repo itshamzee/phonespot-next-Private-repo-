@@ -551,7 +551,15 @@ export function DiscountDialog({
 /*  Customer                                                           */
 /* ------------------------------------------------------------------ */
 
-export type CustomerPick = { id: string; name: string; phone: string | null; email: string | null };
+export type CustomerPick = {
+  id: string;
+  name: string;
+  phone: string | null;
+  email: string | null;
+  /** Erhvervskunde: står på kvitteringen sammen med CVR. */
+  company_name?: string | null;
+  cvr?: string | null;
+};
 
 export function CustomerDialog({ onPick, onClose }: { onPick: (c: CustomerPick) => void; onClose: () => void }) {
   const supabase = useMemo(() => createBrowserClient(), []);
@@ -567,8 +575,10 @@ export function CustomerDialog({ onPick, onClose }: { onPick: (c: CustomerPick) 
     const t = setTimeout(async () => {
       const { data } = await supabase
         .from("customers")
-        .select("id, name, email, phone")
-        .or(`name.ilike.%${term}%,email.ilike.%${term}%,phone.ilike.%${term}%`)
+        .select("id, name, email, phone, company_name, cvr")
+        .or(
+          `name.ilike.%${term}%,email.ilike.%${term}%,phone.ilike.%${term}%,company_name.ilike.%${term}%,cvr.ilike.%${term}%`,
+        )
         .limit(8);
       if (mine !== seq.current) return;
       setRows((data ?? []) as CustomerPick[]);
@@ -585,7 +595,7 @@ export function CustomerDialog({ onPick, onClose }: { onPick: (c: CustomerPick) 
         autoFocus
         value={q}
         onChange={(e) => setQ(e.target.value)}
-        placeholder="Navn, telefon eller e-mail"
+        placeholder="Navn, firma, CVR, telefon eller e-mail"
         aria-label="Søg kunde"
         className={fieldClass}
       />
@@ -594,6 +604,12 @@ export function CustomerDialog({ onPick, onClose }: { onPick: (c: CustomerPick) 
           <li key={r.id}>
             <button type="button" onClick={() => onPick(r)} className="flex w-full flex-col items-start py-2.5 text-left hover:bg-[#F5F6F4]">
               <span className="text-sm font-semibold text-[#15211B]">{r.name}</span>
+              {r.company_name ? (
+                <span className="text-xs font-medium text-[#15211B]">
+                  {r.company_name}
+                  {r.cvr ? ` · CVR ${r.cvr}` : ""}
+                </span>
+              ) : null}
               <span className="text-xs text-[#5E6A63]">{[r.phone, r.email].filter(Boolean).join(" · ")}</span>
             </button>
           </li>

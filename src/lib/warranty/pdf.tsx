@@ -118,6 +118,8 @@ type WarrantyPDFProps = {
   storage: string | null;
   color: string | null;
   customerName: string;
+  /** Erhvervskunde: firmanavn, CVR m.m. */
+  customerBusinessLines?: string[];
   purchaseDate: string;
   expiryDate: string;
   qrCodeDataUrl: string;
@@ -198,6 +200,12 @@ export function WarrantyPDF(props: WarrantyPDFProps) {
             <Text style={styles.label}>Kunde:</Text>
             <Text style={styles.value}>{props.customerName}</Text>
           </View>
+          {(props.customerBusinessLines ?? []).map((line, i) => (
+            <View style={styles.row} key={line}>
+              <Text style={styles.label}>{i === 0 ? "Firma:" : ""}</Text>
+              <Text style={styles.value}>{line}</Text>
+            </View>
+          ))}
           <View style={styles.row}>
             <Text style={styles.label}>Købsdato:</Text>
             <Text style={styles.value}>{formatDate(props.purchaseDate)}</Text>

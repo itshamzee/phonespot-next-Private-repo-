@@ -133,3 +133,28 @@ describe("PosReceiptPDF", () => {
     expect(plain).not.toContain("Lagersalg 3 for 2");
   });
 });
+
+describe("erhvervskunde på kvitteringen", () => {
+  const business = ["Murer Hansen ApS", "CVR: 12345678", "Havnegade 1, 7100 Vejle"];
+
+  it("skriver firmanavn og CVR under kunden", () => {
+    const text = textOf(createElement(PosReceiptPDF, { receipt: { ...receipt("Skærmskift"), customerBusinessLines: business } }));
+    expect(text).toContain("Kunde: Søren");
+    expect(text).toContain("Murer Hansen ApS");
+    expect(text).toContain("CVR: 12345678");
+  });
+
+  it("giver siden plads til de ekstra linjer og kan stadig tegnes", async () => {
+    const plain = receipt("Skærmskift");
+    const withBusiness = { ...plain, customerBusinessLines: business };
+    expect(receiptHeight(withBusiness)).toBeGreaterThan(receiptHeight(plain));
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const buffer = await renderToBuffer(createElement(PosReceiptPDF, { receipt: withBusiness }) as any);
+    expect(buffer.length).toBeGreaterThan(1000);
+  });
+
+  it("ændrer intet for privatkunder", () => {
+    const text = textOf(createElement(PosReceiptPDF, { receipt: receipt("Skærmskift") }));
+    expect(text).not.toContain("CVR: 12345678");
+  });
+});
