@@ -6,6 +6,7 @@ import { FormField } from "@/components/ui/form-field";
 import { normalizeStoreId } from "@/lib/stores";
 import { getAttribution, normalizeTrackStore, trackLead } from "@/lib/tracking/events";
 import { COMPANY_EMAIL, STORES } from "@/lib/store-config";
+import { LEGAL_LINE } from "@/lib/company";
 import styles from "@/components/ui/information.module.css";
 
 type Status = "idle" | "submitting" | "success" | "error";
@@ -96,6 +97,7 @@ export default function KontaktPage() {
                   <div className={styles.actions}><Link href={`/butik/${store.slug}`} className={styles.textLink}>Se {store.city} →</Link><a href={store.googleMapsUrl} target="_blank" rel="noopener noreferrer" className={styles.textLink}>Find vej →</a></div>
                 </div>)}</div>
                 <p className="mt-5! text-sm">Vi bestræber os på at svare inden for 24 timer på hverdage.</p>
+                <p className="mt-3! text-sm text-[#626a65]">PhoneSpot drives af {LEGAL_LINE}</p>
               </div>
             </aside>
           </div>
