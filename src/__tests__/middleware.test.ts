@@ -22,7 +22,11 @@ vi.mock("@/lib/supabase/middleware", () => ({
   }),
 }));
 
-vi.mock("@/lib/auth/require-staff", () => ({
+// staffMayUse is the real one: it is the pure role rule (praktikant-rollen) the
+// cookie path depends on, and a mock that leaves it out makes the gate throw
+// and fail closed with 401 for every staff cookie session.
+vi.mock("@/lib/auth/require-staff", async (importOriginal) => ({
+  staffMayUse: (await importOriginal<typeof import("@/lib/auth/require-staff")>()).staffMayUse,
   requireStaff: vi.fn(async () => bearerStaff),
   lookupStaffByAuthId: vi.fn(async () => {
     if (staffLookupThrows) throw new Error("staff lookup failed: boom");
@@ -149,6 +153,20 @@ describe("staff callers", () => {
     const res = await middleware(req("/api/platform/devices"));
     expect(res.status).toBe(200);
     expect(res.headers.get("x-middleware-next")).toBe("1");
+  });
+
+  it("denies a praktikant (intern) cookie session outside hurtig-optagelsen with 403", async () => {
+    cookieUser = { id: "user-2" };
+    staffRow = { id: "staff-2", role: "intern", name: null, email: null };
+    const res = await middleware(req("/api/platform/devices"));
+    expect(res.status).toBe(403);
+  });
+
+  it("lets a praktikant (intern) cookie session use hurtig-optagelsens routes", async () => {
+    cookieUser = { id: "user-2" };
+    staffRow = { id: "staff-2", role: "intern", name: null, email: null };
+    const res = await middleware(req("/api/admin/accessories/by-ean?ean=1"));
+    expect(res.status).toBe(200);
   });
 
   it("passes through with a staff bearer token (staffFetch)", async () => {
