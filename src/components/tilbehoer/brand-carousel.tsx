@@ -42,8 +42,10 @@ export function BrandCarousel() {
     </div>
     <div className={styles.brandRail} ref={rail} id="accessory-brands" onScroll={updateEdges}>
       {brands.map(brand => <button key={brand.slug} type="button" className={styles.brandChoice} aria-label={`Vælg ${brand.label}`} aria-pressed={selectedBrand === brand.slug} aria-controls="brand-model-choice" onClick={() => { setSelectedBrand(brand.slug); setModel(""); }}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={brand.slug === "google" ? "/images/brands/google-color.png" : `/images/brands/${brand.slug}.svg`} alt="" width="116" height="60" loading="lazy" data-brand={brand.slug} />
+        {/* Apple vises med produktnavne i tekst: Apple-logoet må ikke bruges af uafhængige forhandlere. */}
+        {brand.slug === "apple" ? <strong className={styles.brandWordmark} aria-hidden="true">iPhone · iPad</strong> :
+        /* eslint-disable-next-line @next/next/no-img-element */
+        <img src={brand.slug === "google" ? "/images/brands/google-color.png" : `/images/brands/${brand.slug}.svg`} alt="" width="116" height="60" loading="lazy" data-brand={brand.slug} />}
         <span>{brand.label}<span aria-hidden="true">↗</span></span>
       </button>)}
     </div>

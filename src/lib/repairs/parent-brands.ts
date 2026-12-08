@@ -21,7 +21,8 @@ export const PARENT_BRAND_MAP: Record<string, string> = {
 };
 
 export const PARENT_BRAND_META: Record<string, { name: string; logo?: string }> = {
-  apple: { name: "Apple", logo: "/images/brands/apple.svg" },
+  // Intet Apple-logo: Apples retningslinjer tillader kun navnet i tekst hos uafhængige værksteder.
+  apple: { name: "Apple" },
   samsung: { name: "Samsung", logo: "/images/brands/samsung.svg" },
   google: { name: "Google", logo: "/images/brands/google.svg" },
   oneplus: { name: "OnePlus", logo: "/images/brands/oneplus.svg" },

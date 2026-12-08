@@ -33,7 +33,8 @@
 .brandChoice[aria-pressed="true"]{border-bottom-color:#1a3d2e;background:#eef1e9}
 .brandChoice>img{display:block;object-fit:contain;width:80px;height:40px;margin:0 auto 8px}
 .brandChoice>img[data-brand="samsung"]{object-fit:cover}
-.brandChoice>img[data-brand="apple"],.brandChoice>img[data-brand="oneplus"],.brandChoice>img[data-brand="huawei"]{width:28px}
+.brandWordmark{display:block;height:40px;line-height:40px;margin:0 auto 8px;text-align:center;font-size:17px;font-weight:600;letter-spacing:-.01em;white-space:nowrap}
+.brandChoice>img[data-brand="oneplus"],.brandChoice>img[data-brand="huawei"]{width:28px}
 .brandChoice>span{display:flex;justify-content:space-between;gap:12px;font-size:12px}
 .brandModel{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:18px 0 0}
 .brandModel label{font-size:14px;font-weight:500}
