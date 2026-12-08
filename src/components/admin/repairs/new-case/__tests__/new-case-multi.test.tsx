@@ -3,6 +3,11 @@ import { cleanup, configure, fireEvent, render, screen, waitFor, within } from "
 
 // Debounce + stor DOM gør første render langsom, når hele suiten kører parallelt.
 configure({ asyncUtilTimeout: 5000 });
+// Hver test bygger en sag med en eller to enheder via rigtige debounce-timere og
+// rolleopslag i en stor DOM: 3-4 s alene, og over standardgrænsen på 5 s, når
+// hele suiten kører. En findBy-ventetid på 5 s må heller ikke være lig med
+// testens egen grænse, ellers ses aldrig den rigtige fejl.
+vi.setConfig({ testTimeout: 15_000 });
 
 vi.mock("@/components/admin/shell/store-scope-context", () => ({
   useStoreScope: () => ({

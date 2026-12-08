@@ -172,7 +172,11 @@ describe("vurderingsanmodning", () => {
     ).toBeInTheDocument();
     expect(next()).toBeEnabled();
   });
-  it("bevarer to enheders særskilte stand, lagerplads og RAM i butikspayload", async () => {
+  // Testen går hele formularen igennem for to enheder: ca. 40 rolleopslag i
+  // hele dokumentet. Hvert koster 0,1-0,3 s i jsdom 28 (tilgængelighedstjekket
+  // kalder getComputedStyle på alle elementer), så den tager 5-6 s alene og
+  // ramte standardgrænsen på 5 s. Derfor en rummeligere grænse for netop den.
+  it("bevarer to enheders særskilte stand, lagerplads og RAM i butikspayload", { timeout: 15_000 }, async () => {
     render(<SellDeviceWizard />);
     custom();
     fireEvent.click(screen.getByRole("button", { name: "128GB" }));

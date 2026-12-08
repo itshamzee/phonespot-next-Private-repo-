@@ -12,6 +12,10 @@ afterEach(cleanup);
 
 const BANNED = [/foxway/i, /dropship/i, /panserglas/i, /certificerede teknikere/i, /30\+ tests/i, /esbjerg/i, /original kasse/i];
 const params = (model: string) => ({ params: Promise.resolve({ model }) });
+// De to sidste tests renderer hele siden for hver eneste model (listen vokser
+// med hver ny iPhone): ca. 2,5 s alene og over standardgrænsen på 5 s, når hele
+// suiten kører samtidig.
+const ALL_PAGES_TIMEOUT = 15_000;
 
 describe("iPhone-sider under /saelg-din-enhed/iphone/[model]", () => {
   // Ejerbeslutning 2026-11-13: vi køber iPhone 8, X, XR og XS igen. iPhone 7 og ældre er stadig ude.
@@ -43,7 +47,7 @@ describe("iPhone-sider under /saelg-din-enhed/iphone/[model]", () => {
     await expect(Page(params("iphone-7"))).rejects.toThrow();
   });
 
-  it("viser en H1, FAQ der matcher JSON-LD, og ingen priser eller forbudte ord", async () => {
+  it("viser en H1, FAQ der matcher JSON-LD, og ingen priser eller forbudte ord", { timeout: ALL_PAGES_TIMEOUT }, async () => {
     for (const page of IPHONE_SELL_PAGES) {
       const { container, unmount } = render(await Page(params(page.slug)));
       expect(container.querySelectorAll("h1"), page.slug).toHaveLength(1);
@@ -61,7 +65,7 @@ describe("iPhone-sider under /saelg-din-enhed/iphone/[model]", () => {
     }
   });
 
-  it("linker defekt-siden og hver model til iPhone-hubben", async () => {
+  it("linker defekt-siden og hver model til iPhone-hubben", { timeout: ALL_PAGES_TIMEOUT }, async () => {
     for (const page of IPHONE_SELL_PAGES) {
       const { container, unmount } = render(await Page(params(page.slug)));
       const hrefs = Array.from(container.querySelectorAll("a")).map((a) => a.getAttribute("href"));
