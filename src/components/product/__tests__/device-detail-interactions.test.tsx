@@ -98,7 +98,12 @@ describe("DeviceDetail interactions", () => {
       "aria-pressed",
       "true",
     );
-    expect(screen.getByText(/Batteri: 88%/)).toBeInTheDocument();
+    // Løfte 2 (2026-10-29): en enhed målt under 90 % viser leveringsløftet,
+    // aldrig det lave tal — batteriet skiftes, før den sendes.
+    expect(
+      screen.getByText(/Batteri: min\. 90 % ved levering — ellers skifter vi det/),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/88\s?%/)).not.toBeInTheDocument();
     expect(screen.getByText("Lille ridse på bagsiden")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Læg i kurv" }));
     await waitFor(() =>
