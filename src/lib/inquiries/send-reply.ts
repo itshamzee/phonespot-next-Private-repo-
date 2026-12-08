@@ -11,6 +11,11 @@ export interface SendReplyArgs {
   body: string;
   staffName: string;
   subjectOverride?: string;
+  /**
+   * "acknowledgement": en automatisk kvittering. Den står i tråden, men tråden
+   * tæller stadig som ubesvaret, så et menneske ser den i køen.
+   */
+  kind?: "reply" | "acknowledgement";
 }
 
 export interface SendReplyResult {
@@ -132,6 +137,8 @@ export async function sendInquiryReply(sb: SupabaseClient, args: SendReplyArgs):
     .single();
   if (msgErr || !message) throw new Error(msgErr?.message ?? "Kunne ikke gemme beskeden");
 
-  await sb.from("contact_inquiries").update({ status: "besvaret" }).eq("id", args.inquiryId);
+  if (args.kind !== "acknowledgement") {
+    await sb.from("contact_inquiries").update({ status: "besvaret" }).eq("id", args.inquiryId);
+  }
   return { messageRowId: message.id as string, transport, messageId };
 }

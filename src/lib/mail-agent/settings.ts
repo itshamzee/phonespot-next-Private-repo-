@@ -7,7 +7,15 @@ export const DEFAULT_MAIL_AGENT_SETTINGS: MailAgentSettings = {
   enabled: true,
   autoSendCategories: [],
   minConfidence: 0.85,
+  autoSendMailboxes: [],
+  ackMailboxes: [],
+  sortOnlyMailboxes: [],
 };
+
+function addresses(raw: unknown): string[] {
+  if (!Array.isArray(raw)) return [];
+  return [...new Set(raw.filter((x): x is string => typeof x === "string").map((x) => x.trim().toLowerCase()).filter((x) => x.includes("@")))];
+}
 
 function sanitize(raw: Partial<MailAgentSettings> | undefined): MailAgentSettings {
   const cats = Array.isArray(raw?.autoSendCategories)
@@ -23,6 +31,9 @@ function sanitize(raw: Partial<MailAgentSettings> | undefined): MailAgentSetting
     enabled: typeof raw?.enabled === "boolean" ? raw.enabled : DEFAULT_MAIL_AGENT_SETTINGS.enabled,
     autoSendCategories: cats,
     minConfidence: min,
+    autoSendMailboxes: addresses(raw?.autoSendMailboxes),
+    ackMailboxes: addresses(raw?.ackMailboxes),
+    sortOnlyMailboxes: addresses(raw?.sortOnlyMailboxes),
   };
 }
 

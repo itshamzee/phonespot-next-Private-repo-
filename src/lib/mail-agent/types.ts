@@ -88,4 +88,10 @@ export interface MailAgentSettings {
   enabled: boolean;
   autoSendCategories: MailCategory[];
   minConfidence: number;
+  /** Postkasser, hvor assistenten må sende selv. Tom = ingen (kategorierne alene er ikke nok). */
+  autoSendMailboxes: string[];
+  /** Postkasser, hvor kunden får en kvittering, når assistenten ikke selv svarer. */
+  ackMailboxes: string[];
+  /** Postkasser, hvor assistenten kun sorterer og ikke skriver udkast (ejerens egen). */
+  sortOnlyMailboxes: string[];
 }

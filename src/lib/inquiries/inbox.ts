@@ -228,9 +228,13 @@ export interface InboxMessageInput {
   inquiry_id: string;
   sender: "staff" | "customer";
   body: string | null;
+  staff_name?: string | null;
   is_internal?: boolean | null;
   created_at: string;
 }
+
+/** Den automatiske kvittering (mail-agent/acknowledge.ts) er ikke et svar: den tæller ikke i oversigten. */
+const ACK_STAFF_NAME = "Automatisk kvittering";
 
 export interface InboxDraftInput {
   inquiry_id: string;
@@ -262,7 +266,7 @@ export function buildInboxRows(
 ): InboxRow[] {
   const msgsBy = new Map<string, InboxMessageInput[]>();
   for (const m of messages) {
-    if (m.is_internal) continue;
+    if (m.is_internal || m.staff_name === ACK_STAFF_NAME) continue;
     const list = msgsBy.get(m.inquiry_id) ?? [];
     list.push(m);
     msgsBy.set(m.inquiry_id, list);

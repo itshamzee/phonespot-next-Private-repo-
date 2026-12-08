@@ -2,6 +2,8 @@ import type Anthropic from "@anthropic-ai/sdk";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { InquiryChannel } from "@/lib/supabase/types";
+import { STORES } from "@/lib/store-config";
+import { ACK_STAFF_NAME, acknowledgementBody, serviceHoursFor, shouldAcknowledge } from "./acknowledge";
 import { assessMessage, type AssessOutput } from "./agent";
 import { displayNameFor, loadMailboxes, type MailboxConfig } from "./config";
 import { digestRecipient, isDigestMail, isDigestReply } from "./digest";
@@ -20,6 +22,8 @@ export interface RunReport {
   processed: number;
   drafted: number;
   autoSent: number;
+  /** Kvitteringer sendt til kunder, som venter på et menneske. */
+  acknowledged: number;
   skipped: number;
   filed: number;
   errors: { mailbox: string; messageId: string; error: string }[];
@@ -109,14 +113,24 @@ export async function sweepAnswered(sb: SupabaseClient, box: MailboxConfig, now 
   return picked.length;
 }
 
-/** Phase 2 switch: only categories the owner has enabled, and only clean, confident drafts. */
-export function decideAutoSend(a: Assessment, s: MailAgentSettings): boolean {
+/**
+ * Phase 2 switch: only mailboxes and categories the owner has enabled, and only
+ * clean, confident drafts. A draft that repeats an amount only the customer
+ * wrote (not a lookup, not a colleague) is never sent without a person.
+ */
+export function decideAutoSend(
+  a: Assessment,
+  s: MailAgentSettings,
+  ctx: { mailbox: string; customerOnlyAmounts: number[] },
+): boolean {
   return (
     s.enabled &&
     !a.needs_human &&
     a.draft !== null &&
     a.confidence >= s.minConfidence &&
-    s.autoSendCategories.includes(a.category)
+    s.autoSendCategories.includes(a.category) &&
+    s.autoSendMailboxes.includes(ctx.mailbox.toLowerCase()) &&
+    ctx.customerOnlyAmounts.length === 0
   );
 }
 
@@ -161,7 +175,7 @@ export async function assessAndDraft(
     subject: string;
   },
   anthropic?: Anthropic,
-): Promise<{ draft: AiDraftRow; assessment: Assessment }> {
+): Promise<{ draft: AiDraftRow; assessment: Assessment; customerOnlyAmounts: number[] }> {
   const { data: msgs } = await sb
     .from("inquiry_messages")
     .select("sender, body, created_at, is_internal")
@@ -199,7 +213,7 @@ export async function assessAndDraft(
     anthropic,
   );
   const draft = await storeDraft(sb, args.inquiryId, args.inquiryMessageId, out);
-  return { draft, assessment: out.assessment };
+  return { draft, assessment: out.assessment, customerOnlyAmounts: out.customerOnlyAmounts };
 }
 
 async function assessRaw(sb: SupabaseClient, mail: InboundMail, box: MailboxConfig, anthropic?: Anthropic): Promise<AssessOutput> {
@@ -235,9 +249,19 @@ async function afterAssessment(
   assessment: Assessment,
   settings: MailAgentSettings,
   report: RunReport,
+  extra: { customerOnlyAmounts: number[]; newThread: boolean },
 ): Promise<void> {
+  const mailbox = box.address.toLowerCase();
+  // The owner's own mailbox: sort only. The draft is kept out of the queue and the overview.
+  if (settings.sortOnlyMailboxes.includes(mailbox)) {
+    if (draft.status === "pending") {
+      await markDraft(sb, draft.id, { status: "discarded", reviewed_by: "Kun sortering", reviewed_at: new Date().toISOString() });
+    }
+    return;
+  }
   if (draft.draft_body) report.drafted++;
-  if (decideAutoSend(assessment, settings) && draft.draft_body) {
+  let autoSent = false;
+  if (decideAutoSend(assessment, settings, { mailbox, customerOnlyAmounts: extra.customerOnlyAmounts }) && draft.draft_body) {
     // Lazy: send-reply pulls in Resend and React Email, which the poll path rarely needs.
     const { sendInquiryReply } = await import("@/lib/inquiries/send-reply");
     await sendInquiryReply(sb, {
@@ -253,9 +277,50 @@ async function afterAssessment(
       reviewed_by: "auto",
     });
     report.autoSent++;
+    autoSent = true;
   } else if (assessment.needs_human) {
     await notifyNeedsHuman({ inquiryId, summary: assessment.summary, mailbox: box.address, from: mail.fromEmail });
   }
+
+  // No answer from the assistant: tell the customer a person will reply within opening hours.
+  const ack = shouldAcknowledge({
+    settings,
+    mailbox,
+    category: assessment.category,
+    newThread: extra.newThread,
+    autoSent,
+    fromEmail: mail.fromEmail,
+    subject: mail.subject,
+    listUnsubscribe: mail.listUnsubscribe,
+  });
+  if (ack) {
+    try {
+      await sendAcknowledgement(sb, { inquiryId, box });
+      report.acknowledged++;
+    } catch (err) {
+      // A failed receipt must not block the mail itself: it stays in the queue for a person.
+      report.errors.push({ mailbox: box.address, messageId: mail.messageId, error: `kvittering: ${(err as Error).message}` });
+    }
+  }
+}
+
+/** Sends the receipt once per thread, from the mailbox the customer wrote to. */
+async function sendAcknowledgement(sb: SupabaseClient, args: { inquiryId: string; box: MailboxConfig }): Promise<void> {
+  const { data: earlier } = await sb
+    .from("inquiry_messages")
+    .select("id")
+    .eq("inquiry_id", args.inquiryId)
+    .eq("staff_name", ACK_STAFF_NAME)
+    .limit(1);
+  if (earlier && earlier.length > 0) return;
+  const store = args.box.storeId ? STORES[args.box.storeId] : STORES.vejle;
+  const { sendInquiryReply } = await import("@/lib/inquiries/send-reply");
+  await sendInquiryReply(sb, {
+    inquiryId: args.inquiryId,
+    body: acknowledgementBody({ hours: serviceHoursFor(args.box.storeId), phone: store.phone, now: new Date() }),
+    staffName: ACK_STAFF_NAME,
+    kind: "acknowledgement",
+  });
 }
 
 /**
@@ -342,7 +407,11 @@ async function processMail(
       },
       anthropic,
     );
-    await afterAssessment(sb, box, mail, existing.inquiry_id as string, r.draft, r.assessment, settings, report);
+    await afterAssessment(sb, box, mail, existing.inquiry_id as string, r.draft, r.assessment, settings, report, {
+      customerOnlyAmounts: r.customerOnlyAmounts,
+      // A retry after a failed agent step: never a second receipt.
+      newThread: false,
+    });
     await finishInbound(sb, inboundId, { classification: r.assessment.category });
     report.processed++;
     return false;
@@ -393,6 +462,7 @@ async function processMail(
   // A fresh thread reuses the first assessment (it already saw the whole mail and did its lookups).
   // A reply on a known thread is assessed again with the thread as context.
   let assessment = first.assessment;
+  let customerOnlyAmounts = first.customerOnlyAmounts;
   let draft: AiDraftRow;
   if (ingest.created) {
     draft = await storeDraft(sb, ingest.inquiryId, ingest.inquiryMessageId, first);
@@ -410,10 +480,14 @@ async function processMail(
       anthropic,
     );
     assessment = r.assessment;
+    customerOnlyAmounts = r.customerOnlyAmounts;
     draft = r.draft;
   }
 
-  await afterAssessment(sb, box, mail, ingest.inquiryId, draft, assessment, settings, report);
+  await afterAssessment(sb, box, mail, ingest.inquiryId, draft, assessment, settings, report, {
+    customerOnlyAmounts,
+    newThread: ingest.created,
+  });
   await finishInbound(sb, inboundId, { classification: assessment.category });
   report.processed++;
   return false;
@@ -438,7 +512,7 @@ export async function runMailAgent(
   const maxMails = opts.maxMails ?? 15;
   const budget = opts.timeBudgetMs ?? 240_000;
   const sb = opts.supabase ?? createAdminClient();
-  const report: RunReport = { runId: null, fetched: 0, processed: 0, drafted: 0, autoSent: 0, skipped: 0, filed: 0, errors: [] };
+  const report: RunReport = { runId: null, fetched: 0, processed: 0, drafted: 0, autoSent: 0, acknowledged: 0, skipped: 0, filed: 0, errors: [] };
   const boxes = loadMailboxes();
   const settings = await loadMailAgentSettings(sb);
 

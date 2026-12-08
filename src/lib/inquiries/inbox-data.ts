@@ -28,7 +28,7 @@ export async function loadInboxRows(
   opts: { withBody: boolean } = { withBody: true },
 ): Promise<InboxRow[]> {
   // Tællere behøver ikke tekst: uden body (og uden udkasttekst) bliver forespørgslerne små.
-  const msgColumns = opts.withBody ? "inquiry_id, sender, body, is_internal, created_at" : "inquiry_id, sender, is_internal, created_at";
+  const msgColumns = opts.withBody ? "inquiry_id, sender, body, staff_name, is_internal, created_at" : "inquiry_id, sender, staff_name, is_internal, created_at";
   const draftColumns = opts.withBody
     ? "inquiry_id, status, needs_human, reason, draft_body, review_verdict, created_at"
     : "inquiry_id, status, needs_human, reason, review_verdict, created_at";

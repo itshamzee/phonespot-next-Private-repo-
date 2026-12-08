@@ -32,6 +32,12 @@ export function verifiedEmailsFor(channel: InquiryChannel, senderEmail: string |
 
 export interface AssessOutput {
   assessment: Assessment;
+  /**
+   * Beløb i udkastet, som kun er dækket af noget kunden selv har skrevet, ikke af
+   * et opslag eller en medarbejders besked. Et udkast må gerne gentage dem, men
+   * det må ikke sendes uden at et menneske har set det.
+   */
+  customerOnlyAmounts: number[];
   lookups: LookupLog[];
   usage: { input: number; output: number };
   model: string;
@@ -146,5 +152,8 @@ export async function assessMessage(input: AssessInput, anthropic: Anthropic = c
     unbackedAmounts: unbacked,
     unparseableAmount: draftTexts.some(hasUnparseableAmount),
   });
-  return { assessment, lookups: ctx.log, usage, model: MODEL };
+  const strictBacking = [...ctx.outputs, ...input.thread.filter((m) => m.sender === "staff").map((m) => m.body)];
+  const customerOnly: number[] = [];
+  for (const t of draftTexts) for (const v of unbackedAmounts(t, strictBacking)) if (!customerOnly.includes(v)) customerOnly.push(v);
+  return { assessment, customerOnlyAmounts: customerOnly, lookups: ctx.log, usage, model: MODEL };
 }
