@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { settleOrderPayment } from "@/lib/payments/frisbii/order-payment";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { STORES } from "@/lib/store-config";
-import { BRAND, hasGuaranteeQualifyingDevice, uspsForOrder } from "@/lib/email/brand";
+import { openingHoursShort, storeForPickupMethod } from "@/lib/store-config";
+import { hasGuaranteeQualifyingDevice, uspsForOrder } from "@/lib/email/brand";
 
 type RouteParams = { params: Promise<{ id: string }> };
 
@@ -120,17 +120,14 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
 
     // Checkout stores pickup as "pickup_<store>"; older orders used "click_collect_<store>".
     const method: string = fullOrder?.shipping_method ?? "";
-    if ((method.startsWith("click_collect_") || method.startsWith("pickup_")) && fullOrder?.customer?.email) {
-      const store = method.endsWith("vejle") ? STORES.vejle : STORES.slagelse;
-      // BRAND.stores carries the same store's display-formatted hours string
-      // used in the rest of the email templates — match on name, not index.
-      const brandStore = BRAND.stores.find((s) => s.name === store.name) ?? BRAND.stores[0];
+    const store = storeForPickupMethod(method);
+    if (store && fullOrder?.customer?.email) {
       const locationInfo = {
         name: store.name,
         address: `${store.street}, ${store.zip} ${store.city}`,
         phone: store.phone,
         mapUrl: store.googleMapsUrl,
-        hours: brandStore.hours,
+        hours: openingHoursShort(store.hours),
       };
 
       try {

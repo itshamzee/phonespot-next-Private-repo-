@@ -1,4 +1,4 @@
-import { normalizeStoreId } from "@/lib/stores";
+import { STORE_IDS, normalizeStoreId, type StoreId } from "@/lib/stores";
 import { LEGAL_ENTITY } from "@/lib/company";
 
 // Declared before the store tables because UPCOMING_STORES uses it.
@@ -7,6 +7,8 @@ const COMPANY_EMAIL_ADDRESS = "info@phonespot.dk";
 export interface StoreLocationConfig {
   slug: string;
   name: string;
+  /** Kort navn i valg og lister. Byen alene er ikke entydig: Vejle har to butikker. */
+  label: string;
   company: string;
   mall: string | null;
   street: string;
@@ -18,10 +20,17 @@ export interface StoreLocationConfig {
   email: string;
   shopifyLocationId: string | null;
   hours: {
+    /** Mandag-fredag, eller mandag-torsdag når `friday` er sat. */
     weekdays: string;
+    friday?: string;
     saturday: string;
+    /** "10:00 – 15:00" eller "Lukket". */
     sunday: string;
   };
+  /** Første åbningsdag (YYYY-MM-DD, dansk tid). Før den kan butikken ikke vælges. */
+  opensOn?: string;
+  /** Butikkens Google-profil (fast profil-id), til sameAs i schema. */
+  googleProfileUrl?: string;
   googleMapsUrl: string;
   googleMapsEmbed: string;
   coordinates: { lat: number; lng: number };
@@ -36,6 +45,7 @@ export const STORES: Record<string, StoreLocationConfig> = {
   slagelse: {
     slug: "slagelse",
     name: "PhoneSpot Slagelse",
+    label: "Slagelse",
     company: LEGAL_ENTITY.name,
     mall: "VestsjællandsCentret",
     street: "VestsjællandsCentret 10A, 103",
@@ -66,6 +76,7 @@ export const STORES: Record<string, StoreLocationConfig> = {
   vejle: {
     slug: "vejle",
     name: "PhoneSpot Vejle",
+    label: "Vejle",
     company: LEGAL_ENTITY.name,
     mall: null,
     street: "Løversysselvej 3B",
@@ -87,7 +98,72 @@ export const STORES: Record<string, StoreLocationConfig> = {
       "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2240!2d9.5554!3d55.7076!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x464c94f2a3b5c5a1%3A0x0!2sL%C3%B8versysselvej+3B!5e0!3m2!1sda!2sdk!4v1",
     coordinates: { lat: 55.7076, lng: 9.5554 },
   },
+  "vejle-gaagade": {
+    slug: "vejle-gaagade",
+    name: "PhoneSpot Vejle Gågade",
+    label: "Vejle Gågade",
+    company: LEGAL_ENTITY.name,
+    mall: null,
+    street: "Torvegade 1C",
+    city: "Vejle",
+    zip: "7100",
+    country: "Danmark",
+    countryCode: "DK",
+    phone: "+45 61 10 00 48",
+    // Butikken har ingen egen postkasse; Vejles modtager begges henvendelser.
+    email: "vejle@phonespot.dk",
+    shopifyLocationId: null,
+    // Fra Google-profilen (ejeren 2026-12-16).
+    hours: {
+      weekdays: "10:00 – 17:30",
+      friday: "10:00 – 18:00",
+      saturday: "10:00 – 15:00",
+      sunday: "Lukket",
+    },
+    opensOn: "2026-12-18",
+    googleMapsUrl: "https://maps.google.com/?q=Torvegade+1C,+7100+Vejle",
+    googleMapsEmbed: "https://www.google.com/maps?q=Torvegade+1C,+7100+Vejle&output=embed",
+    coordinates: { lat: 55.708321, lng: 9.532943 },
+  },
 };
+
+/** Begge Vejle-butikker, til siderne om Vejle. */
+export const VEJLE_STORES: StoreLocationConfig[] = [STORES.vejle, STORES["vejle-gaagade"]];
+
+/** Dagens dato i Danmark som YYYY-MM-DD. */
+function danishDate(now: Date): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Copenhagen" }).format(now);
+}
+
+/** Har butikken åbnet? Butikker uden `opensOn` har været åbne længe. */
+export function isStoreOpened(store: Pick<StoreLocationConfig, "opensOn">, now: Date = new Date()): boolean {
+  return !store.opensOn || danishDate(now) >= store.opensOn;
+}
+
+/** De butikker, en kunde kan vælge lige nu, i visningsrækkefølge. */
+export function openedStoreIds(now: Date = new Date()): StoreId[] {
+  return STORE_IDS.filter((id) => isStoreOpened(STORES[id], now));
+}
+
+/**
+ * Butikken bag en afhentningsmetode ("pickup_vejle", ældre: "click_collect_vejle").
+ * Præcis sammenligning, så "pickup_vejle-gaagade" aldrig bliver til Vejle eller Slagelse.
+ */
+export function storeForPickupMethod(method: string | null | undefined): StoreLocationConfig | null {
+  const slug = /^(?:pickup|click_collect)_(.+)$/.exec(method ?? "")?.[1];
+  return slug && Object.hasOwn(STORES, slug) ? STORES[slug] : null;
+}
+
+/** Åbningstilbud i nye butikker. `until` er sidste dag, inklusive. */
+export const OPENING_OFFERS: Record<string, { text: string; until: string; untilLabel: string }> = {
+  "vejle-gaagade": { text: "15 % på reparation", until: "2027-01-01", untilLabel: "1. januar 2027" },
+};
+
+export function openingOfferActive(slug: string, now: Date = new Date()): boolean {
+  const offer = OPENING_OFFERS[slug];
+  const store = STORES[slug];
+  return Boolean(offer && store && isStoreOpened(store, now) && danishDate(now) <= offer.until);
+}
 
 /**
  * Google-anmeldelseslink pr. butik, brugt i SMS'en "anmeldelse" når en
@@ -114,7 +190,7 @@ export interface UpcomingStoreConfig
   googleMapsUrl: string | null;
   googleMapsEmbed: string | null;
   coordinates: { lat: number; lng: number } | null;
-  /** Shown as "Åbner {opens}" — a month, not a date, until one is confirmed. */
+  /** Vises som "Åbner {opens}": en uge, ikke en dato, indtil datoen er fast. */
   opens: string;
 }
 
@@ -129,13 +205,13 @@ export const UPCOMING_STORES: Record<string, UpcomingStoreConfig> = {
   esbjerg: {
     slug: "esbjerg",
     name: "PhoneSpot Esbjerg",
+    label: "Esbjerg",
     company: LEGAL_ENTITY.name,
-    // Location deliberately not public yet (owner decision 2026-10-29): only
-    // the town is announced. Fill in mall/street/zip/maps when it is.
-    mall: null,
-    street: null,
-    city: "Esbjerg",
-    zip: null,
+    // Adressen er frigivet af ejeren 2026-12-16.
+    mall: "Esbjerg Storcenter",
+    street: "Gl. Vardevej 230",
+    city: "Esbjerg N",
+    zip: "6715",
     country: "Danmark",
     countryCode: "DK",
     phone: "+45 61 10 00 48",
@@ -147,10 +223,11 @@ export const UPCOMING_STORES: Record<string, UpcomingStoreConfig> = {
       saturday: "10:00 – 16:00",
       sunday: "10:00 – 16:00",
     },
-    googleMapsUrl: null,
-    googleMapsEmbed: null,
-    coordinates: null,
-    opens: "november 2026",
+    googleMapsUrl: "https://maps.google.com/?q=Esbjerg+Storcenter,+Gl.+Vardevej+230,+6715+Esbjerg+N",
+    googleMapsEmbed: "https://www.google.com/maps?q=Esbjerg+Storcenter,+Gl.+Vardevej+230,+6715+Esbjerg+N&output=embed",
+    googleProfileUrl: "https://www.google.com/search?kgmid=/g/11p7fq60jz",
+    coordinates: { lat: 55.508717, lng: 8.447385 },
+    opens: "uge 52",
   },
 };
 
@@ -184,11 +261,45 @@ export function openingHoursJsonLd(hours: StoreLocationConfig["hours"]) {
     const [opens, closes] = s.split("–").map((t) => t.trim());
     return { opens, closes };
   };
+  const days: [string[], string][] = hours.friday
+    ? [
+        [["Monday", "Tuesday", "Wednesday", "Thursday"], hours.weekdays],
+        [["Friday"], hours.friday],
+      ]
+    : [[["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], hours.weekdays]];
+  days.push([["Saturday"], hours.saturday], [["Sunday"], hours.sunday]);
+  // Lukkede dage udelades: schema.org læser en manglende dag som lukket.
+  return days
+    .filter(([, hoursText]) => hoursText.includes("–"))
+    .map(([dayOfWeek, hoursText]) => ({ "@type": "OpeningHoursSpecification", dayOfWeek, ...span(hoursText) }));
+}
+
+/** Åbningstider som rækker til visning. Fredag får sin egen række, når den afviger. */
+export function openingHoursRows(hours: StoreLocationConfig["hours"]): { label: string; value: string }[] {
   return [
-    { "@type": "OpeningHoursSpecification", dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], ...span(hours.weekdays) },
-    { "@type": "OpeningHoursSpecification", dayOfWeek: ["Saturday"], ...span(hours.saturday) },
-    { "@type": "OpeningHoursSpecification", dayOfWeek: ["Sunday"], ...span(hours.sunday) },
+    { label: hours.friday ? "Mandag–torsdag" : "Mandag–fredag", value: hours.weekdays },
+    ...(hours.friday ? [{ label: "Fredag", value: hours.friday }] : []),
+    { label: "Lørdag", value: hours.saturday },
+    { label: "Søndag", value: hours.sunday },
   ];
+}
+
+/** Kompakt linje: "Man-Tor 10-17:30 · Fre 10-18 · Lør 10-15 · Søn lukket". */
+export function openingHoursShort(hours: StoreLocationConfig["hours"], dash = "-"): string {
+  const compact = (range: string) => range.replace(/:00/g, "").replace(/\s*–\s*/g, dash);
+  const week = hours.friday
+    ? [`Man${dash}Tor ${compact(hours.weekdays)}`, `Fre ${compact(hours.friday)}`]
+    : [`Man${dash}Fre ${compact(hours.weekdays)}`];
+  const weekend =
+    hours.saturday === hours.sunday
+      ? [`Lør${dash}Søn ${compact(hours.saturday)}`]
+      : [`Lør ${compact(hours.saturday)}`, `Søn ${hours.sunday === "Lukket" ? "lukket" : compact(hours.sunday)}`];
+  return [...week, ...weekend].join(" · ");
+}
+
+/** Åbningstider i en sætning: "mandag–torsdag 10:00 – 17:30, fredag ...". */
+export function openingHoursText(hours: StoreLocationConfig["hours"]): string {
+  return openingHoursRows(hours).map((r) => `${r.label.toLowerCase()} ${r.value.toLowerCase()}`).join(", ");
 }
 
 /** Butikkens Google-anmeldelseslink, eller null hvis det endnu ikke er sat. */

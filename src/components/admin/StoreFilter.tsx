@@ -5,8 +5,8 @@ import { STORE_DOT } from "@/components/admin/StoreBadge";
 
 export type StoreFilterValue = StoreId | "alle" | "generel";
 
-/** Fast rækkefølge jf. spec: Alle | Slagelse | Vejle | Generel. */
-const TABS: StoreFilterValue[] = ["alle", "slagelse", "vejle", "generel"];
+/** Fast rækkefølge jf. spec: Alle | Slagelse | Vejle | Vejle Gågade | Generel. */
+const TABS: StoreFilterValue[] = ["alle", "slagelse", "vejle", "vejle-gaagade", "generel"];
 
 /** Sand hvis en række med den givne (normaliserede) butik skal vises under filteret. */
 export function matchesStoreFilter(value: StoreFilterValue, store: StoreId | null): boolean {

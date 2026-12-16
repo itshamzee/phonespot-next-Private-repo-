@@ -5,9 +5,10 @@
  * NULL betyder generel/ukendt henvendelse uden butiks-tilhør.
  */
 
-export type StoreId = "slagelse" | "vejle";
+export type StoreId = "slagelse" | "vejle" | "vejle-gaagade";
 
-export const STORE_IDS: StoreId[] = ["slagelse", "vejle"];
+/** Rækkefølgen er den, kunderne ser: Vejle først (ejerprioritet 2026-11-10). */
+export const STORE_IDS: StoreId[] = ["vejle", "vejle-gaagade", "slagelse"];
 
 export function isStoreId(v: unknown): v is StoreId {
   return typeof v === "string" && (STORE_IDS as string[]).includes(v);
@@ -15,11 +16,11 @@ export function isStoreId(v: unknown): v is StoreId {
 
 /**
  * Normaliserer vilkårligt input til et gyldigt store-slug eller null.
- * "Vejle" / " vejle " -> "vejle"; alt andet (ukendt streng, tal, null, …) -> null.
+ * "Vejle" / " vejle " -> "vejle"; "Vejle Gågade" -> "vejle-gaagade" (aldrig "vejle"); alt andet (ukendt streng, tal, null, …) -> null.
  */
 export function normalizeStoreId(v: unknown): StoreId | null {
   if (typeof v !== "string") return null;
-  const slug = v.trim().toLowerCase();
+  const slug = v.trim().toLowerCase().replace(/^vejle (gågade|gaagade)$/, "vejle-gaagade");
   return isStoreId(slug) ? slug : null;
 }
 
@@ -30,6 +31,8 @@ export function storeLabel(v: StoreId | null): string {
       return "Slagelse";
     case "vejle":
       return "Vejle";
+    case "vejle-gaagade":
+      return "Vejle Gågade";
     default:
       return "Generel";
   }

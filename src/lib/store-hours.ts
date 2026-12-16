@@ -3,6 +3,7 @@ import type { StoreLocationConfig } from "@/lib/store-config";
 export type OpenStatus = { open: boolean; label: string };
 
 const TZ = "Europe/Copenhagen";
+const DAYS = ["søndag", "mandag", "tirsdag", "onsdag", "torsdag", "fredag", "lørdag"];
 
 /** "10:00 – 19:00" (config format) -> minutes since midnight. */
 function parseSpan(span: string): { opens: number; closes: number; opensText: string; closesText: string } | null {
@@ -22,6 +23,7 @@ function spanForDay(hours: StoreLocationConfig["hours"], weekday: number) {
   // 0 = søndag ... 6 = lørdag
   if (weekday === 0) return parseSpan(hours.sunday);
   if (weekday === 6) return parseSpan(hours.saturday);
+  if (weekday === 5 && hours.friday) return parseSpan(hours.friday);
   return parseSpan(hours.weekdays);
 }
 
@@ -52,7 +54,12 @@ export function getOpenStatus(hours: StoreLocationConfig["hours"], now: Date = n
   if (today && minutes < today.opens) {
     return { open: false, label: `Lukket · åbner i dag kl. ${today.opensText}` };
   }
-  const tomorrow = spanForDay(hours, (weekday + 1) % 7);
-  if (!tomorrow) return null;
-  return { open: false, label: `Lukket · åbner i morgen kl. ${tomorrow.opensText}` };
+  for (let ahead = 1; ahead <= 7; ahead++) {
+    const next = spanForDay(hours, (weekday + ahead) % 7);
+    if (next) {
+      const day = ahead === 1 ? "i morgen" : DAYS[(weekday + ahead) % 7];
+      return { open: false, label: `Lukket · åbner ${day} kl. ${next.opensText}` };
+    }
+  }
+  return null;
 }

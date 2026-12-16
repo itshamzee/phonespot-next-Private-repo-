@@ -39,6 +39,8 @@ export const EMPTY_WEBSHOP_ORDERS: WebshopOrders = { items: [], total: 0 };
 const SHIPPING_LABELS: Record<string, string> = {
   pickup_slagelse: "Hent i Slagelse",
   pickup_vejle: "Hent i Vejle",
+  "pickup_vejle-gaagade": "Hent i Vejle Gågade",
+  pickup_esbjerg: "Hent i Esbjerg",
   postnord: "PostNord",
   dao: "DAO",
   pakkeshop: "Pakkeshop",

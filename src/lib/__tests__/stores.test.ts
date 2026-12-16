@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { STORE_IDS, isStoreId, normalizeStoreId, storeLabel } from "../stores";
 
 describe("STORE_IDS", () => {
-  it("indeholder præcis de to butikker", () => {
-    expect(STORE_IDS).toEqual(["slagelse", "vejle"]);
+  it("indeholder præcis de åbne butikker, Vejle først", () => {
+    expect(STORE_IDS).toEqual(["vejle", "vejle-gaagade", "slagelse"]);
   });
 });
 

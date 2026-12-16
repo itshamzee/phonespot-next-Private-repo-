@@ -12,6 +12,7 @@ import { formatDay, formatLong, formatPickup } from "@/lib/repairs/format";
 import { HOLD_REASONS } from "@/lib/repairs/hold";
 import { NEXT_STATUS, STATUS_LABELS } from "@/lib/repairs/status-labels";
 import { ticketLabel } from "@/lib/repairs/ticket-label";
+import { CASE_STORES } from "@/lib/repairs/availability";
 import { STORE_IDS, normalizeStoreId, storeLabel } from "@/lib/stores";
 import type { RepairStatus } from "@/lib/supabase/types";
 import { focusWithoutScroll, revealTop } from "@/lib/reveal";
@@ -494,7 +495,7 @@ export default function CasePage({ id }: { id: string }) {
         {t.on_hold_reason && <p className="mb-2 mt-0 text-sm text-[#7A4A06]">På hold: {t.on_hold_reason.toLowerCase()}</p>}
         <CaseItemsEditor
           ticketId={id}
-          store={normalizeStoreId(t.store_id)}
+          store={CASE_STORES.find((s) => s === normalizeStoreId(t.store_id)) ?? null}
           modelId={(t as { repair_model_id?: string | null }).repair_model_id ?? null}
           deviceModel={t.device_model}
           closed={closed}

@@ -9,16 +9,19 @@ import type { OverviewItem, OverviewOrder } from "./kpi";
  */
 
 /** Afhentningsmetoder pr. butik: Shipmondo-metoderne og de ældre pickup_*-værdier. */
-export const PICKUP_METHODS: Record<"vejle" | "slagelse", readonly string[]> = {
+export type PickupStoreSlug = "vejle" | "slagelse" | "vejle-gaagade" | "esbjerg";
+
+export const PICKUP_METHODS: Record<PickupStoreSlug, readonly string[]> = {
   vejle: ["click_collect_vejle", "pickup_vejle"],
   slagelse: ["click_collect_slagelse", "pickup_slagelse"],
+  "vejle-gaagade": ["pickup_vejle-gaagade"],
+  esbjerg: ["pickup_esbjerg"],
 };
 
-export function pickupStoreSlug(shippingMethod: string | null | undefined): "vejle" | "slagelse" | null {
+export function pickupStoreSlug(shippingMethod: string | null | undefined): PickupStoreSlug | null {
   if (!shippingMethod) return null;
-  if (PICKUP_METHODS.vejle.includes(shippingMethod)) return "vejle";
-  if (PICKUP_METHODS.slagelse.includes(shippingMethod)) return "slagelse";
-  return null;
+  const slugs = Object.keys(PICKUP_METHODS) as PickupStoreSlug[];
+  return slugs.find((slug) => PICKUP_METHODS[slug].includes(shippingMethod)) ?? null;
 }
 
 /** Butikken et salg hører til: afhentningsbutikken for online-ordrer, ellers ordrens lokation (uden lokation: webshop). */

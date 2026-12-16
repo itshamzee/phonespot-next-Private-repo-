@@ -14,7 +14,7 @@ import { whenFbqReady } from "./fbq";
 
 type Params = Record<string, unknown>;
 
-export type TrackStore = "vejle" | "slagelse" | "webshop" | "indsend";
+export type TrackStore = "vejle" | "vejle-gaagade" | "slagelse" | "webshop" | "indsend";
 
 declare global {
   interface Window {
@@ -98,6 +98,7 @@ export function getAttribution(): Attribution {
 /** Udled butik fra en sti som /reparation-vejle eller /butik/slagelse. */
 export function storeFromPath(path: string): TrackStore {
   const p = path.toLowerCase();
+  if (p.includes("vejle-gaagade")) return "vejle-gaagade";
   if (p.includes("vejle")) return "vejle";
   if (p.includes("slagelse")) return "slagelse";
   return "webshop";
@@ -106,6 +107,7 @@ export function storeFromPath(path: string): TrackStore {
 /** Normalisér fri butiksværdi ("Vejle", "Send ind", null) til TrackStore. */
 export function normalizeTrackStore(value: string | null | undefined, fallback: TrackStore = "webshop"): TrackStore {
   const v = (value ?? "").toLowerCase();
+  if (/vejle[ -](gågade|gaagade)/.test(v)) return "vejle-gaagade";
   if (v.includes("vejle")) return "vejle";
   if (v.includes("slagelse")) return "slagelse";
   if (v.includes("send") || v.includes("indsend")) return "indsend";

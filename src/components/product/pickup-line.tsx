@@ -11,7 +11,7 @@ export type PickupLineProps = {
   now?: Date;
 };
 
-type StoreHours = { weekdays: string; saturday: string; sunday: string };
+type StoreHours = { weekdays: string; friday?: string; saturday: string; sunday: string };
 
 /**
  * "Now is this shop actually open" check for the copy — if the shop is
@@ -38,7 +38,7 @@ export function isOpenNow(hours: StoreHours, now: Date = new Date()): boolean {
   const get = (type: string) => parts.find((p) => p.type === type)?.value ?? "";
 
   const weekday = get("weekday"); // "Mon" .. "Sun", in Danish local time
-  const span = weekday === "Sun" ? hours.sunday : weekday === "Sat" ? hours.saturday : hours.weekdays;
+  const span = weekday === "Sun" ? hours.sunday : weekday === "Sat" ? hours.saturday : weekday === "Fri" ? hours.friday ?? hours.weekdays : hours.weekdays;
   const [openStr, closeStr] = span.split("–").map((s) => s.trim());
   if (!openStr || !closeStr) return false;
 
@@ -54,7 +54,7 @@ type Store = (typeof STORES)[StoreId];
 
 /** "Vejle" / "Vejle og Slagelse" — optionally with the street when it's a single store (no ambiguity about which address). */
 function nameClause(list: Store[]): string {
-  const names = list.map((s) => s.city).join(" og ");
+  const names = list.map((s) => s.label).join(" og ");
   return list.length === 1 ? `${names} — ${list[0].street}` : names;
 }
 

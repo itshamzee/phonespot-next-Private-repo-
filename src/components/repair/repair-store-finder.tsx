@@ -14,7 +14,7 @@ export type FinderStore = {
   phone: string;
   href: string;
   mapsUrl: string;
-  hours: { weekdays: string; saturday: string; sunday: string };
+  hours: { weekdays: string; friday?: string; saturday: string; sunday: string };
   coordinates: { lat: number; lng: number };
 };
 
@@ -39,6 +39,8 @@ function copenhagenNow(date: Date) {
   return { day, minutes: Number(get("hour")) * 60 + Number(get("minute")) };
 }
 
+const WEEKDAYS = ["søndag", "mandag", "tirsdag", "onsdag", "torsdag", "fredag", "lørdag"];
+
 function toMinutes(time: string) {
   const [h, m] = time.trim().replace(".", ":").split(":").map(Number);
   return h * 60 + (m || 0);
@@ -47,17 +49,25 @@ function toMinutes(time: string) {
 /** "Åbent til 17.30" / "Åbner kl. 10.00" ud fra butikkens faste åbningstider. */
 export function openStatus(hours: FinderStore["hours"], date: Date): { open: boolean; label: string } {
   const { day, minutes } = copenhagenNow(date);
-  const span = day === 0 ? hours.sunday : day === 6 ? hours.saturday : hours.weekdays;
-  const [opens, closes] = span.split("–").map((t) => t.trim());
-  if (!opens || !closes) return { open: false, label: "Se åbningstider" };
+  const spanOf = (d: number) => {
+    const text = d === 0 ? hours.sunday : d === 6 ? hours.saturday : d === 5 ? hours.friday ?? hours.weekdays : hours.weekdays;
+    const [opens, closes] = text.split("–").map((t) => t.trim());
+    return opens && closes ? { opens, closes } : null;
+  };
   const dot = (t: string) => t.replace(":", ".");
-  if (minutes >= toMinutes(opens) && minutes < toMinutes(closes)) {
-    return { open: true, label: "Åbent nu til " + dot(closes) };
+  const today = spanOf(day);
+  if (today && minutes >= toMinutes(today.opens) && minutes < toMinutes(today.closes)) {
+    return { open: true, label: "Åbent nu til " + dot(today.closes) };
   }
-  if (minutes < toMinutes(opens)) return { open: false, label: "Åbner i dag kl. " + dot(opens) };
-  const tomorrow = (day + 1) % 7;
-  const next = tomorrow === 0 ? hours.sunday : tomorrow === 6 ? hours.saturday : hours.weekdays;
-  return { open: false, label: "Lukket · åbner i morgen kl. " + dot(next.split("–")[0].trim()) };
+  if (today && minutes < toMinutes(today.opens)) return { open: false, label: "Åbner i dag kl. " + dot(today.opens) };
+  for (let ahead = 1; ahead <= 7; ahead++) {
+    const next = spanOf((day + ahead) % 7);
+    if (next) {
+      const when = ahead === 1 ? "i morgen" : WEEKDAYS[(day + ahead) % 7];
+      return { open: false, label: `Lukket · åbner ${when} kl. ${dot(next.opens)}` };
+    }
+  }
+  return { open: false, label: "Se åbningstider" };
 }
 
 function distanceKm(a: { lat: number; lng: number }, b: { lat: number; lng: number }) {

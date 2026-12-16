@@ -16,8 +16,8 @@ import {
 import { PriceTag } from "@/components/campaign/price-tag";
 import { useBlackNovember } from "@/lib/campaign/use-black-november";
 import { normalizeTrackStore, trackRepairBooking } from "@/lib/tracking/events";
-import { STORES } from "@/lib/store-config";
-import { STORE_IDS, normalizeStoreId, type StoreId } from "@/lib/stores";
+import { STORES, openedStoreIds } from "@/lib/store-config";
+import { normalizeStoreId, type StoreId } from "@/lib/stores";
 
 /* ------------------------------------------------------------------ */
 /*  Types                                                               */
@@ -1329,18 +1329,12 @@ function BookingForm({
           </label>
           <div className="mt-2 flex flex-col gap-2">
             {[
-              {
-                value: "Slagelse",
-                label: "Aflever i Slagelse",
-                desc: STORES.slagelse.street,
+              ...openedStoreIds().map((id) => ({
+                value: STORES[id].label,
+                label: `Aflever i ${STORES[id].label}`,
+                desc: STORES[id].street,
                 icon: "pin",
-              },
-              {
-                value: "Vejle",
-                label: "Aflever i Vejle",
-                desc: STORES.vejle.street,
-                icon: "pin",
-              },
+              })),
               {
                 value: "Send ind",
                 label: "Send ind",
@@ -1415,7 +1409,7 @@ function BookingForm({
                 </Link>
               </p>
               <div className="mt-2 grid grid-cols-2 gap-2">
-                {STORE_IDS.map((id) => {
+                {openedStoreIds().map((id) => {
                   const store = STORES[id];
                   const isSelected = mailInStore === id;
                   return (
@@ -1433,7 +1427,7 @@ function BookingForm({
                       <p
                         className={`text-sm font-bold leading-tight ${isSelected ? "text-green-eco" : "text-charcoal"}`}
                       >
-                        {store.city}
+                        {store.label}
                       </p>
                       <p className="mt-0.5 text-[11px] leading-tight text-gray">
                         {store.street}, {store.zip} {store.city}

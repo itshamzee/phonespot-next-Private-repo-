@@ -11,7 +11,7 @@ import type { ShippingMethod as ShippingMethodId } from "@/lib/shipmondo/types";
 import { PrePurchaseInfo } from "@/components/checkout/pre-purchase-info";
 import { trackInitiateCheckout } from "@/lib/tracking/fbq";
 import { readStoredConsent } from "@/lib/consent-client";
-import { STORES } from "@/lib/store-config";
+import { storeForPickupMethod } from "@/lib/store-config";
 
 interface CustomerInfo {
   name: string;
@@ -124,9 +124,7 @@ export function CheckoutForm() {
 
   // Pickup in a shop needs no address from the customer; the order carries the
   // shop's address so dropship and transfer paperwork point at the shop.
-  const pickupStore = shippingMethod?.startsWith("pickup_")
-    ? Object.values(STORES).find((st) => `pickup_${st.slug}` === shippingMethod) ?? null
-    : null;
+  const pickupStore = storeForPickupMethod(shippingMethod);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -166,7 +164,7 @@ export function CheckoutForm() {
                 ...customer,
                 address: {
                   line1: pickupStore.street,
-                  line2: `Afhentes i butikken i ${pickupStore.city}`,
+                  line2: `Afhentes i butikken i ${pickupStore.label}`,
                   city: pickupStore.city,
                   postal_code: pickupStore.zip,
                   country: "DK",

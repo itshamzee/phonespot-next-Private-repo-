@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { formatOere } from "@/lib/cart/utils";
 import { useCart } from "@/components/cart/cart-context";
 import { getShippingOptions, FREE_SHIPPING_THRESHOLD } from "@/lib/shipping";
-import { STORES } from "@/lib/store-config";
+import { STORES, openedStoreIds } from "@/lib/store-config";
 import { PickupPointPicker, type PickupPoint } from "./pickup-point-picker";
 import { useHasChanged } from "@/components/ui/use-has-changed";
 import type { CartItem, CartDeviceItem, CartSkuItem } from "@/lib/cart/types";
@@ -19,10 +19,11 @@ export interface ShippingMethod {
   requiresPickupPoint?: boolean;
 }
 
-const STORE_LOCATIONS = Object.values(STORES).map((store) => ({
-  id: store.slug,
-  name: store.city,
-  address: `${store.street}, ${store.zip} ${store.city}`,
+/** Åbne butikker. `name` er lagerstedets navn i databasen, så Vejles to butikker ikke blandes. */
+const storeLocations = () => openedStoreIds().map((id) => ({
+  id,
+  name: STORES[id].label,
+  address: `${STORES[id].street}, ${STORES[id].zip} ${STORES[id].city}`,
 }));
 
 function getPickupMethods(
@@ -33,7 +34,7 @@ function getPickupMethods(
   const deviceItems = items.filter((i): i is CartDeviceItem => i.type === "device");
   const skuItems = items.filter((i): i is CartSkuItem => i.type === "sku_product");
 
-  return STORE_LOCATIONS.map((store) => {
+  return storeLocations().map((store) => {
     // Check if ALL device items are available at this store
     const allDevicesAtStore =
       deviceItems.length === 0 ||

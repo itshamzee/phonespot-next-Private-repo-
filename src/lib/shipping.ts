@@ -1,4 +1,5 @@
 import type { ShippingOption, ShippingMethod } from "./shipmondo/types";
+import { isStoreOpened, storeForPickupMethod } from "@/lib/store-config";
 import { CLICK_COLLECT_OPTIONS, CARRIER_PRODUCTS } from "./shipmondo/carriers";
 
 /**
@@ -106,7 +107,11 @@ export function getShippingOption(method: ShippingMethod): ShippingOption | unde
 /** The list price before any threshold or discount is applied. */
 export function getShippingPrice(method: string): number | undefined {
   if (method === "free") return 0;
-  if (method === "pickup_slagelse" || method === "pickup_vejle") return 0;
+  if (method.startsWith("pickup_")) {
+    // En butik, der ikke er åbnet, er ikke en gyldig leveringsmetode.
+    const store = storeForPickupMethod(method);
+    return store && isStoreOpened(store) ? 0 : undefined;
+  }
   return SHIPPING_PRICES[method]?.price ?? CLICK_COLLECT_OPTIONS.find((o) => o.method === method)?.price;
 }
 

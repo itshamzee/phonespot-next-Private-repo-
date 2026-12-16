@@ -16,6 +16,7 @@ import { finalDifference } from "@/lib/pos/cash-session";
 import { computeKpis, groupByStore, pctChange, type Kpis, type OverviewOrder } from "./kpi";
 import {
   PICKUP_METHODS,
+  type PickupStoreSlug,
   applyRepairCosts,
   prepaidRepairOrders,
   storeSlugForOrder,
@@ -187,7 +188,7 @@ export async function loadOrdersWithMeta(
       .gte("confirmed_at", startIso)
       .lt("confirmed_at", endIso);
 
-  const pickupMethods = scope === "vejle" || scope === "slagelse" ? [...PICKUP_METHODS[scope]] : [];
+  const pickupMethods = scope in PICKUP_METHODS ? [...PICKUP_METHODS[scope as PickupStoreSlug]] : [];
   const [located, pickedUp, prepaid] = await Promise.all([
     fetchAll<OverviewOrder>((from, to) =>
       applyLocationScope(saleQuery(), scope, index).order("confirmed_at", { ascending: true }).order("id").range(from, to),

@@ -107,6 +107,8 @@ export type ShippingMethod =
   | "dao"
   | "pickup_slagelse"
   | "pickup_vejle"
+  | "pickup_vejle-gaagade"
+  | "pickup_esbjerg"
   | "gls_home"
   | "gls_pickup"
   | "postnord_home"

@@ -3,14 +3,13 @@
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { FormField } from "@/components/ui/form-field";
-import { normalizeStoreId } from "@/lib/stores";
+import { STORE_IDS, normalizeStoreId } from "@/lib/stores";
 import { getAttribution, normalizeTrackStore, trackLead } from "@/lib/tracking/events";
-import { COMPANY_EMAIL, STORES } from "@/lib/store-config";
+import { COMPANY_EMAIL, STORES, openedStoreIds, openingHoursRows } from "@/lib/store-config";
 import { LEGAL_LINE } from "@/lib/company";
 import styles from "@/components/ui/information.module.css";
 
 type Status = "idle" | "submitting" | "success" | "error";
-const STORE_OPTIONS = [STORES.vejle.city, STORES.slagelse.city];
 const emptyForm = { name: "", email: "", subject: "Support", store: "", message: "" };
 
 export default function KontaktPage() {
@@ -73,7 +72,7 @@ export default function KontaktPage() {
                   <p className="text-sm">Felter med * skal udfyldes.</p>
                   <fieldset disabled={status === "submitting"} className="space-y-5 border-0 p-0">
                     <div className="grid gap-5 sm:grid-cols-2">
-                      <FormField label="Butik" name="store" type="select" required options={STORE_OPTIONS} placeholder="Vælg butik..." value={formData.store} onChange={handleChange} />
+                      <FormField label="Butik" name="store" type="select" required options={openedStoreIds().map((id) => STORES[id].label)} placeholder="Vælg butik..." value={formData.store} onChange={handleChange} />
                       <FormField label="Emne" name="subject" type="select" options={["Support", "Salg", "Andet"]} placeholder="Vælg emne..." value={formData.subject} onChange={handleChange} />
                     </div>
                     <div className="grid gap-5 sm:grid-cols-2">
@@ -89,12 +88,12 @@ export default function KontaktPage() {
             </div>
             <aside aria-label="Kontaktoplysninger">
               <div className={styles.panel}><h2>Besøg din butik</h2>
-                <div className={styles.rows}>{Object.values(STORES).map((store) => <div key={store.slug}>
+                <div className={styles.rows}>{STORE_IDS.map((id) => STORES[id]).map((store) => <div key={store.slug}>
                   <h3>{store.name}</h3>
                   <address className="not-italic text-sm leading-7 text-[#626a65]">{store.street}<br />{store.zip} {store.city}</address>
-                  <p className="mt-3! text-sm">Mandag–fredag: {store.hours.weekdays}<br />Lørdag: {store.hours.saturday}<br />Søndag: {store.hours.sunday}</p>
+                  <p className="mt-3! text-sm">{openingHoursRows(store.hours).map((row) => <span key={row.label} className="block">{row.label}: {row.value}</span>)}</p>
                   <a href={`mailto:${store.email}`} className={styles.textLink}>{store.email}</a>
-                  <div className={styles.actions}><Link href={`/butik/${store.slug}`} className={styles.textLink}>Se {store.city} →</Link><a href={store.googleMapsUrl} target="_blank" rel="noopener noreferrer" className={styles.textLink}>Find vej →</a></div>
+                  <div className={styles.actions}><Link href={`/butik/${store.slug}`} className={styles.textLink}>Se {store.label} →</Link><a href={store.googleMapsUrl} target="_blank" rel="noopener noreferrer" className={styles.textLink}>Find vej →</a></div>
                 </div>)}</div>
                 <p className="mt-5! text-sm">Vi bestræber os på at svare inden for 24 timer på hverdage.</p>
                 <p className="mt-3! text-sm text-[#626a65]">PhoneSpot drives af {LEGAL_LINE}</p>

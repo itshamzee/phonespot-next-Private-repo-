@@ -10,8 +10,8 @@ import type {
   RepairModel,
   RepairService,
 } from "@/lib/supabase/types";
-import { STORE_IDS, normalizeStoreId, type StoreId } from "@/lib/stores";
-import { STORES } from "@/lib/store-config";
+import { normalizeStoreId, type StoreId } from "@/lib/stores";
+import { STORES, openedStoreIds, openingHoursShort, type StoreLocationConfig } from "@/lib/store-config";
 import Link from "next/link";
 import styles from "./repair.module.css";
 import { repairServiceLabel } from "./service-label";
@@ -78,23 +78,8 @@ function formatDateDanish(dateStr: string): string {
   });
 }
 
-/** "10:00 – 19:00" -> "10–19", "10:00 – 17:30" -> "10–17:30" */
-function compactHours(range: string): string {
-  return range.replace(/:00/g, "").replace(/\s+–\s+/g, "–");
-}
-
 /** Kompakt åbningstidslinje for en butik, fx "Man–Fre 10–19 · Lør–Søn 10–17" */
-function storeHoursLine(hours: {
-  weekdays: string;
-  saturday: string;
-  sunday: string;
-}): string {
-  const weekend =
-    hours.saturday === hours.sunday
-      ? `Lør–Søn ${compactHours(hours.saturday)}`
-      : `Lør ${compactHours(hours.saturday)} · Søn ${compactHours(hours.sunday)}`;
-  return `Man–Fre ${compactHours(hours.weekdays)} · ${weekend}`;
-}
+const storeHoursLine = (hours: StoreLocationConfig["hours"]) => openingHoursShort(hours, "–");
 
 function deviceDisplayName(brandName?: string, modelName?: string): string {
   const brand = brandName?.trim() ?? "";
@@ -408,7 +393,7 @@ export function BookingWizard({ campaignActive = false }: { campaignActive?: boo
   // Prefill via ?store=vejle|slagelse — læses ved mount, så butikssiderne
   // kan linke direkte ind i et forudvalgt flow.
   const [storeId, setStoreId] = useState<StoreId | null>(() =>
-    normalizeStoreId(searchParams.get("store")),
+    openedStoreIds().find((id) => id === normalizeStoreId(searchParams.get("store"))) ?? null,
   );
   const [preferredDate, setPreferredDate] = useState("");
 
@@ -935,7 +920,7 @@ export function BookingWizard({ campaignActive = false }: { campaignActive?: boo
             <span className="font-medium text-charcoal">
               {formatDateDanish(preferredDate)}
               {selectedStore
-                ? ` i PhoneSpot ${selectedStore.city}, ${selectedStore.street}`
+                ? ` i ${selectedStore.name}, ${selectedStore.street}`
                 : ""}
             </span>
           </p>
@@ -1770,7 +1755,7 @@ export function BookingWizard({ campaignActive = false }: { campaignActive?: boo
           <div className="flex flex-col gap-2">
             <p className={labelStyles}>Vælg butik</p>
             <div className="grid gap-3 sm:grid-cols-2">
-              {STORE_IDS.map((id) => {
+              {openedStoreIds().map((id) => {
                 const store = STORES[id];
                 const isSelected = storeId === id;
                 return (
@@ -1791,7 +1776,7 @@ export function BookingWizard({ campaignActive = false }: { campaignActive?: boo
                           isSelected ? "text-green-eco" : "text-charcoal"
                         }`}
                       >
-                        {store.city}
+                        {store.label}
                       </p>
                       <div
                         className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 transition-all ${
@@ -1990,7 +1975,7 @@ export function BookingWizard({ campaignActive = false }: { campaignActive?: boo
               </p>
               <p className="mt-1 font-body text-lg font-bold text-charcoal">
                 {selectedStore
-                  ? `PhoneSpot ${selectedStore.city}`
+                  ? selectedStore.name
                   : "Ikke valgt"}
               </p>
               {selectedStore && (
@@ -2066,7 +2051,7 @@ export function BookingWizard({ campaignActive = false }: { campaignActive?: boo
             <div className="rounded-2xl border-2 border-green-eco bg-white p-5">
               <p className="font-body text-base font-bold text-charcoal">
                 Betal i butikken
-                {selectedStore ? ` i ${selectedStore.city}` : ""}
+                {selectedStore ? ` i ${selectedStore.label}` : ""}
               </p>
               <p className="mt-1 text-sm text-gray">
                 Du booker din tid nu og betaler først, når du afhenter din

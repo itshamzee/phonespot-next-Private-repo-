@@ -27,7 +27,8 @@ export function passwordEnvName(address: string): string {
 export function storeIdFor(address: string): "slagelse" | "vejle" | null {
   const lower = address.toLowerCase();
   for (const store of Object.values(STORES)) {
-    if (store.email.toLowerCase() === lower) return store.slug as "slagelse" | "vejle";
+    // Vejle Gågade deler Vejles postkasse; postkassen hører til Vejle.
+    if (store.email.toLowerCase() === lower && (store.slug === "vejle" || store.slug === "slagelse")) return store.slug;
   }
   return null;
 }

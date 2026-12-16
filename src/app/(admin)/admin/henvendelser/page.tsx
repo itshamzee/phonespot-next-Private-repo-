@@ -201,6 +201,7 @@ export default function AdminHenvendelserPage() {
     alle: preFiltered.length,
     slagelse: 0,
     vejle: 0,
+    "vejle-gaagade": 0,
     generel: 0,
   };
   for (const inq of preFiltered) {

@@ -469,6 +469,8 @@ function getShippingLabel(method: string | null): string {
     dao: "DAO Pakke",
     pickup_slagelse: "Afhentning — Slagelse",
     pickup_vejle: "Afhentning — Vejle",
+    "pickup_vejle-gaagade": "Afhentning — Vejle Gågade (Torvegade 1C)",
+    pickup_esbjerg: "Afhentning — Esbjerg",
     // Legacy method IDs
     postnord_home: "PostNord Hjem-levering",
     postnord_pickup: "PostNord Pakkeshop",
