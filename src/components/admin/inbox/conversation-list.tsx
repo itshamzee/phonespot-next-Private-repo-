@@ -21,6 +21,7 @@ function useNow(): Date {
 const STORE_OPTIONS: { value: StoreFilter; label: string }[] = [
   { value: "alle", label: "Alle" },
   { value: "vejle", label: "Vejle" },
+  { value: "vejle-gaagade", label: "Gågade" },
   { value: "slagelse", label: "Slagelse" },
 ];
 

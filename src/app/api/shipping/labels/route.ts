@@ -1,3 +1,5 @@
+import { deriveLocationSlug, physicalStoreFor } from "@/lib/auth/store-scope";
+import { type StoreId } from "@/lib/stores";
 import { NextRequest, NextResponse } from "next/server";
 import { settleOrderPayment } from "@/lib/payments/frisbii/order-payment";
 import { Resend } from "resend";
@@ -92,10 +94,11 @@ export async function POST(request: NextRequest) {
     .select("id, name")
     .in("type", ["store", "warehouse"]);
 
-  const locationMap: Record<string, string> = {};
+  const locationMap: Record<string, StoreId> = {};
   for (const loc of locations ?? []) {
-    const key = loc.name.toLowerCase().includes("vejle") ? "vejle" : "slagelse";
-    locationMap[loc.id] = key;
+    // "Vejle Kontor" sender som Vejle; ukendte lokationer falder tilbage til Slagelse i getDispatchLocation.
+    const store = physicalStoreFor(deriveLocationSlug({ id: loc.id, name: loc.name }));
+    if (store) locationMap[loc.id] = store;
   }
 
   const dispatchFrom = getDispatchLocation(firstDeviceLocation, locationMap);

@@ -1,5 +1,6 @@
 "use client";
 
+import { type StoreId } from "@/lib/stores";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { isInboxView, matchesView, type InboxRow, type InboxView } from "@/lib/inquiries/inbox";
 import { useStoreScope } from "@/components/admin/shell/store-scope-context";
@@ -17,7 +18,7 @@ const POLL_MS = 30_000;
 const VIEW_KEY = "kundecenter.view";
 const EMPTY_COUNTS = { mine: 0, unassigned: 0, need: 0 };
 
-export type StoreFilter = "alle" | "vejle" | "slagelse";
+export type StoreFilter = "alle" | StoreId;
 export type Counts = typeof EMPTY_COUNTS;
 type ListResponse = { rows?: InboxRow[]; counts?: Counts; me?: { id: string; name: string }; truncated?: boolean };
 type ServerInquiry = { status?: InboxRow["status"]; assigned_to?: string | null; assigned_name?: string | null; snoozed_until?: string | null };

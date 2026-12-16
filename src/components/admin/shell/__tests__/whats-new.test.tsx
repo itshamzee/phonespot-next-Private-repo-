@@ -5,6 +5,7 @@ vi.mock("next/navigation", () => ({ usePathname: () => "/admin" }));
 vi.mock("../store-scope-context", () => ({
   useStoreScope: () => ({ loading: false, me: { id: "s1", isOwner: false } }),
 }));
+import { WHATS_NEW } from "@/lib/admin/whats-new";
 import { WhatsNew } from "../whats-new";
 
 afterEach(() => {
@@ -22,7 +23,7 @@ describe("WhatsNew", () => {
   });
 
   it("viser intet, når alt er set", () => {
-    window.localStorage.setItem("ps_whats_new_seen_s1", JSON.stringify(["2026-11-19-mapper-fiks", "2026-11-19-kundecenter"]));
+    window.localStorage.setItem("ps_whats_new_seen_s1", JSON.stringify(WHATS_NEW.map((e) => e.id)));
     render(<WhatsNew />);
     expect(screen.queryByText("Nyt i admin")).toBeNull();
   });

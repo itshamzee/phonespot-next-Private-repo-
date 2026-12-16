@@ -79,7 +79,7 @@ function gradeBlock(): string {
     "- Batteri: Batteriets sundhed måles individuelt. Se den oplyste batterikapacitet for den konkrete enhed på produktsiden. Graden siger ikke noget om batteriprocenten. Kontakt os før køb, hvis du mangler en måling.",
     ...promises,
     // src/app/kvalitet/page.tsx, afsnittet "Se standen med egne øjne."
-    "- Se enheden først: Besøg os i Vejle eller Slagelse, hvis du vil se og prøve en enhed. Vi hjælper med at finde en model og stand, der passer til dig. Om en bestemt enhed står i en butik, viser lageropslaget.",
+    "- Se enheden først: Besøg os i en af butikkerne, hvis du vil se og prøve en enhed. Vi hjælper med at finde en model og stand, der passer til dig. Om en bestemt enhed står i en butik, viser lageropslaget.",
     "- Mere om stand, test og batteri: https://phonespot.dk/kvalitet",
   ].join("\n");
 }

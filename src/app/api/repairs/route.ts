@@ -1,3 +1,4 @@
+import { notOpenYetError } from "@/lib/store-config";
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
 import { createServerClient } from "@/lib/supabase/client";
@@ -42,6 +43,8 @@ async function handleMultiDeviceBooking(
     }
   }
 
+  const notOpen = notOpenYetError(body.store_id);
+  if (notOpen) return NextResponse.json({ error: notOpen }, { status: 400 });
   const storeId = normalizeStoreId(body.store_id);
   const issue = (body.issue_description ?? "").trim() || "Booking via reparationsguiden";
 
@@ -218,6 +221,8 @@ export async function POST(request: Request) {
     // without one (a direct API call — the wizard requires the field) stays
     // unattributed rather than being filed as Slagelse, and only the signature
     // falls back, because the customer must be given some address.
+    const notOpen = notOpenYetError(body.store_id);
+    if (notOpen) return NextResponse.json({ error: notOpen }, { status: 400 });
     const storeId = normalizeStoreId(body.store_id);
 
     // Insert repair ticket

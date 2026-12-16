@@ -2,7 +2,7 @@ import { BLACK_NOVEMBER, isBlackNovember } from "@/lib/campaign/black-november";
 import { NextRequest, NextResponse } from "next/server";
 import { createServerClient } from "@/lib/supabase/client";
 import { stripe } from "@/lib/stripe/client";
-import { STORE } from "@/lib/store-config";
+import { STORE, notOpenYetError } from "@/lib/store-config";
 import { normalizeStoreId, storeLabel } from "@/lib/stores";
 import { getStaffRecipients } from "@/lib/email/staff-routing";
 import { escapeHtml } from "@/lib/email/escape";
@@ -83,6 +83,8 @@ export async function POST(request: NextRequest) {
 
     const supabase = createServerClient();
 
+    const notOpen = notOpenYetError(body.store_id);
+    if (notOpen) return NextResponse.json({ success: false, error: notOpen }, { status: 400 });
     const storeId = normalizeStoreId(body.store_id);
 
     // Enhederne: én (som før) eller flere. Ved flere oprettes én sag pr. enhed,

@@ -2,6 +2,7 @@
  * Ren logik for "Ny sag": lagertekster, linjer, totaler, modelsøgning,
  * standardværdier og opbygning af request. Ingen React, ingen I/O.
  */
+import { isStoreId, storeLabel } from "@/lib/stores";
 import type { ChecklistItem } from "@/lib/supabase/types";
 import {
   REPAIR_QUALITY_LABELS,
@@ -21,14 +22,8 @@ export type CatalogParent = CatalogParentBrand;
 export type ServiceCategory = RepairServiceCategory;
 export type CatalogService = RepairServiceOption;
 
-export const LOCATION_LABELS: Record<LocationSlug, string> = { vejle: "Vejle", slagelse: "Slagelse" };
-
 export function locationLabel(slug: string): string {
-  return slug === "vejle" || slug === "slagelse" ? LOCATION_LABELS[slug] : slug;
-}
-
-export function otherLocation(slug: LocationSlug): LocationSlug {
-  return slug === "vejle" ? "slagelse" : "vejle";
+  return isStoreId(slug) ? storeLabel(slug) : slug;
 }
 
 // ---------------------------------------------------------------------------

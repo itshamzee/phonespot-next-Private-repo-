@@ -1,3 +1,4 @@
+import { isStoreId } from "@/lib/stores";
 import { NextResponse } from "next/server";
 import { createServerClient } from "@/lib/supabase/client";
 import { applyStoreScope, requireStaffScope, unauthorizedResponse } from "@/lib/auth/store-scope-server";
@@ -53,7 +54,7 @@ export async function GET(request: Request) {
   // Scope fra session/cookie; et eksplicit ?store må kun indsnævre "alle".
   let scope = ctx.scope;
   const storeParam = url.searchParams.get("store");
-  if (scope === "alle" && (storeParam === "vejle" || storeParam === "slagelse")) scope = storeParam;
+  if (scope === "alle" && isStoreId(storeParam)) scope = storeParam;
 
   const me = { id: ctx.staff.id, name: staffDisplayName(ctx.staff) };
   const sb = createServerClient();

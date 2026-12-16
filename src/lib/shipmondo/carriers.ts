@@ -1,3 +1,4 @@
+import { type StoreId } from "@/lib/stores";
 import type { ShippingOption } from "./types";
 import { STORES } from "@/lib/store-config";
 
@@ -62,7 +63,7 @@ export const RETIRED_PRODUCT_CODES = ["PDK17", "PDK19", "PDKEP", "DAO_DIRECT"] a
  * names that don't match either PhoneSpot location, so buyback return labels
  * were addressed to a street we are not at.
  */
-function senderFor(slug: "slagelse" | "vejle") {
+function senderFor(slug: StoreId) {
   const store = STORES[slug];
   return {
     name: store.name,
@@ -78,6 +79,7 @@ function senderFor(slug: "slagelse" | "vejle") {
 export const SENDER_ADDRESSES = {
   slagelse: senderFor("slagelse"),
   vejle: senderFor("vejle"),
+  "vejle-gaagade": senderFor("vejle-gaagade"),
 } as const;
 
 /**

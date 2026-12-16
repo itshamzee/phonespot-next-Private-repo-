@@ -1,5 +1,5 @@
 /** Typer til kataloghåndteringen (Varer, Reparationer). Delt mellem API, server og UI. */
-import type { RepairServiceOption } from "@/lib/repairs/new-case-types";
+import { type RepairServiceOption, type CaseStore } from "@/lib/repairs/new-case-types";
 
 export type ManageModelNode = {
   id: string;
@@ -56,5 +56,5 @@ export type PartStockResponse = {
   title: string | null;
   tracked: boolean;
   cost_oere: number | null;
-  stores: Array<{ slug: "vejle" | "slagelse"; name: string; quantity: number; reserved: number; can_edit: boolean }>;
+  stores: Array<{ slug: CaseStore; name: string; quantity: number; reserved: number; can_edit: boolean }>;
 };

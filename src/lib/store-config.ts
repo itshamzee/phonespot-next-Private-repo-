@@ -174,6 +174,20 @@ export function notYetOpenStores(now: Date = new Date()): (StoreLocationConfig &
   ];
 }
 
+/** Teksten kunden ser for en afhentningsmetode, ellers null. */
+export function pickupLabel(method: string | null | undefined): string | null {
+  const store = storeForPickupMethod(method);
+  return store ? `Afhentning i ${store.name}` : null;
+}
+
+/** Fejltekst, hvis nogen prøver at booke i en butik, der ikke er åbnet, ellers null. */
+export function notOpenYetError(storeId: unknown, now: Date = new Date()): string | null {
+  if (typeof storeId !== "string") return null;
+  const slug = normalizeStoreId(storeId) ?? storeId.trim().toLowerCase();
+  const store = notYetOpenStores(now).find((s) => s.slug === slug);
+  return store ? `${store.name} er ikke åbnet endnu. Vælg en anden butik.` : null;
+}
+
 /** Åbningstilbud i nye butikker. `until` er sidste dag, inklusive. */
 export const OPENING_OFFERS: Record<string, { text: string; until: string; untilLabel: string }> = {
   "vejle-gaagade": { text: "15 % på reparation", until: "2027-01-01", untilLabel: "1. januar 2027" },

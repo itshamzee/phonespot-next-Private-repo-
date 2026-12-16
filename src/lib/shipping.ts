@@ -1,3 +1,4 @@
+import { type StoreId } from "@/lib/stores";
 import type { ShippingOption, ShippingMethod } from "./shipmondo/types";
 import { isStoreOpened, storeForPickupMethod } from "@/lib/store-config";
 import { CLICK_COLLECT_OPTIONS, CARRIER_PRODUCTS } from "./shipmondo/carriers";
@@ -122,10 +123,10 @@ export function pickupCarrierProduct(carrierCode: string) {
 
 export function getDispatchLocation(
   deviceLocationId: string | null,
-  locationMap: Record<string, string>
-): "slagelse" | "vejle" {
+  locationMap: Record<string, StoreId>
+): StoreId {
   if (deviceLocationId && locationMap[deviceLocationId]) {
-    return locationMap[deviceLocationId] as "slagelse" | "vejle";
+    return locationMap[deviceLocationId];
   }
   return "slagelse";
 }

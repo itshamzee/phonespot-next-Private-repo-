@@ -79,6 +79,8 @@ describe("store scope", () => {
   it("the owner chooses; without a physical store it is an error", () => {
     const owner = staff({ role: "owner", location_slug: null });
     expect(resolveCaseStore(owner, "alle", "slagelse")).toBe("slagelse");
+    expect(resolveCaseStore(owner, "vejle-gaagade", null)).toBe("vejle-gaagade");
+    expect(resolveCaseStore({ ...staff(), location_slug: "vejle-gaagade" }, "vejle-gaagade", "vejle")).toBe("vejle-gaagade");
     expect(() => resolveCaseStore(owner, "alle", null)).toThrow(/Vælg hvilken butik/);
   });
   it("staff without a store cannot create cases", () => {

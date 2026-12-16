@@ -296,6 +296,7 @@ describe("lager på reservedel", () => {
     expect(body.tracked).toBe(false);
     expect(body.stores).toEqual([
       { slug: "vejle", name: "Vejle", quantity: 0, reserved: 0, can_edit: true },
+      { slug: "vejle-gaagade", name: "Vejle Gågade", quantity: 0, reserved: 0, can_edit: false },
       { slug: "slagelse", name: "Slagelse", quantity: 6, reserved: 1, can_edit: false },
     ]);
   });

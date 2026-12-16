@@ -502,7 +502,7 @@ async function loadWebshopOrders(supabase: Supabase, scope: StoreScope, index: L
 }
 
 async function countOpenCases(supabase: Supabase, scope: StoreScope): Promise<Record<string, number>> {
-  const counts: Record<string, number> = { vejle: 0, slagelse: 0, webshop: 0 };
+  const counts: Record<string, number> = { webshop: 0 };
   if (scope === "ingen") return counts;
   const rows = await fetchAll<{ store_id: string | null }>((from, to) => {
     const q = supabase
@@ -512,8 +512,8 @@ async function countOpenCases(supabase: Supabase, scope: StoreScope): Promise<Re
     return applyStoreScope(q, scope).order("id").range(from, to);
   });
   for (const r of rows) {
-    const key = r.store_id === "vejle" || r.store_id === "slagelse" ? r.store_id : "webshop";
-    counts[key] += 1;
+    const key = r.store_id ?? "webshop";
+    counts[key] = (counts[key] ?? 0) + 1;
   }
   return counts;
 }

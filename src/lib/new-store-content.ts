@@ -9,14 +9,15 @@ export type NewStoreContent = {
   placeLine: string;
   findWay: string[];
   links: { repair: string; iphones: string; laptops: string; sell: string; glass: string; services: { href: string; label: string }[] };
-  faqs: (store: StoreLocationConfig) => { question: string; answer: string }[];
+  faqs: (store: StoreLocationConfig, open: boolean) => { question: string; answer: string }[];
 };
 
-const commonFaqs = (town: string) => [
+const commonFaqs = (town: string, open: boolean) => [
   {
     question: `Skal jeg bestille tid til reparation i ${town}?`,
-    answer:
-      "Nej, du kan komme forbi uden tid. Du kan også booke online, så kan vi se på forhånd, om reservedelen til din model er på lager.",
+    answer: open
+      ? "Nej, du kan komme forbi uden tid. Du kan også booke online, så kan vi se på forhånd, om reservedelen til din model er på lager."
+      : "Nej, når butikken er åbnet, kan du komme forbi uden tid. Du kan også booke online fra åbningsdagen.",
   },
   {
     question: "Kan jeg vente, mens telefonen bliver repareret?",
@@ -26,13 +27,15 @@ const commonFaqs = (town: string) => [
   { question: "Hvilken garanti er der på en reparation?", answer: REPAIR_WARRANTY_ANSWER },
   {
     question: `Kan jeg hente en webordre i ${town}?`,
-    answer:
-      "Ja. Vælg butikken under levering i kassen, og vent på mailen om, at varen er klar. Ligger den ikke i butikken, sender vi den dertil, typisk på 2-4 hverdage.",
+    answer: open
+      ? "Ja. Vælg butikken under levering i kassen, og vent på mailen om, at varen er klar. Ligger den ikke i butikken, sender vi den dertil, typisk på 2-4 hverdage."
+      : "Ja, fra den dag butikken åbner. Så kan du vælge den under levering i kassen. Indtil da kan du få varen sendt eller hente den i en af vores andre butikker.",
   },
   {
     question: `Køber I brugte telefoner i ${town}?`,
-    answer:
-      "Ja, også tablets, computere og konsoller, både virkende og defekte. Beskriv enheden online og få et tilbud, før du kommer. Pengene kommer samme dag, som vi modtager enheden.",
+    answer: open
+      ? "Ja, også tablets, computere og konsoller, både virkende og defekte. Beskriv enheden online og få et tilbud, før du kommer. Pengene kommer samme dag, som vi modtager enheden."
+      : "Ja, når butikken åbner, kan du aflevere telefoner, tablets, computere og konsoller, både virkende og defekte. Vil du sælge før, kan du få et tilbud online og sende enheden gratis.",
   },
 ];
 
@@ -58,18 +61,18 @@ export const NEW_STORE_CONTENT: Record<string, NewStoreContent> = {
         { href: "/reparation-vejle/playstation", label: "PlayStation-reparation i Vejle" },
       ],
     },
-    faqs: (store) => [
+    faqs: (store, open) => [
       {
         question: "Hvor ligger PhoneSpot i Vejle midtby?",
         answer: `På ${store.street}, ${store.zip} ${store.city}, i gågaden. Vi har også en butik på Løversysselvej 3B i Vejle med gratis parkering ved døren.`,
       },
-      { question: "Hvornår har butikken på Torvegade åbent?", answer: `Butikken har åbent ${openingHoursText(store.hours)}. På helligdage kan tiderne være anderledes.` },
+      { question: "Hvornår har butikken på Torvegade åbent?", answer: `${open ? "Butikken har åbent" : "Når butikken er åbnet, er åbningstiderne"} ${openingHoursText(store.hours)}. På helligdage kan tiderne være anderledes.` },
       {
         question: "Hvad er forskellen på de to butikker i Vejle?",
         answer:
           "Priser, garanti og ydelser er de samme. Torvegade 1C ligger i gågaden og er nemmest, når du alligevel er i byen. Løversysselvej 3B har gratis parkering ved døren og har åbent om søndagen.",
       },
-      ...commonFaqs("Vejle"),
+      ...commonFaqs("Vejle", open),
     ],
   },
   esbjerg: {
@@ -78,7 +81,7 @@ export const NEW_STORE_CONTENT: Record<string, NewStoreContent> = {
       "PhoneSpot i Esbjerg Storcenter: reparation af iPhone, Samsung, iPad og konsol, brugte iPhones med 36 mdr. garanti og opkøb af din gamle telefon.",
     placeLine: "i Esbjerg Storcenter",
     findWay: [
-      "Butikken ligger i Esbjerg Storcenter på Gl. Vardevej 230 i Esbjerg N. Aflever telefonen, klar dine andre ærinder i centret, og hent den igen på vej ud.",
+      "Butikken ligger i Esbjerg Storcenter på Gl. Vardevej 230 i Esbjerg N. Aflever telefonen, ordn dine andre ærinder i centret, og hent den igen på vej ud.",
       "Bor du i Varde, Ribe eller Bramming, kan du også sende enheden ind med en gratis fragtlabel i stedet for at køre.",
     ],
     links: {
@@ -89,13 +92,13 @@ export const NEW_STORE_CONTENT: Record<string, NewStoreContent> = {
       glass: "/beskyttelsesglas",
       services: [],
     },
-    faqs: (store) => [
+    faqs: (store, open) => [
       {
         question: "Hvor ligger PhoneSpot i Esbjerg?",
         answer: `I ${store.mall}, ${store.street}, ${store.zip} ${store.city}.`,
       },
-      { question: "Hvad er åbningstiderne i Esbjerg?", answer: `Butikken har åbent ${openingHoursText(store.hours)}. På helligdage kan tiderne være anderledes.` },
-      ...commonFaqs("Esbjerg"),
+      { question: "Hvad er åbningstiderne i Esbjerg?", answer: `${open ? "Butikken har åbent" : "Når butikken er åbnet, er åbningstiderne"} ${openingHoursText(store.hours)}. På helligdage kan tiderne være anderledes.` },
+      ...commonFaqs("Esbjerg", open),
     ],
   },
 };

@@ -1,3 +1,4 @@
+import { isStoreId, type StoreId } from "@/lib/stores";
 import type { InquiryChannel, InquiryStatus } from "@/lib/supabase/types";
 import { escapeLike } from "@/lib/mail-agent/like";
 
@@ -101,7 +102,7 @@ export interface InboxRow {
   preview: string;
   channel: InquiryChannel;
   mailbox: string | null;
-  store: "vejle" | "slagelse" | null;
+  store: StoreId | null;
   status: InquiryStatus;
   assignedTo: string | null;
   assignedName: string | null;
@@ -292,7 +293,7 @@ export function buildInboxRows(
       fiksAnswered = !newerMessage && !newerInbound;
     }
 
-    const store = q.store_id === "vejle" || q.store_id === "slagelse" ? q.store_id : null;
+    const store = isStoreId(q.store_id) ? q.store_id : null;
     return {
       id: q.id,
       name: q.name ?? "",

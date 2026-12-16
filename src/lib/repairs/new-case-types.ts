@@ -11,13 +11,15 @@
  *    for at afvige, men en afvigelse kræver `price_reason`.
  *  - Fejl: { error: string, code?: string } med dansk tekst; se case-errors.ts.
  */
+import type { StoreId } from "@/lib/stores";
+
 
 /* ------------------------------------------------------------------ */
 /*  Grundtyper                                                          */
 /* ------------------------------------------------------------------ */
 
-/** De to fysiske butikker. */
-export type CaseStore = "vejle" | "slagelse";
+/** De fysiske butikker, en sag kan oprettes i. */
+export type CaseStore = StoreId;
 
 /** repair_services.quality_tier. standard = Budget, premium = OEM, original = Original. */
 export type RepairQuality = "standard" | "premium" | "original";

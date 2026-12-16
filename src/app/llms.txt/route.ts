@@ -7,6 +7,8 @@ import { PHONESPOT_ONE_LINER, PHONESPOT_PROMISES } from "@/lib/promises";
 // Claude, Copilot). Butiksdata hentes fra store-config, så adresser og
 // åbningstider aldrig kommer ud af trit med sitet.
 export const dynamic = "force-static";
+// Teksten skifter, når en butik åbner.
+export const revalidate = 3600;
 
 const SITE = "https://phonespot.dk";
 
@@ -42,14 +44,14 @@ export function GET() {
 - 36 måneders garanti på enheder. Tilbehør har 2 års reklamationsret.
 - 30 dages returret på enheder (ud over den lovpligtige fortrydelsesret på 14 dage).
 - Kosmetisk stand: P (premiumstand), A (som ny), B (god stand: perfekt skærm, lette spor på kabinettet), C (brugt stand: synlige spor). Alle stande er fuldt funktionelle og testet på over 30 punkter. Batteri min. 90 % ved levering; under 90 % skiftes batteriet uden beregning. Guide: ${SITE}/blog/stand-a-b-c-og-batteri · Kvalitet: ${SITE}/kvalitet
-- Køb online med levering, eller se og afhent enheden i Vejle eller Slagelse.
+- Køb online med levering, eller se og afhent enheden i en af butikkerne.
 - Brugte iPhones: ${SITE}/iphones · Android: ${SITE}/smartphones · Guide: ${SITE}/blog/koeb-brugt-iphone
 
 ## PhoneSpots 6 løfter
 ${PHONESPOT_PROMISES.map((p, i) => `${i + 1}. ${p.title}: ${p.detail}`).join("\n")}
 
 ## Reparation — fakta
-- Walk-in uden tidsbestilling i begge butikker. 90 % af skærm- og batteriskift er klar på 30 minutter.
+- Walk-in uden tidsbestilling i alle butikker. 90 % af skærm- og batteriskift er klar på 30 minutter.
 - ${REPAIR_WARRANTY_ANSWER}
 - Kunden vælger selv skærmkvalitet (budget, OEM eller original), og prisen er fast og oplyst før reparationen.
 - Gratis hurtigt tjek ved disken i butikken. En fuld diagnose (fx printfejl) koster 249 kr.
@@ -87,7 +89,7 @@ ${[...storeLines(), ...upcomingStoreLines()].join("\n\n")}
 - [Book reparation](${SITE}/reparation/booking)
 - [Refurbished iPhones](${SITE}/iphones): med 36 måneders garanti
 - [Garanti](${SITE}/garanti): garanti på refurbished enheder
-- [Sælg din enhed](${SITE}/saelg-din-enhed): vi køber brugte og nu også nye, uåbnede telefoner, tablets, computere, konsoller, høretelefoner, Dyson og smart home. Fast pris, gratis fragtlabel, pengene samme dag som vi modtager enheden, gratis retur hvis du afviser. Aflever i Vejle eller Slagelse (snart også Esbjerg), eller send med post
+- [Sælg din enhed](${SITE}/saelg-din-enhed): vi køber brugte og nu også nye, uåbnede telefoner, tablets, computere, konsoller, høretelefoner, Dyson og smart home. Fast pris, gratis fragtlabel, pengene samme dag som vi modtager enheden, gratis retur hvis du afviser. Aflever i en af butikkerne, eller send med post
 - [Erhverv](${SITE}/erhverv): reparation og enheder til virksomheder
 - [Butikker](${SITE}/butik)
 - [Blog og guides](${SITE}/blog)

@@ -13,6 +13,8 @@
  * Server-siden (opslag i databasen, cookie, request) ligger i
  * store-scope-server.ts.
  */
+import { isStoreId, type StoreId } from "@/lib/stores";
+
 
 export type ScopeSlug = "vejle" | "slagelse" | "webshop" | "vejle-gaagade" | "esbjerg" | "vejle-kontor";
 
@@ -70,20 +72,15 @@ export function staffStoreSlug(staff: ScopedStaff): ScopeSlug | null {
 }
 
 /**
- * Den kundevendte butik ('vejle' | 'slagelse') bag en admin-butik. Sager,
+ * Den kundevendte butik (StoreId) bag en admin-butik. Esbjerg kommer med, når den flyttes til STORE_IDS. Sager,
  * henvendelser og reservationer gemmes med den kundevendte butik i tekst-
  * kolonnen `store_id`. "Vejle Kontor" er disken i Vejle-butikken: egen kasse,
  * egne salg og eget lager, men samme sager og henvendelser som Vejle.
  */
-const PHYSICAL_STORE: Partial<Record<ScopeSlug, "vejle" | "slagelse">> = {
-  vejle: "vejle",
-  slagelse: "slagelse",
-  "vejle-kontor": "vejle",
-};
-
-export function physicalStoreFor(slug: unknown): "vejle" | "slagelse" | null {
+export function physicalStoreFor(slug: unknown): StoreId | null {
   const s = normalizeScopeSlug(slug);
-  return (s && PHYSICAL_STORE[s]) ?? null;
+  if (s === "vejle-kontor") return "vejle";
+  return isStoreId(s) ? s : null;
 }
 
 /**
@@ -143,11 +140,11 @@ export function storeForNewRecord(
   staff: ScopedStaff,
   scope: StoreScope,
   requested?: string | null,
-): "vejle" | "slagelse" | null {
+): StoreId | null {
   // Ejeren vælger kun mellem de kundevendte butikker; en medarbejder får sin butiks kundevendte butik.
-  const exact = (v: unknown): "vejle" | "slagelse" | null => {
+  const exact = (v: unknown): StoreId | null => {
     const slug = normalizeScopeSlug(v);
-    return slug === "vejle" || slug === "slagelse" ? slug : null;
+    return isStoreId(slug) ? slug : null;
   };
   if (isOwner(staff)) return exact(requested) ?? physicalStoreFor(scope);
   return physicalStoreFor(staffStoreSlug(staff));

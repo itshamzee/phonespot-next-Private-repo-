@@ -1,5 +1,6 @@
 "use client";
 
+import { storeLabel } from "@/lib/stores";
 import { useState } from "react";
 import { formatKr, isValidPrice, parseAmount } from "@/lib/repairs/catalog-manage-rules";
 import type { ManageCategory, ManageService } from "@/lib/repairs/catalog-manage-types";
@@ -87,8 +88,7 @@ function PartCell({ service, onStock }: { service: ManageService; onStock: (part
       service.part_mode === "none" ? "Bruger ingen del" : service.part_mode === "manual" ? "Del vælges i sagen" : "Ingen del koblet endnu";
     return <span className="text-[13px] text-[#5E6A63]">{text}</span>;
   }
-  const byStore = (slug: string) => part.other_locations.find((o) => o.slug === slug)?.available ?? 0;
-  const empty = part.tracked && byStore("vejle") === 0 && byStore("slagelse") === 0;
+  const empty = part.tracked && part.other_locations.every((o) => o.available === 0);
   return (
     <div className="flex items-center justify-between gap-2">
       <div className="min-w-0">
@@ -96,7 +96,7 @@ function PartCell({ service, onStock }: { service: ManageService; onStock: (part
           {part.title ?? "Del"}
         </p>
         <p className={`text-[13px] ${empty ? "text-[#9A5B0A]" : "text-[#5E6A63]"}`}>
-          {part.tracked ? `${byStore("vejle")} i Vejle · ${byStore("slagelse")} i Slagelse` : "Ikke optalt"}
+          {part.tracked ? part.other_locations.map((o) => `${o.available} i ${storeLabel(o.slug)}`).join(" · ") : "Ikke optalt"}
           {part.cost_oere != null && part.cost_oere > 0 && <span className="text-[#5E6A63]"> · kost {formatKr(Math.round(part.cost_oere / 100))}</span>}
         </p>
       </div>

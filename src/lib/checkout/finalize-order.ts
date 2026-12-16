@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- flyttet uændret fra lib/stripe/webhook.ts */
+import { pickupLabel } from "@/lib/store-config";
 import { createServerClient } from "@/lib/supabase/client";
 import { sendOrderConfirmation } from "@/lib/email/order-confirmation";
 import { generateWarrantiesForOrder } from "@/lib/warranty/generate";
@@ -258,7 +259,7 @@ export async function finalizeCheckoutOrder({
         shippingCost: order.shipping_cost ?? 0,
         total: order.total,
         withdrawalToken: order.withdrawal_token ?? "",
-        shippingMethod: (order as any).shipping_method ?? undefined,
+        shippingMethod: pickupLabel((order as any).shipping_method) ?? (order as any).shipping_method ?? undefined,
         giftCount: blackWeekGiftLines.length,
       });
     } catch (emailErr) {
@@ -293,7 +294,7 @@ export async function finalizeCheckoutOrder({
       customerPhone: customer?.phone,
       total: order.total,
       shippingCost: order.shipping_cost ?? 0,
-      shippingMethod: (order as any).shipping_method ?? null,
+      shippingMethod: pickupLabel((order as any).shipping_method) ?? (order as any).shipping_method ?? null,
       items: itemNames.length > 0
         ? orderItems.map((item, idx) => {
             // Re-use the item name built for Pushover, stripping the bullet and price

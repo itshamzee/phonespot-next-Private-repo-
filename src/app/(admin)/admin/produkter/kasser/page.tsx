@@ -24,7 +24,7 @@ export default function KasserPage() {
   useEffect(() => {
     if (scopeLoading || storeReady) return;
     const own = physicalStoreFor(ownSlug);
-    if (own) setStore(own);
+    if (own === "vejle" || own === "slagelse") setStore(own);
     setStoreReady(true);
   }, [scopeLoading, ownSlug, storeReady]);
   const [rows, setRows] = useState<Row[]>([]);

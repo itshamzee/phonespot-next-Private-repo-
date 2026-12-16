@@ -26,7 +26,7 @@ describe("knowledge: Stand og kvalitet", () => {
 
   it("covers testing, seeing the device first and links the quality page", () => {
     expect(section).toContain("over 30 kontrolpunkter");
-    expect(section).toContain("Besøg os i Vejle eller Slagelse");
+    expect(section).toContain("Besøg os i en af butikkerne");
     expect(section).toContain("https://phonespot.dk/kvalitet");
   });
 

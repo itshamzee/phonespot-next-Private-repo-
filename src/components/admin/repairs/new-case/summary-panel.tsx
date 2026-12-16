@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { PriceOverrideForm } from "@/components/admin/repairs/price-override";
 import { formatKr, formatKrShort } from "@/lib/repairs/case-money";
-import { LOCATION_LABELS, type LocationSlug, type PanelLine, type PriceOverride } from "./logic";
+import { STORE_IDS } from "@/lib/stores";
+import { locationLabel, type LocationSlug, type PanelLine, type PriceOverride } from "./logic";
 import { focusRing } from "./section-card";
 
 /** En enhed i panelet. Med mere end én enhed vises hver for sig med egen delsum og depositum-besked. */
@@ -189,9 +190,9 @@ export function SummaryPanel(p: Props) {
 
       <div className="flex flex-col gap-2.5 border-t border-[#E2E5E0] p-5 text-sm">
         {p.pickStore && (
-          <div role="group" aria-label="Butik" className="flex items-center gap-2">
+          <div role="group" aria-label="Butik" className="flex flex-wrap items-center gap-2">
             <span className="text-[#5E6A63]">Butik</span>
-            {(["vejle", "slagelse"] as const).map((s) => (
+            {STORE_IDS.map((s) => (
               <button
                 key={s}
                 type="button"
@@ -199,7 +200,7 @@ export function SummaryPanel(p: Props) {
                 onClick={() => p.onLocation(s)}
                 className={`h-8 rounded-lg border px-3 text-sm ${focusRing} ${p.location === s ? "border-[#1A3D2E] bg-[#E7EFE9] font-semibold" : "border-[#C9D0C7] bg-white"}`}
               >
-                {LOCATION_LABELS[s]}
+                {locationLabel(s)}
               </button>
             ))}
           </div>

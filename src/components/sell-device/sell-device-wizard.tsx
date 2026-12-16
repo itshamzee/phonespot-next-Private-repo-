@@ -2053,7 +2053,7 @@ export function SellDeviceWizard({
                   Aflever i butik
                 </span>
                 <span className="text-sm text-gray">
-                  Vælg Vejle eller Slagelse. Vi aftaler det videre forløb med
+                  Vælg den butik, der passer dig. Vi aftaler det videre forløb med
                   dig.
                 </span>
               </button>

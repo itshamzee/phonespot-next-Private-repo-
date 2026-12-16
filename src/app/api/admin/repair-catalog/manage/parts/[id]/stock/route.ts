@@ -1,3 +1,4 @@
+import { STORE_IDS, storeLabel } from "@/lib/stores";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { createServerClient } from "@/lib/supabase/client";
@@ -45,7 +46,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
         const row = rows.find((r) => r.location_id === locId);
         return {
           slug,
-          name: slug === "vejle" ? "Vejle" : "Slagelse",
+          name: storeLabel(slug),
           quantity: row?.quantity ?? 0,
           reserved: row?.reserved_qty ?? 0,
           can_edit: canActFor(auth.ctx.staff, slug),
@@ -59,14 +60,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   }
 }
 
-const countSchema = z.object({
-  counts: z
-    .object({
-      vejle: z.number().int("Antal skal være et helt tal").min(0, "Antal kan ikke være negativt").max(100000).optional(),
-      slagelse: z.number().int("Antal skal være et helt tal").min(0, "Antal kan ikke være negativt").max(100000).optional(),
-    })
-    .strict(),
-});
+const count = z.number().int("Antal skal være et helt tal").min(0, "Antal kan ikke være negativt").max(100000);
+const countSchema = z.object({ counts: z.partialRecord(z.enum(STORE_IDS), count) });
 
 /**
  * POST /api/admin/repair-catalog/manage/parts/:id/stock { counts: { vejle?, slagelse? } }

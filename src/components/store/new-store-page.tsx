@@ -37,7 +37,7 @@ export function NewStorePage({
   const open = when === null;
   const faqs = [
     ...(open ? [] : [{ question: `Hvornår åbner ${store.name}?`, answer: `Vi åbner ${when}.` }]),
-    ...content.faqs(store),
+    ...content.faqs(store, open),
   ];
   const url = `${BASE}/butik/${store.slug}`;
   const tel = `tel:${store.phone.replace(/\s/g, "")}`;

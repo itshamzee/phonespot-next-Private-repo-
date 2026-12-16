@@ -8,6 +8,7 @@
  *  - `other_locations` viser den anden butiks tilgængelige antal; `in_transit` er antal på
  *    vej til butikken i en afsendt overførsel.
  */
+import { STORE_IDS, isStoreId } from "@/lib/stores";
 import type {
   CaseStore,
   OtherLocationStock,
@@ -17,7 +18,7 @@ import type {
   StockInfo,
 } from "@/lib/repairs/new-case-types";
 
-export const CASE_STORES: readonly CaseStore[] = ["vejle", "slagelse"];
+export const CASE_STORES: readonly CaseStore[] = STORE_IDS;
 
 export type StockRow = {
   product_id: string;
@@ -33,7 +34,7 @@ export function availableQty(row: Pick<StockRow, "quantity" | "reserved_qty"> | 
 }
 
 export function isCaseStore(v: unknown): v is CaseStore {
-  return v === "vejle" || v === "slagelse";
+  return isStoreId(v);
 }
 
 /** location-parameteren i URL'en. Ukendt eller manglende giver null (så vises ingen butikstal). */

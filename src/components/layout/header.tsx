@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useCart } from "@/components/cart/cart-context";
-import { STORE } from "@/lib/store-config";
+import { STORE, STORES, isStoreOpened } from "@/lib/store-config";
 import { DispatchCountdown } from "./dispatch-countdown";
 import { StorefrontIcon } from "@/components/ui/storefront-icon";
 import styles from "@/components/home/storefront.module.css";
@@ -68,7 +68,7 @@ export function Header({ menu = null, campaignActive = false }: { menu?: MegaMen
       <DispatchCountdown className={styles.dispatchClock} />
       <nav className={styles.storeLocations} aria-label="Vores butikker">
         <Link href="/butik/vejle"><StorefrontIcon kind="pin" />Vejle</Link>
-        <Link href="/butik/vejle-gaagade"><StorefrontIcon kind="pin" />Vejle Gågade</Link>
+        <Link href="/butik/vejle-gaagade"><StorefrontIcon kind="pin" />Vejle Gågade{!isStoreOpened(STORES["vejle-gaagade"]) && <small suppressHydrationWarning> 18/12</small>}</Link>
         <Link href="/butik/slagelse"><StorefrontIcon kind="pin" />Slagelse</Link>
         <Link href="/butik/esbjerg" className={styles.upcomingStore}><StorefrontIcon kind="pin" />Esbjerg <small>snart</small></Link>
       </nav>

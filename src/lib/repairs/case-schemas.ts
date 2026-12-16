@@ -2,6 +2,7 @@
  * Zod-skemaer for kontrakten i new-case-types.ts. Strenge mod ukendte former, men
  * tilgivende over for tomme strenge (en tom formularværdi er "ikke udfyldt").
  */
+import { STORE_IDS } from "@/lib/stores";
 import { z } from "zod";
 import { NEW_CASE_LIMITS } from "@/lib/repairs/new-case-types";
 
@@ -94,7 +95,7 @@ export const createCaseSchema = z.object({
   device: deviceSchema,
   items: z.array(itemSchema).min(1, "Tilføj mindst én reparation").max(NEW_CASE_LIMITS.items),
   details: detailsSchema.optional(),
-  store_id: z.enum(["vejle", "slagelse"]).nullish(),
+  store_id: z.enum(STORE_IDS).nullish(),
   notify_sms: z.boolean().optional(),
 });
 export type CreateCaseBody = z.infer<typeof createCaseSchema>;
@@ -112,7 +113,7 @@ export const createCaseGroupSchema = z.object({
     )
     .min(1, "Tilføj mindst én enhed")
     .max(NEW_CASE_LIMITS.devices, `Maks. ${NEW_CASE_LIMITS.devices} enheder ad gangen`),
-  store_id: z.enum(["vejle", "slagelse"]).nullish(),
+  store_id: z.enum(STORE_IDS).nullish(),
   notify_sms: z.boolean().optional(),
 });
 export type CreateCaseGroupBody = z.infer<typeof createCaseGroupSchema>;

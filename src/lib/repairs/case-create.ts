@@ -14,17 +14,18 @@ import { CaseError, caseRpcError } from "@/lib/repairs/case-errors";
 import { assertPricesValid } from "@/lib/repairs/case-pricing";
 import { canSeeCost } from "@/lib/repairs/availability";
 import type { CreateCaseBody, CreateCaseGroupBody } from "@/lib/repairs/case-schemas";
-import type {
-  AddCaseItemResponse,
-  CancelCaseResponse,
-  CaseBackorder,
-  CaseItemView,
-  CreateRepairCaseGroupResponse,
-  CreateRepairCaseResponse,
-  NewCaseItemInput,
-  RemoveCaseItemResponse,
-  UpdateCaseItemResponse,
-  SwapPartResponse,
+import {
+  type AddCaseItemResponse,
+  type CancelCaseResponse,
+  type CaseBackorder,
+  type CaseItemView,
+  type CreateRepairCaseGroupResponse,
+  type CreateRepairCaseResponse,
+  type NewCaseItemInput,
+  type RemoveCaseItemResponse,
+  type UpdateCaseItemResponse,
+  type SwapPartResponse,
+  type CaseStore,
 } from "@/lib/repairs/new-case-types";
 
 type Db = SupabaseClient;
@@ -65,7 +66,7 @@ export function resolveCaseStore(
   staff: StaffIdentity,
   scope: StoreScope,
   requested: string | null | undefined,
-): "vejle" | "slagelse" {
+): CaseStore {
   const store = storeForNewRecord(staff, scope, requested);
   if (!store) {
     throw new CaseError(
@@ -83,7 +84,7 @@ export function resolveCaseStore(
 export function buildCreatePayload(
   body: CreateCaseBody,
   staff: Pick<StaffIdentity, "id" | "name">,
-  store: "vejle" | "slagelse",
+  store: CaseStore,
   idempotencyKey: string | null,
 ) {
   return {
@@ -127,7 +128,7 @@ export async function createRepairCase(
 export function buildGroupPayload(
   body: CreateCaseGroupBody,
   staff: Pick<StaffIdentity, "id" | "name">,
-  store: "vejle" | "slagelse",
+  store: CaseStore,
   idempotencyKey: string | null,
 ) {
   return {

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { FormField } from "@/components/ui/form-field";
 import { STORE_IDS, normalizeStoreId } from "@/lib/stores";
 import { getAttribution, normalizeTrackStore, trackLead } from "@/lib/tracking/events";
-import { COMPANY_EMAIL, STORES, openedStoreIds, openingHoursRows } from "@/lib/store-config";
+import { COMPANY_EMAIL, STORES, openedStoreIds, openingHoursRows, isStoreOpened, openingDateLabel } from "@/lib/store-config";
 import { LEGAL_LINE } from "@/lib/company";
 import styles from "@/components/ui/information.module.css";
 
@@ -90,6 +90,7 @@ export default function KontaktPage() {
               <div className={styles.panel}><h2>Besøg din butik</h2>
                 <div className={styles.rows}>{STORE_IDS.map((id) => STORES[id]).map((store) => <div key={store.slug}>
                   <h3>{store.name}</h3>
+                  {!isStoreOpened(store) && <p className="text-sm" suppressHydrationWarning>Åbner {openingDateLabel(store.opensOn!)}</p>}
                   <address className="not-italic text-sm leading-7 text-[#626a65]">{store.street}<br />{store.zip} {store.city}</address>
                   <p className="mt-3! text-sm">{openingHoursRows(store.hours).map((row) => <span key={row.label} className="block">{row.label}: {row.value}</span>)}</p>
                   <a href={`mailto:${store.email}`} className={styles.textLink}>{store.email}</a>

@@ -24,7 +24,7 @@ export function SecondVejleStore({ what }: { what: string }) {
             Også midt i Vejle på {store.street}
           </h2>
           <p className="mt-3 text-base leading-relaxed text-[#6E6E73]">
-            {what} {opened ? "Priser og garanti er de samme i begge butikker." : "Priser og garanti bliver de samme i begge butikker."}
+            {opened ? what : "Vores anden butik i Vejle kommer til at ligge i gågaden. Her kan du også købe, sælge og få repareret elektronik."} {opened ? "Priser og garanti er de samme i begge butikker." : "Priser og garanti bliver de samme i begge butikker."}
           </p>
           <p className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold text-[#1A3D2E]">
             <Link href={`/butik/${store.slug}`} className="underline underline-offset-4">Se butikken på {store.street}</Link>

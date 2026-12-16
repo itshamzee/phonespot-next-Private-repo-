@@ -1,5 +1,6 @@
 "use client";
 
+import { isStoreId, storeLabel } from "@/lib/stores";
 import { useEffect, useState } from "react";
 
 /** Gemte svar (reply_templates med channel quick-reply). */
@@ -17,9 +18,7 @@ export function firstName(name: string | null | undefined): string {
 }
 
 export function storeName(store: string | null | undefined): string | null {
-  if (store === "vejle") return "Vejle";
-  if (store === "slagelse") return "Slagelse";
-  return null;
+  return isStoreId(store) ? storeLabel(store) : null;
 }
 
 /**
