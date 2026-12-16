@@ -5,10 +5,26 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/seo/json-ld";
 import { FaqAccordion } from "@/components/ui/faq-accordion";
-import { STORES, UPCOMING_STORES, openingHoursJsonLd, type StoreLocationConfig } from "@/lib/store-config";
+import { STORES, UPCOMING_STORES, openingHoursJsonLd, openingHoursRows, type StoreLocationConfig } from "@/lib/store-config";
+import { SecondVejleStore } from "@/components/store/second-vejle-store";
 import styles from "@/components/ui/information.module.css";
-import { UpcomingStorePage } from "./upcoming-store-page";
+import { NewStorePage, opensWhen } from "@/components/store/new-store-page";
+import { NEW_STORE_CONTENT } from "@/lib/new-store-content";
+import { getRepairPriceSummaries } from "@/lib/supabase/repairs";
 import { localBuyPagesForStore } from "@/lib/local-buy-pages";
+
+// Åbningsdag og åbningstilbud skifter af sig selv, uden en ny udgivelse.
+export const revalidate = 3600;
+
+const NEW_STORE_PRICE_MODELS = [
+  { brand: "iphone", model: "iphone-16" },
+  { brand: "iphone", model: "iphone-15" },
+  { brand: "iphone", model: "iphone-14" },
+  { brand: "iphone", model: "iphone-13" },
+  { brand: "iphone", model: "iphone-12" },
+  { brand: "samsung", model: "galaxy-s24" },
+  { brand: "samsung", model: "galaxy-a55" },
+];
 
 export function generateStaticParams() {
   return [...Object.values(STORES), ...Object.values(UPCOMING_STORES)].map((store) => ({
@@ -26,19 +42,14 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const upcoming = UPCOMING_STORES[slug];
-  if (upcoming) {
-    const where = upcoming.street
-      ? `${upcoming.mall ? `${upcoming.mall}, ` : ""}${upcoming.street}, ${upcoming.zip} ${upcoming.city}`
-      : upcoming.city;
-    const title = `${upcoming.name} — åbner i ${upcoming.opens}`;
-    const description = `PhoneSpot åbner i ${where} i ${upcoming.opens}. Telefonreparation med livstidsgaranti, refurbished enheder med 36 mdr. garanti og opkøb af din brugte telefon.`;
-    return {
-      title,
-      description,
-      alternates: { canonical: `https://phonespot.dk/butik/${upcoming.slug}` },
-      openGraph: { title, description, url: `https://phonespot.dk/butik/${upcoming.slug}`, type: "website" },
-    };
+  const newStore = NEW_STORE_CONTENT[slug];
+  const newStoreConfig = STORES[slug] ?? UPCOMING_STORES[slug];
+  if (newStore && newStoreConfig) {
+    const when = opensWhen(newStoreConfig);
+    const title = newStore.metaTitle;
+    const description = when ? `Åbner ${when}. ${newStore.metaDescription}` : newStore.metaDescription;
+    const url = `https://phonespot.dk/butik/${slug}`;
+    return { title: { absolute: title }, description, alternates: { canonical: url }, openGraph: { title, description, url, type: "website" } };
   }
   const store = STORES[slug];
   if (!store) return {};
@@ -216,7 +227,7 @@ function StorePage({ store }: { store: StoreLocationConfig }) {
               <div className={styles.actions}><a className={styles.button} href={store.googleMapsUrl} target="_blank" rel="noopener noreferrer">Find vej</a><Link className={styles.secondary} href={`/reparation/booking?store=${store.slug}`}>Book reparation</Link></div>
             </div>
             <div className={styles.panel}><h2>Åbningstider</h2><dl className={styles.hours}>
-              <div><dt>Mandag–fredag</dt><dd>{store.hours.weekdays}</dd></div><div><dt>Lørdag</dt><dd>{store.hours.saturday}</dd></div><div><dt>Søndag</dt><dd>{store.hours.sunday}</dd></div>
+              {openingHoursRows(store.hours).map((row) => <div key={row.label}><dt>{row.label}</dt><dd>{row.value}</dd></div>)}
             </dl>{store.mall && <p>Åbningstiderne kan variere på helligdage i {store.mall}.</p>}<p>Du er velkommen uden tidsbestilling. Kontakt os gerne inden besøget, hvis du søger en bestemt enhed.</p></div>
           </div>
         </section>
@@ -229,6 +240,7 @@ function StorePage({ store }: { store: StoreLocationConfig }) {
           <div><h2>{store.mall ? `Besøg os i ${store.mall}` : `Find vej til ${store.name}`}</h2><p className={styles.intro}>{store.slug === "vejle" ? "Butikken ligger tæt på Bredballe og er nem at komme til fra Vejle-området. Der er gratis parkering ved butikken på Løversysselvej 3B." : store.slug === "slagelse" ? "Du finder os i VestsjællandsCentret. Kombinér dit besøg med en tur i centret. Der er gratis parkering med adgang fra Løvegade og Parkvej." : `Du finder os på ${store.street}, ${store.zip} ${store.city}.`}</p><div className={styles.actions}><a href={store.googleMapsUrl} className={styles.textLink} target="_blank" rel="noopener noreferrer">Åbn rutevejledning →</a></div></div>
           <iframe src={store.googleMapsEmbed} title={`Google Maps – ${store.name}`} className={styles.map} loading="lazy" allowFullScreen referrerPolicy="no-referrer-when-downgrade" />
         </div></section>
+        {store.slug === "vejle" && <SecondVejleStore what="Vores anden butik i Vejle ligger i gågaden. Her kan du også købe, sælge og få repareret elektronik." />}
         {store.slug === "slagelse" && <figure className={styles.photo}><Image src="/images/store/butik-indvendig.jpg" alt="Enheder og tilbehør i PhoneSpots butik" width={1248} height={650} sizes="(max-width: 700px) 100vw, 1248px" /><figcaption>Et kig indenfor hos PhoneSpot.</figcaption></figure>}
         <div className={styles.reading}>
           <section><h2>iPhone-reparation i {store.city}</h2><p>Vi hjælper med skærme, batterier og opladningsporte på din iPhone. Du kan komme forbi i butikken eller booke en tid. Tiden afhænger af model, fejl og reservedelens tilgængelighed.</p><Link href={`/reparation-${store.slug}`} className={styles.textLink}>iPhone-reparation i {store.city}: priser og garanti →</Link></section>
@@ -244,9 +256,11 @@ function StorePage({ store }: { store: StoreLocationConfig }) {
 
 export default async function StoreDetailPage({ params }: { params: Promise<{ slug: string }> }) {
  const { slug } = await params;
- const upcoming = UPCOMING_STORES[slug];
- if (upcoming) return <UpcomingStorePage store={upcoming} />;
- const store = STORES[slug];
+ const store = STORES[slug] ?? UPCOMING_STORES[slug];
  if (!store) notFound();
+ if (NEW_STORE_CONTENT[slug]) {
+   const prices = await getRepairPriceSummaries(NEW_STORE_PRICE_MODELS);
+   return <NewStorePage store={store} prices={prices} />;
+ }
  return <StorePage store={store} />;
 }

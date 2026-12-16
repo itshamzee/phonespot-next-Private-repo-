@@ -122,13 +122,10 @@ export const STORES: Record<string, StoreLocationConfig> = {
     },
     opensOn: "2026-12-18",
     googleMapsUrl: "https://maps.google.com/?q=Torvegade+1C,+7100+Vejle",
-    googleMapsEmbed: "https://www.google.com/maps?q=Torvegade+1C,+7100+Vejle&output=embed",
+    googleMapsEmbed: "https://www.google.com/maps/embed?origin=mfe&pb=!1m2!2m1!1sTorvegade+1C,+7100+Vejle",
     coordinates: { lat: 55.708321, lng: 9.532943 },
   },
 };
-
-/** Begge Vejle-butikker, til siderne om Vejle. */
-export const VEJLE_STORES: StoreLocationConfig[] = [STORES.vejle, STORES["vejle-gaagade"]];
 
 /** Dagens dato i Danmark som YYYY-MM-DD. */
 function danishDate(now: Date): string {
@@ -154,6 +151,29 @@ export function storeForPickupMethod(method: string | null | undefined): StoreLo
   return slug && Object.hasOwn(STORES, slug) ? STORES[slug] : null;
 }
 
+/** "fredag den 18. december" for en butik med fast åbningsdato. */
+export function openingDateLabel(opensOn: string): string {
+  // Samles selv: "den" mangler i nogle udgaver af ICU, så teksten ville skifte med serveren.
+  const date = new Date(`${opensOn}T12:00:00Z`);
+  const part = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("da-DK", { ...options, timeZone: "UTC" }).format(date);
+  return `${part({ weekday: "long" })} den ${date.getUTCDate()}. ${part({ month: "long" })}`;
+}
+
+/** Siden om reparation for butikken. Vejle Gågade har ingen egen ydelsesside: byens sider ligger under Vejle. */
+export function repairPagePath(store: Pick<StoreLocationConfig, "slug">): string {
+  return store.slug === "vejle" || store.slug === "slagelse" ? `/reparation-${store.slug}` : `/butik/${store.slug}`;
+}
+
+/** Butikker, der er annonceret, men ikke åbne endnu, med hvornår de åbner ("fredag den 18. december", "uge 52"). */
+export function notYetOpenStores(now: Date = new Date()): (StoreLocationConfig & { opens: string })[] {
+  return [
+    ...STORE_IDS.map((id) => STORES[id])
+      .filter((store) => !isStoreOpened(store, now))
+      .map((store) => ({ ...store, opens: openingDateLabel(store.opensOn!) })),
+    ...Object.values(UPCOMING_STORES),
+  ];
+}
+
 /** Åbningstilbud i nye butikker. `until` er sidste dag, inklusive. */
 export const OPENING_OFFERS: Record<string, { text: string; until: string; untilLabel: string }> = {
   "vejle-gaagade": { text: "15 % på reparation", until: "2027-01-01", untilLabel: "1. januar 2027" },
@@ -177,19 +197,8 @@ export const GOOGLE_REVIEW_URLS: Record<string, string> = {
   slagelse: "https://g.page/r/Cbc4IBW5zl20EAE/review",
 };
 
-/**
- * An announced store. The address fields are null until the owner announces
- * the location: until then only the town is public, so nothing that renders
- * a store may print a street, postcode, mall or map for it.
- */
-export interface UpcomingStoreConfig
-  extends Omit<StoreLocationConfig, "mall" | "street" | "zip" | "googleMapsUrl" | "googleMapsEmbed" | "coordinates"> {
-  mall: string | null;
-  street: string | null;
-  zip: string | null;
-  googleMapsUrl: string | null;
-  googleMapsEmbed: string | null;
-  coordinates: { lat: number; lng: number } | null;
+/** En annonceret butik uden fast åbningsdato. Adressen er offentlig. */
+export interface UpcomingStoreConfig extends StoreLocationConfig {
   /** Vises som "Åbner {opens}": en uge, ikke en dato, indtil datoen er fast. */
   opens: string;
 }
@@ -224,7 +233,7 @@ export const UPCOMING_STORES: Record<string, UpcomingStoreConfig> = {
       sunday: "10:00 – 16:00",
     },
     googleMapsUrl: "https://maps.google.com/?q=Esbjerg+Storcenter,+Gl.+Vardevej+230,+6715+Esbjerg+N",
-    googleMapsEmbed: "https://www.google.com/maps?q=Esbjerg+Storcenter,+Gl.+Vardevej+230,+6715+Esbjerg+N&output=embed",
+    googleMapsEmbed: "https://www.google.com/maps/embed?origin=mfe&pb=!1m2!2m1!1sEsbjerg+Storcenter,+Gl.+Vardevej+230,+6715+Esbjerg+N",
     googleProfileUrl: "https://www.google.com/search?kgmid=/g/11p7fq60jz",
     coordinates: { lat: 55.508717, lng: 8.447385 },
     opens: "uge 52",

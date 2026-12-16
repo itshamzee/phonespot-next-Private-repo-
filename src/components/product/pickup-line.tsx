@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { STORES } from "@/lib/store-config";
+import { STORES, isStoreOpened } from "@/lib/store-config";
 import { isStoreId, type StoreId } from "@/lib/stores";
 
 export type PickupLineProps = {
@@ -88,14 +88,15 @@ export function PickupLine({ stockByStore, now }: PickupLineProps) {
 
   const stores = stockByStore
     .filter((s) => s.count > 0 && isStoreId(s.slug))
-    .map((s) => STORES[s.slug as StoreId]);
+    .map((s) => STORES[s.slug as StoreId])
+    .filter((store) => isStoreOpened(store, liveNow ?? new Date()));
 
   if (stores.length === 0) {
     // Central stock is sent to the shop on request, so pickup is still
     // possible, just not today. Checkout offers the same option.
     return (
       <p className="text-[13px] text-charcoal/70">
-        Hent gratis i Vejle eller Slagelse, klar om 2–4 hverdage.
+        Hent gratis i butikken, klar om 2–4 hverdage.
       </p>
     );
   }

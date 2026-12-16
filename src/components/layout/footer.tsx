@@ -1,3 +1,4 @@
+import { STORE_IDS } from "@/lib/stores";
 import Image from "next/image";
 import Link from "next/link";
 import { STORES, COMPANY_EMAIL } from "@/lib/store-config";
@@ -74,7 +75,7 @@ export function Footer() {
             <a href={`tel:${STORES.slagelse.phone.replace(/\s/g, "")}`}>{STORES.slagelse.phone}</a>
             <a href={`mailto:${COMPANY_EMAIL}`}>{COMPANY_EMAIL}</a>
             <div className={styles.locations}>
-              {[STORES.vejle, STORES.slagelse].map(store => <Link key={store.slug} href={`/butik/${store.slug}`}>{store.city} <span aria-hidden="true">↗</span></Link>)}
+              {STORE_IDS.map(id => STORES[id]).map(store => <Link key={store.slug} href={`/butik/${store.slug}`}>{store.label} <span aria-hidden="true">↗</span></Link>)}
               <Link href="/butik/esbjerg">Esbjerg (snart) <span aria-hidden="true">↗</span></Link>
             </div>
             <Link className={styles.storeOverview} href="/butik">Butikker og åbningstider</Link>

@@ -430,6 +430,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.7,
     },
     {
+      url: `${BASE_URL}/butik/vejle-gaagade`,
+      lastModified: new Date("2026-12-16"),
+      changeFrequency: "weekly" as const,
+      priority: 0.8,
+    },
+    {
       url: `${BASE_URL}/butik/esbjerg`,
       lastModified: STATIC_LAST_MODIFIED,
       changeFrequency: "weekly" as const,

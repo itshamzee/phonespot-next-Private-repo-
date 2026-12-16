@@ -1,4 +1,4 @@
-import { smsReviewUrl, storeForId } from "@/lib/store-config";
+import { openingHoursShort, smsReviewUrl, storeForId, type StoreLocationConfig } from "@/lib/store-config";
 
 interface SmsTemplateData {
   customerName: string;
@@ -15,6 +15,17 @@ interface SmsTemplateData {
   /** Overstyrer butikkens Google-anmeldelseslink (bruges af "anmeldelse"). */
   reviewUrl?: string | null;
   group?: { ticketNumber: string; deviceName: string }[];
+}
+
+/** Vejle har to butikker, så gågaden nævnes med gade. */
+function pickupPlace(store: StoreLocationConfig): string {
+  return store.slug === "vejle-gaagade" ? `${store.street}, ${store.city}` : store.mall ?? store.city;
+}
+
+export function smsHours(store: StoreLocationConfig): string {
+  return store.hours.friday
+    ? openingHoursShort(store.hours).replace(/ · /g, ", ")
+    : `Hverdage ${store.hours.weekdays}, Lørdag ${store.hours.saturday}`;
 }
 
 export function getSmsTemplate(
@@ -39,7 +50,7 @@ export function getSmsTemplate(
     case "godkendt":
       return `Tak ${customerName}! Vi går i gang med din ${deviceName}.${estimatedDate ? ` Forventet færdig: ${estimatedDate}.` : ""}${trackingUrl ? ` Følg status: ${trackingUrl}` : ""} - ${store.name}`;
     case "faerdig":
-      return `Hej ${customerName}, din ${deviceName} er klar til afhentning i ${store.mall ?? store.city}. Åbent: Hverdage ${store.hours.weekdays}, Lørdag ${store.hours.saturday}. - ${store.name}`;
+      return `Hej ${customerName}, din ${deviceName} er klar til afhentning i ${pickupPlace(store)}. Åbent: ${smsHours(store)}. - ${store.name}`;
     case "anmeldelse": {
       // Uden et link ville kunden få en tom opfordring; send ingenting.
       const link = (data.reviewUrl ?? smsReviewUrl(storeId))?.trim();

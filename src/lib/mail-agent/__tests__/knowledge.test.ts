@@ -14,7 +14,9 @@ describe("buildKnowledge", () => {
     expect(text).toContain("PhoneSpot Slagelse");
     expect(text).toContain("PhoneSpot Vejle");
     expect(text).toContain("+45 61 10 00 48");
-    expect(text).toMatch(/Mandag til fredag/);
+    expect(text).toMatch(/mandag–fredag 10:00/);
+    expect(text).toContain("Torvegade 1C");
+    expect(text).toContain("Gl. Vardevej 230");
   });
 
   it("states the warranty split", () => {

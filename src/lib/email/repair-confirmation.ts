@@ -3,7 +3,7 @@ import { BRAND, emailButton, emailFooter, emailHeader } from "./brand";
 import { escapeHtml } from "./escape";
 import { normalizeStoreId } from "@/lib/stores";
 import { ticketLabel } from "@/lib/repairs/ticket-label";
-import { STORES, type StoreLocationConfig } from "@/lib/store-config";
+import { STORES, openingHoursShort, type StoreLocationConfig } from "@/lib/store-config";
 
 // Kundens kvittering for en reparationsbooking. Den skal svare på tre
 // spørgsmål uden at kunden skal kontakte os: Er bookingen gået igennem? Hvor og
@@ -116,7 +116,7 @@ export function buildRepairConfirmationHtml(params: RepairConfirmationParams): s
             <tr><td style="padding:18px 20px;font-size:14px;line-height:1.6;color:${BRAND.charcoal};">
               <strong>${escapeHtml(store.name)}</strong><br />
               ${escapeHtml(store.street)}, ${escapeHtml(store.zip)} ${escapeHtml(store.city)}<br />
-              Man–fre ${escapeHtml(store.hours.weekdays)} · Lør ${escapeHtml(store.hours.saturday)} · Søn ${escapeHtml(store.hours.sunday)}<br />
+              ${escapeHtml(openingHoursShort(store.hours, "–"))}<br />
               Tlf. ${escapeHtml(store.phone)} ·
               <a href="${store.googleMapsUrl}" style="color:${BRAND.green};">Find vej</a>
             </td></tr>

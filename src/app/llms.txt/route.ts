@@ -1,4 +1,5 @@
-import { STORES, UPCOMING_STORES } from "@/lib/store-config";
+import { STORES, UPCOMING_STORES, isStoreOpened, openingDateLabel, openingHoursText } from "@/lib/store-config";
+import { STORE_IDS } from "@/lib/stores";
 import { REPAIR_WARRANTY_ANSWER } from "@/lib/repairs/warranty-copy";
 import { PHONESPOT_ONE_LINER, PHONESPOT_PROMISES } from "@/lib/promises";
 
@@ -10,12 +11,12 @@ export const dynamic = "force-static";
 const SITE = "https://phonespot.dk";
 
 function storeLines() {
-  return [STORES.vejle, STORES.slagelse].map((s) =>
+  return STORE_IDS.map((id) => STORES[id]).map((s) =>
     [
-      `### ${s.name}`,
+      `### ${s.name}${s.opensOn && !isStoreOpened(s) ? ` (åbner ${openingDateLabel(s.opensOn)})` : ""}`,
       `- Adresse: ${s.street}, ${s.zip} ${s.city}`,
       `- Telefon: ${s.phone}`,
-      `- Åbent: man–fre ${s.hours.weekdays}, lør ${s.hours.saturday}, søn ${s.hours.sunday}`,
+      `- Åbent: ${openingHoursText(s.hours)}`,
       `- Kort: ${s.googleMapsUrl}`,
     ].join("\n"),
   );
@@ -25,7 +26,7 @@ function upcomingStoreLines() {
   return Object.values(UPCOMING_STORES).map((s) =>
     [
       `### ${s.name} (åbner ${s.opens})`,
-      s.street ? `- Adresse: ${s.mall ? `${s.mall}, ` : ""}${s.street}, ${s.zip} ${s.city}` : `- By: ${s.city} (adressen offentliggøres ved åbning)`,
+      `- Adresse: ${s.mall ? `${s.mall}, ` : ""}${s.street}, ${s.zip} ${s.city}`,
       `- Butikken er ikke åbnet endnu: ${SITE}/butik/${s.slug}`,
     ].join("\n"),
   );

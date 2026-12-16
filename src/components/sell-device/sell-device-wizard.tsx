@@ -4,7 +4,7 @@ import React, { useState, useMemo, useRef, useEffect } from "react";
 import { StorefrontIcon } from "@/components/ui/storefront-icon";
 import { normalizeStoreId } from "@/lib/stores";
 import { getAttribution, normalizeTrackStore, trackLead, trackSellWizardStep } from "@/lib/tracking/events";
-import { STORES } from "@/lib/store-config";
+import { STORES, isStoreOpened } from "@/lib/store-config";
 import { customerFacingError } from "@/lib/customer-facing-error";
 import { GuidePricePanel, GuidePriceTeaser } from "@/components/sell-device/guide-price-panel";
 import { formatKroner, type FiksQuotePublic } from "@/lib/fiks/quote-shared";
@@ -2082,6 +2082,11 @@ export function SellDeviceWizard({
                   <option value="Vejle">
                     PhoneSpot Vejle — {STORES.vejle.street}
                   </option>
+                  {isStoreOpened(STORES["vejle-gaagade"]) && (
+                    <option value="Vejle Gågade">
+                      PhoneSpot Vejle Gågade — {STORES["vejle-gaagade"].street}
+                    </option>
+                  )}
                   <option value="Slagelse">
                     PhoneSpot Slagelse — {STORES.slagelse.street}
                   </option>

@@ -7,6 +7,7 @@ import styles from "./model-sections.module.css";
 export type FinderStore = {
   slug: string;
   name: string;
+  label: string;
   city: string;
   street: string;
   zip: string;
@@ -20,8 +21,9 @@ export type FinderStore = {
 
 export type FinderUpcomingStore = {
   slug: string;
-  city: string;
-  mall: string | null;
+  label: string;
+  /** Center eller gade. */
+  place: string;
   opens: string;
 };
 
@@ -162,7 +164,7 @@ export function RepairStoreFinder({
             <li key={store.slug}>
               <div className={styles.storeRowMain}>
                 <Link href={store.href}>
-                  <strong>{store.city}</strong>
+                  <strong>{store.label}</strong>
                   {position && index === 0 && <em>Nærmest</em>}
                 </Link>
                 <span>
@@ -203,10 +205,10 @@ export function RepairStoreFinder({
           <li key={store.slug} className={styles.storeRowUpcoming}>
             <div className={styles.storeRowMain}>
               <Link href={"/butik/" + store.slug}>
-                <strong>{store.city}</strong>
+                <strong>{store.label}</strong>
               </Link>
               <span>
-                {store.mall ? store.mall + " · " : ""}Åbner {store.opens}
+                {store.place} · Åbner {store.opens}
               </span>
             </div>
           </li>

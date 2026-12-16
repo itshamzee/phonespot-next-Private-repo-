@@ -4,6 +4,7 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { FaqAccordion } from "@/components/ui/faq-accordion";
 import { ProductGridCard } from "@/components/product/product-grid-card";
 import type { TemplateWithStock } from "@/components/product/filtered-grid";
+import { SecondVejleStore } from "@/components/store/second-vejle-store";
 import { STORES, openingHoursJsonLd } from "@/lib/store-config";
 import {
   getLocalBuyPage,
@@ -184,6 +185,10 @@ export function LocalBuyPage({ page, templates }: { page: LocalBuyPageData; temp
             </div>
           </div>
         </section>
+
+        {store.slug === "vejle" && (
+          <SecondVejleStore what={`Vi sælger også brugte ${page.plural} i vores butik i gågaden. Ring, før du kører efter en bestemt model.`} />
+        )}
 
         <section className={styles.services} aria-label={`Mere i ${store.city}`}>
           <div>

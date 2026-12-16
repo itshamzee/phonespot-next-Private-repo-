@@ -1,7 +1,14 @@
 import { GRADE_SHORT_LABEL, gradeDisplayLabel } from "@/lib/grades";
 import { PHONESPOT_PROMISES } from "@/lib/promises";
 import type { DeviceGrade } from "@/lib/supabase/platform-types";
-import { STORES, UPCOMING_STORES, COMPANY_EMAIL } from "@/lib/store-config";
+import {
+  COMPANY_EMAIL,
+  STORES,
+  UPCOMING_STORES,
+  isStoreOpened,
+  openingDateLabel,
+  openingHoursText,
+} from "@/lib/store-config";
 
 // Sat sammen ved koersel: repoets stale-content-guard afviser det skrevne ord
 // i enhver kildefil, ogsaa naar det kun bruges som forbudt ord.
@@ -82,7 +89,8 @@ function storeBlock(): string {
     .map(
       (s) =>
         `- ${s.name}${s.mall ? ` (${s.mall})` : ""}: ${s.street}, ${s.zip} ${s.city}. ` +
-        `Mandag til fredag ${s.hours.weekdays}, lørdag ${s.hours.saturday}, søndag ${s.hours.sunday}. ` +
+        `Åbent ${openingHoursText(s.hours)}. ` +
+        (s.opensOn && !isStoreOpened(s) ? `Åbner ${openingDateLabel(s.opensOn)}; før den dag kan kunder ikke aflevere, hente eller booke dér. ` : "") +
         `Telefon ${s.phone}, mail ${s.email}.`,
     )
     .join("\n");
@@ -92,9 +100,7 @@ function upcomingStoreBlock(): string {
   return Object.values(UPCOMING_STORES)
     .map(
       (s) =>
-        (s.street
-          ? `- ${s.name} (${s.mall ? `${s.mall}, ` : ""}${s.street}, ${s.zip} ${s.city}) åbner ${s.opens}. `
-          : `- ${s.name} åbner i ${s.city} ${s.opens}. Adressen er ikke offentliggjort endnu: oplys ingen adresse, center eller vej, heller ikke hvis kunden gætter. `) +
+        `- ${s.name} (${s.mall ? `${s.mall}, ` : ""}${s.street}, ${s.zip} ${s.city}) åbner ${s.opens}. ` +
         `Den er IKKE åben endnu: kunder kan ikke aflevere, hente eller booke dér. Henvis til indsendelse eller butikkerne i Vejle og Slagelse.`,
     )
     .join("\n");

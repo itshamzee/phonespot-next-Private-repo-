@@ -1,7 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { JsonLd } from "@/components/seo/json-ld";
-import type { StoreLocationConfig } from "@/lib/store-config";
+import { SecondVejleStore } from "@/components/store/second-vejle-store";
+import { openingHoursJsonLd, openingHoursRows, type StoreLocationConfig } from "@/lib/store-config";
 
 export function LocalCityPage({ store, heroImage }: { store: StoreLocationConfig; heroImage: string }) {
   const schema: Record<string, unknown> = {
@@ -17,7 +18,7 @@ export function LocalCityPage({ store, heroImage }: { store: StoreLocationConfig
     },
     telephone: store.phone,
     email: store.email,
-    openingHours: `Mo-Fr ${store.hours.weekdays}, Sa ${store.hours.saturday}, Su ${store.hours.sunday}`,
+    openingHoursSpecification: openingHoursJsonLd(store.hours),
     geo: { "@type": "GeoCoordinates", latitude: store.coordinates.lat, longitude: store.coordinates.lng },
   };
 
@@ -43,9 +44,7 @@ export function LocalCityPage({ store, heroImage }: { store: StoreLocationConfig
           </div>
           <div className="bg-gray-50 rounded-xl p-5">
             <div className="font-semibold mb-1">Åbningstider</div>
-            <div>Hverdage: {store.hours.weekdays}</div>
-            <div>Lørdag: {store.hours.saturday}</div>
-            <div>Søndag: {store.hours.sunday}</div>
+            {openingHoursRows(store.hours).map((row) => <div key={row.label}>{row.label}: {row.value}</div>)}
           </div>
         </div>
         <div className="h-[300px] rounded-xl overflow-hidden border border-gray-200">
@@ -53,7 +52,7 @@ export function LocalCityPage({ store, heroImage }: { store: StoreLocationConfig
         </div>
       </section>
 
-
+      {store.slug === "vejle" && <SecondVejleStore what="Vi sætter også beskyttelsesglas på i vores butik i gågaden. Det er gratis, når du køber glasset hos os." />}
     </div>
   );
 }

@@ -4,8 +4,8 @@
 .brand > a { display: block; width: fit-content; line-height: 1.9; }
 .brand p { max-width: 285px; margin: 18px 0 12px; line-height: 1.7; }
 .brand > a:first-child img { width: 180px; height: auto; }
-.locations { display: flex; gap: 24px; margin: 14px 0 2px; color: #fff; font-weight: 600; }
-.locations a { display: inline-flex; gap: 18px; min-height: 30px; align-items: center; }
+.locations { display: flex; flex-wrap: wrap; gap: 0 22px; margin: 14px 0 2px; color: #fff; font-weight: 600; }
+.locations a { display: inline-flex; gap: 8px; white-space: nowrap; min-height: 30px; align-items: center; }
 .storeOverview { font-size: 12px; }
 .navigation h2 { color: #fff; font-size: 13px; font-weight: 600; margin: 3px 0 13px; }
 .navigation ul { list-style: none; padding: 0; margin: 0; }

@@ -52,7 +52,7 @@ export function buildSignature(opts: {
 }): Signature {
   const company = { ...DEFAULT_COMPANY, ...(opts.company ?? {}) };
   const mailbox = opts.mailbox?.toLowerCase() ?? null;
-  const store = mailbox ? Object.values(STORES).find((s) => s.email.toLowerCase() === mailbox) : undefined;
+  const store = mailbox ? Object.values(STORES).find((s) => s.email !== COMPANY_EMAIL && s.email.toLowerCase() === mailbox) : undefined;
 
   const base = {
     company: company.company_name ?? "PhoneSpot",

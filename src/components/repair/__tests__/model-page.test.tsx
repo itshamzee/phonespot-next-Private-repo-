@@ -140,6 +140,6 @@ describe("repair model availability", () => {
       "href",
       "/reparation/indsend",
     );
-    expect(screen.getByText(/Åbner november 2026/)).toBeInTheDocument();
+    expect(screen.getByText(/Esbjerg Storcenter · Åbner uge 52/)).toBeInTheDocument();
   });
 });

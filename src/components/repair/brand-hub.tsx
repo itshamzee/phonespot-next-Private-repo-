@@ -1,3 +1,4 @@
+import { STORES, isStoreOpened, notYetOpenStores } from "@/lib/store-config";
 import { Fragment } from "react";
 import Link from "next/link";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -178,6 +179,18 @@ export function CityLinks({
             </span>
             <span aria-hidden="true">→</span>
           </Link>
+          {[
+            ...(isStoreOpened(STORES["vejle-gaagade"]) ? [{ ...STORES["vejle-gaagade"], opens: null }] : []),
+            ...notYetOpenStores(),
+          ].map((store) => (
+            <Link key={store.slug} href={`/butik/${store.slug}`}>
+              <span>
+                <strong>{store.name}</strong>
+                <small>{store.mall ?? store.street}{store.opens ? `, åbner ${store.opens}` : ""}</small>
+              </span>
+              <span aria-hidden="true">→</span>
+            </Link>
+          ))}
           <Link href="/reparation/indsend">
             <span>
               <strong>Send ind</strong>

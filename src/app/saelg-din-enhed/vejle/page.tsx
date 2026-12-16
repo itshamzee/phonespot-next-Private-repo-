@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { JsonLd } from "@/components/seo/json-ld";
 import { SellLandingPage, type SellLandingContent } from "@/components/sell-device/sell-landing-page";
+import { SecondVejleStore } from "@/components/store/second-vejle-store";
 import { STORES, openingHoursJsonLd } from "@/lib/store-config";
 import { SELL_DEVICES } from "@/app/saelg-din-enhed/[device]/devices";
 
@@ -9,6 +10,9 @@ import { SELL_DEVICES } from "@/app/saelg-din-enhed/[device]/devices";
  * 10/11-2026 fandt 0 sælg-søgninger med by og ingen side, der kunne rangere
  * på "sælg telefon Vejle". Ingen priser (ejerbeslutning 2026-08-10).
  */
+
+// Åbningsdagen på Torvegade slår igennem uden en ny udgivelse.
+export const revalidate = 3600;
 
 const BASE_URL = "https://phonespot.dk";
 const PATH = "/saelg-din-enhed/vejle";
@@ -100,6 +104,7 @@ export default function SellInVejlePage() {
         crumbs={[{ name: "Sælg i Vejle", label: "Vejle" }]}
         readMoreLinks={[
           { href: "/butik/vejle", label: "PhoneSpot Vejle: adresse og åbningstider" },
+          { href: "/butik/vejle-gaagade", label: "PhoneSpot Vejle Gågade: Torvegade 1C" },
           { href: "/reparation-vejle", label: "Reparation i Vejle" },
           { href: "/saelg-din-enhed/kolding", label: "Sælg i Kolding" },
           { href: "/saelg-din-enhed/horsens", label: "Sælg i Horsens" },
@@ -109,6 +114,7 @@ export default function SellInVejlePage() {
         relatedHeading="Sælg en bestemt enhed"
         relatedLinks={SELL_DEVICES.map((device) => ({ href: `/saelg-din-enhed/${device.slug}`, label: `Sælg ${device.linkLabel}` }))}
       />
+      <SecondVejleStore what="Du kan også aflevere den enhed, du sælger, i vores butik i gågaden." />
     </>
   );
 }

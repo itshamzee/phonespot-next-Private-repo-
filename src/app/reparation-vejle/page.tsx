@@ -6,6 +6,7 @@ import Link from "next/link";
 import { JsonLd } from "@/components/seo/json-ld";
 import { OpenNowStatus } from "@/components/repair/open-now-status";
 import { MobileContactBar } from "@/components/repair/mobile-contact-bar";
+import { SecondVejleStore } from "@/components/store/second-vejle-store";
 import { STORES, openingHoursJsonLd } from "@/lib/store-config";
 import { REPAIR_WARRANTY_ANSWER, REPAIR_WARRANTY_SHORT } from "@/lib/repairs/warranty-copy";
 import { getRepairPriceSummaries } from "@/lib/supabase/repairs";
@@ -425,6 +426,8 @@ export default async function ReparationVejlePage() {
           </div>
         </div>
       </section>
+
+      <SecondVejleStore what="Du kan også aflevere din telefon, tablet, computer eller konsol til reparation i vores butik i gågaden." />
 
       {/* Mail-in band */}
       <section className="border-b border-[#E5E5EA] bg-white py-10" aria-labelledby="send-ind">

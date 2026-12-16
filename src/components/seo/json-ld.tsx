@@ -1,4 +1,5 @@
 import { STORES } from "@/lib/store-config";
+import { STORE_IDS } from "@/lib/stores";
 import { LEGAL_ENTITY } from "@/lib/company";
 
 type JsonLdProps = {
@@ -59,9 +60,11 @@ export const ORGANIZATION_JSONLD: Record<string, unknown> = {
     "https://dk.trustpilot.com/review/phonespot.dk",
     "https://www.facebook.com/phonespot.dk/",
   ],
-  // Begge butikker som selvstændige lokationer (før stod kun Slagelse).
-  department: Object.values(STORES).map((s) => ({
+  // Hver butik som selvstændig lokation, med samme @id som på butikkens egen side.
+  department: STORE_IDS.map((id) => STORES[id]).map((s) => ({
     "@type": ["ElectronicsStore", "LocalBusiness"],
+    "@id": `https://phonespot.dk/butik/${s.slug}#store`,
+    url: `https://phonespot.dk/butik/${s.slug}`,
     name: s.name,
     telephone: s.phone,
     email: s.email,

@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { JsonLd } from "@/components/seo/json-ld";
-import { STORE, STORES, openingHoursJsonLd } from "@/lib/store-config";
+import { STORE, STORES, notYetOpenStores, openedStoreIds, openingHoursJsonLd, repairPagePath } from "@/lib/store-config";
 import { getActiveBrands, getAllModelsWithBrand, getRepairPriceSummaries } from "@/lib/supabase/repairs";
 import { BrandPicker } from "./brand-picker";
 import styles from "@/components/repair/repair.module.css";
@@ -86,7 +86,7 @@ function buildRepairFaq(prices: { screen: number | null; battery: number | null 
   {
     question: "Kan jeg komme forbi uden tidsbestilling?",
     answer:
-      "Ja. Du kan komme ind uden tidsbestilling i begge butikker i Vejle og Slagelse. Du kan også booke online og vælge, hvilken butik du vil aflevere i, eller sende enheden ind med en gratis fragtlabel.",
+      "Ja. Du kan komme ind uden tidsbestilling i butikkerne i Vejle og Slagelse. Du kan også booke online og vælge, hvilken butik du vil aflevere i, eller sende enheden ind med en gratis fragtlabel.",
   },
   {
     question: "Skal jeg tage backup først?",
@@ -106,12 +106,12 @@ function buildRepairFaq(prices: { screen: number | null; battery: number | null 
 ];
 }
 
-const REPAIR_SERVICE_JSONLD = [STORES.vejle, STORES.slagelse].map((store) => ({
+const repairServiceJsonLd = () => openedStoreIds().map((id) => STORES[id]).map((store) => ({
   "@context": "https://schema.org",
   "@type": "ElectronicsRepair",
   name: store.name,
   description: `Mobil-, tablet- og MacBook-reparation i ${store.city} med livstidsgaranti på arbejde og dele (6 måneder på batteriskift). Find din model for priser på skærmskift, batteriskift og andre reparationer.`,
-  url: `https://phonespot.dk/reparation-${store.slug}`,
+  url: `https://phonespot.dk${repairPagePath(store)}`,
   image: "https://phonespot.dk/images/store/butik-indvendig.jpg",
   telephone: store.phone,
   email: store.email,
@@ -162,7 +162,7 @@ export default async function ReparationPage() {
 
   return (
     <div className={`${styles.shell} ${landing.page}`}>
-      {REPAIR_SERVICE_JSONLD.map((data) => (
+      {repairServiceJsonLd().map((data) => (
         <JsonLd key={data.name} data={data} />
       ))}
       <JsonLd data={{ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
@@ -256,7 +256,8 @@ export default async function ReparationPage() {
             <h2 id="repair-stores-title">Reparation i<br />Vejle og Slagelse.</h2>
             <p>Er du i tvivl om modellen eller fejlen? Tag din enhed med i butikken, eller kontakt os før dit besøg.</p>
             <div className={styles.storeLinks}>
-              {[STORES.vejle, STORES.slagelse].map(store => <Link key={store.slug} href={`/reparation-${store.slug}`}><span><strong>{store.city}</strong><small>{store.street}, {store.zip} {store.city}</small><small>Priser, garanti og walk-in</small></span><StorefrontIcon kind="arrow" /></Link>)}
+              {openedStoreIds().map(id => STORES[id]).map(store => <Link key={store.slug} href={repairPagePath(store)}><span><strong>{store.label}</strong><small>{store.street}, {store.zip} {store.city}</small><small>Priser, garanti og walk-in</small></span><StorefrontIcon kind="arrow" /></Link>)}
+              {notYetOpenStores().map(store => <Link key={store.slug} href={`/butik/${store.slug}`}><span><strong>{store.label}</strong><small>{store.mall ? `${store.mall}, ` : ""}{store.street}, {store.zip} {store.city}</small><small>Åbner {store.opens}</small></span><StorefrontIcon kind="arrow" /></Link>)}
             </div>
             <Link className={landing.contactLink} href="/reparation/priser">Priser, garanti og åbningstider samlet <StorefrontIcon kind="arrow" /></Link>
             <Link className={landing.contactLink} href="/reparation/indsend">Bor du langt væk? Send ind med gratis fragtlabel <StorefrontIcon kind="arrow" /></Link>

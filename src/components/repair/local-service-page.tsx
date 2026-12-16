@@ -4,6 +4,7 @@ import { isBlackNovember } from "@/lib/campaign/black-november";
 import { JsonLd } from "@/components/seo/json-ld";
 import { OpenNowStatus } from "@/components/repair/open-now-status";
 import { MobileContactBar } from "@/components/repair/mobile-contact-bar";
+import { SecondVejleStore } from "@/components/store/second-vejle-store";
 import { STORES, openingHoursJsonLd } from "@/lib/store-config";
 import { SITE_URL } from "@/lib/local-repair-towns";
 import {
@@ -351,6 +352,10 @@ export function LocalServicePage({ page, rows }: Props) {
           </div>
         </div>
       </section>
+
+      {page.store === "vejle" && (
+        <SecondVejleStore what="Du kan også aflevere din enhed til reparation i vores butik i gågaden." />
+      )}
 
       {/* Send ind */}
       <section className="bg-white pb-16" aria-labelledby="send-ind">

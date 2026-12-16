@@ -1,5 +1,5 @@
 import { storeForId } from "@/lib/store-config";
-import { getSmsTemplate } from "@/lib/gateway-api/templates";
+import { getSmsTemplate, smsHours } from "@/lib/gateway-api/templates";
 import { ticketLabel } from "@/lib/repairs/ticket-label";
 
 export type SmsTemplate = { id: string; label: string; text: string };
@@ -49,7 +49,7 @@ export function buildSmsTemplates(ticket: TicketForSms, priceDkk?: number | null
   add(
     "paamindelse",
     "Påmindelse om afhentning",
-    `Hej ${ticket.customer_name}, din ${deviceName} står stadig klar til afhentning hos ${store.name}. Åbent: Hverdage ${store.hours.weekdays}, Lørdag ${store.hours.saturday}.`,
+    `Hej ${ticket.customer_name}, din ${deviceName} står stadig klar til afhentning hos ${store.name}. Åbent: ${smsHours(store)}.`,
   );
   return out;
 }

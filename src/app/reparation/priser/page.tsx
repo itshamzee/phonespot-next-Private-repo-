@@ -1,7 +1,8 @@
+import { Fragment } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { JsonLd } from "@/components/seo/json-ld";
-import { STORES, openingHoursJsonLd } from "@/lib/store-config";
+import { STORES, isStoreOpened, notYetOpenStores, openedStoreIds, openingHoursJsonLd, openingHoursRows, repairPagePath } from "@/lib/store-config";
 import { getFullPriceList, getRepairPriceSummaries, type RepairPriceSummary } from "@/lib/supabase/repairs";
 import { columnsForBrand, summarizeModel } from "@/lib/repairs/price-list";
 import { REPAIR_WARRANTY_ANSWER } from "@/lib/repairs/warranty-copy";
@@ -79,6 +80,7 @@ function formatDate(date: Date) {
 function buildFaqs(screen: string | null, battery: string | null) {
   const vejle = STORES.vejle;
   const slagelse = STORES.slagelse;
+  const torvegade = STORES["vejle-gaagade"];
   return [
     {
       question: "Hvad koster et skærmskift på en iPhone hos PhoneSpot?",
@@ -102,7 +104,7 @@ function buildFaqs(screen: string | null, battery: string | null) {
     },
     {
       question: "Hvor ligger PhoneSpots butikker?",
-      answer: `${vejle.name} ligger på ${vejle.street}, ${vejle.zip} ${vejle.city}, med gratis parkering ved døren. ${slagelse.name} ligger i ${slagelse.street}, ${slagelse.zip} ${slagelse.city}.`,
+      answer: `${vejle.name} ligger på ${vejle.street}, ${vejle.zip} ${vejle.city}, med gratis parkering ved døren.${isStoreOpened(torvegade) ? ` ${torvegade.name} ligger i gågaden på ${torvegade.street}.` : ""} ${slagelse.name} ligger i ${slagelse.street}, ${slagelse.zip} ${slagelse.city}.${notYetOpenStores().map((s) => ` ${s.name} åbner ${s.opens} på ${s.street}, ${s.zip} ${s.city}.`).join("")}`,
     },
     {
       question: "Koster det noget at få tjekket fejlen?",
@@ -123,7 +125,8 @@ export default async function RepairFactsPage() {
   const batteryRange = rangeText(range(prices.map((p) => p.battery)));
   const updated = formatDate(new Date());
   const faqs = buildFaqs(screenRange, batteryRange);
-  const stores = [STORES.vejle, STORES.slagelse];
+  const stores = openedStoreIds().map((id) => STORES[id]);
+  const comingStores = notYetOpenStores();
 
   const organizationJsonLd = {
     "@context": "https://schema.org",
@@ -136,7 +139,7 @@ export default async function RepairFactsPage() {
     department: stores.map((store) => ({
       "@type": "ElectronicsRepair",
       name: store.name,
-      url: `${SITE}/reparation-${store.slug}`,
+      url: `${SITE}${repairPagePath(store)}`,
       telephone: store.phone,
       email: store.email,
       address: {
@@ -203,7 +206,8 @@ export default async function RepairFactsPage() {
             Reparation hos PhoneSpot i Vejle og Slagelse
           </h1>
           <p className="mt-6 text-lg leading-relaxed text-[#444449]">
-            PhoneSpot reparerer telefoner og tablets i to butikker: Løversysselvej 3B i Vejle og
+            PhoneSpot reparerer telefoner og tablets på Løversysselvej 3B
+            {isStoreOpened(STORES["vejle-gaagade"]) && " og Torvegade 1C"} i Vejle og i
             VestsjællandsCentret i Slagelse. Du kan komme ind uden tidsbestilling, 90 % af skærm- og
             batteriskift er klar på 30 minutter, og der er livstidsgaranti på arbejde og dele.
             {screenRange && ` Skærmskift koster fra ${screenRange}`}
@@ -370,7 +374,7 @@ export default async function RepairFactsPage() {
               {stores.map((store) => (
                 <div key={store.slug}>
                   <h3 className="text-base font-bold text-[#111111]">
-                    <Link href={`/reparation-${store.slug}`} className="hover:text-[#1A3D2E] hover:underline">
+                    <Link href={repairPagePath(store)} className="hover:text-[#1A3D2E] hover:underline">
                       {store.name}
                     </Link>
                   </h3>
@@ -382,16 +386,28 @@ export default async function RepairFactsPage() {
                     Telefon: <a href={`tel:${store.phone.replace(/\s/g, "")}`} className="hover:underline">{store.phone}</a>
                   </address>
                   <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm text-[#444449]">
-                    <dt>Man–fre</dt>
-                    <dd className="font-medium text-[#111111]">{store.hours.weekdays}</dd>
-                    <dt>Lørdag</dt>
-                    <dd className="font-medium text-[#111111]">{store.hours.saturday}</dd>
-                    <dt>Søndag</dt>
-                    <dd className="font-medium text-[#111111]">{store.hours.sunday}</dd>
+                    {openingHoursRows(store.hours).map((row) => (
+                      <Fragment key={row.label}>
+                        <dt>{row.label}</dt>
+                        <dd className="font-medium text-[#111111]">{row.value}</dd>
+                      </Fragment>
+                    ))}
                   </dl>
                   {store.slug === "vejle" && (
                     <p className="mt-2 text-sm text-[#6E6E73]">Gratis parkering ved døren, ca. 1 km fra centrum.</p>
                   )}
+                </div>
+              ))}
+              {comingStores.map((store) => (
+                <div key={store.slug}>
+                  <h3 className="text-base font-bold text-[#111111]">
+                    <Link href={`/butik/${store.slug}`} className="hover:text-[#1A3D2E] hover:underline">{store.name}</Link>
+                  </h3>
+                  <address className="mt-2 not-italic text-sm leading-relaxed text-[#444449]">
+                    {store.mall && <>{store.mall}<br /></>}
+                    {store.street}<br />{store.zip} {store.city}
+                  </address>
+                  <p className="mt-2 text-sm font-semibold text-[#1A3D2E]">Åbner {store.opens}</p>
                 </div>
               ))}
             </div>

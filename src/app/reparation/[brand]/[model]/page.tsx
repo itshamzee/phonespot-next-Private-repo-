@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 
 import { JsonLd } from "@/components/seo/json-ld";
-import { STORES, UPCOMING_STORES } from "@/lib/store-config";
+import { STORES, notYetOpenStores, openedStoreIds, repairPagePath } from "@/lib/store-config";
 import { DeviceImage } from "@/components/repair/device-image";
 import { RepairCart } from "@/components/repair/repair-cart";
 import { RepairPriceTable } from "@/components/repair/repair-price-table";
@@ -190,7 +190,8 @@ export default async function ModelPricePage({ params }: Props) {
     },
   ].filter(Boolean) as { title: string; text: string; href?: string }[];
 
-  const storeCities = Object.values(STORES).map((store) => store.city);
+  const openStores = openedStoreIds().map((id) => STORES[id]);
+  const storeCities = [...new Set(openStores.map((store) => store.city))];
   // Svar-først og FAQ pr. model ud fra prislisten (konsoller har egen tekst).
   const modelAnswer = consolePage
     ? null
@@ -199,7 +200,7 @@ export default async function ModelPricePage({ params }: Props) {
         deviceType: brand.device_type,
         services,
         // Vejle først: hovedbutikken og den by, folk oftest søger på.
-        storeCities: [STORES.vejle.city, STORES.slagelse.city],
+        storeCities,
       });
   const campaignActive = isBlackNovember();
   // Heroens pris skal matche det, folk kommer for: skærm og batteri, ikke den
@@ -216,33 +217,34 @@ export default async function ModelPricePage({ params }: Props) {
         { label: "Skærm", price: fromPriceOf(/sk(æ|ae)rm/) },
         { label: "Batteri", price: fromPriceOf(/batteri/) },
       ].filter((a): a is { label: string; price: number } => a.price != null);
-  const finderStores = Object.values(STORES).map((store) => ({
+  const finderStores = openStores.map((store) => ({
     slug: store.slug,
     name: store.name,
+    label: store.label,
     city: store.city,
     street: store.street,
     zip: store.zip,
     mall: store.mall,
     phone: store.phone,
-    href: store.slug === "vejle" ? "/reparation-vejle" : "/reparation-slagelse",
+    href: repairPagePath(store),
     mapsUrl: store.googleMapsUrl,
     hours: store.hours,
     coordinates: store.coordinates,
   }));
-  const upcomingStores = Object.values(UPCOMING_STORES).map((store) => ({
+  const upcomingStores = notYetOpenStores().map((store) => ({
     slug: store.slug,
-    city: store.city.replace(/\s+[NSØV]$/, ""),
-    mall: store.mall,
+    label: store.label,
+    place: store.mall ?? store.street,
     opens: store.opens,
   }));
 
-  // Reparationerne udføres i begge butikker, så schemaet beskriver ydelsen
-  // med begge som udbyder i stedet for at binde modelsiden til én adresse.
-  const providers = [STORES.vejle, STORES.slagelse].map((store) => ({
+  // Reparationerne udføres i alle åbne butikker, så schemaet beskriver ydelsen
+  // med dem alle som udbyder i stedet for at binde modelsiden til én adresse.
+  const providers = openStores.map((store) => ({
     "@type": "ElectronicsRepair",
     name: store.name,
     telephone: store.phone,
-    url: store.slug === "vejle" ? "https://phonespot.dk/reparation-vejle" : "https://phonespot.dk/reparation-slagelse",
+    url: `https://phonespot.dk${repairPagePath(store)}`,
     address: {
       "@type": "PostalAddress",
       streetAddress: store.street,
@@ -267,7 +269,7 @@ export default async function ModelPricePage({ params }: Props) {
       : modelAnswer && { description: modelAnswer.answer }),
     serviceType: brand.device_type === "appliance" ? "Reparation af husholdningsapparater" : brand.device_type === "console" ? "Konsolreparation" : "Mobilreparation",
     provider: providers,
-    areaServed: [STORES.vejle.city, STORES.slagelse.city],
+    areaServed: storeCities,
     // Uden services ville kataloget være tomt — udelad det, så schemaet
     // stadig validerer på "priser kommer snart"-sider.
     ...(paidServices.length > 0 && {
