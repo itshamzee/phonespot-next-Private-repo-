@@ -17,6 +17,7 @@ Ejeren vil være nr. 1 i Vejle og Esbjerg på reparation, køb og salg af elektr
 - Alle fire områder prioriteres: telefon; iPad/computer/konsol; køb af brugt; sælg + tilbehør.
 - Åbningstilbuddet vises på butikssiderne, ikke på forsiden.
 - Varde, Ribe og Bramming får egne sider nu.
+- OneFone på Gl. Vardevej 230 er en tidligere lejer, der er lukket og uden forbindelse til PhoneSpot. Navnet bruges ikke på sitet. Gamle opslag på adressen skal markeres som lukket af ejeren.
 
 ## Antaget, ikke bekræftet
 
@@ -103,4 +104,4 @@ Der laves ikke /besoeg-sider til de nye butikker; de overlapper /butik.
 - Åbningsdato i Esbjerg, slutdato for tilbuddet, juletider.
 - Links til de to Google-profiler, inkl. anmeldelseslink.
 - Bekræftet telefonnummer, parkering ved Torvegade, placering i Esbjerg Storcenter.
-- Om OneFone på Gl. Vardevej 230 er en tidligere lejer, jeres egen eller en konkurrent.
+
