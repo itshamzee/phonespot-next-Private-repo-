@@ -1,3 +1,4 @@
+import { storeTowns } from "@/lib/store-config";
 import type { BrandHubContent, HubFaq } from "./brand-hub-content";
 
 /**
@@ -15,7 +16,7 @@ export const APPLIANCE_WARRANTY_FAQ: HubFaq = {
 const mailIn = (device: string): HubFaq => ({
   question: `Kan jeg sende min ${device} ind til reparation?`,
   answer:
-    "Ja. Bor du uden for Vejle og Slagelse, kan du sende enheden ind med en gratis fragtlabel. Garantien er den samme som i butikken.",
+    `Ja. Bor du uden for ${storeTowns()}, kan du sende enheden ind med en gratis fragtlabel. Garantien er den samme som i butikken.`,
 });
 
 const batteryFaq = (device: string): HubFaq => ({
@@ -45,7 +46,7 @@ export const APPLIANCE_HUB_CONTENT: Record<string, BrandHubContent> = {
   xbox: {
     label: "Xbox",
     answer: (p) =>
-      `Vi reparerer Xbox Series X og S i Vejle og Slagelse: HDMI-port, overophedning, rens med ny kølepasta og controllere${p ? `, fra ${p}` : ""}. Rens og ny køling koster 899 kr. og tager 1-2 hverdage. Du får en fast pris, før vi går i gang, og 2 års garanti på konsolreparation.`,
+      `Vi reparerer Xbox Series X og S i ${storeTowns()}: HDMI-port, overophedning, rens med ny kølepasta og controllere${p ? `, fra ${p}` : ""}. Rens og ny køling koster 899 kr. og tager 1-2 hverdage. Du får en fast pris, før vi går i gang, og 2 års garanti på konsolreparation.`,
     body: [
       "De mest almindelige fejl på Xbox er en defekt HDMI-port, en konsol der slukker af sig selv eller bliver meget varm, og controllere med stickdrift eller knapper, der ikke svarer. Find din model nedenfor for at se prisen.",
       "Series X og Series S køler med én stor blæser. Står konsollen på et tæppe eller inde i et lukket tv-møbel, samler den støv, og så stiger både temperatur og støj. Står din konsol eller controller ikke på listen, så ring til os, så hører vi, om vi kan hjælpe.",
@@ -85,7 +86,7 @@ export const APPLIANCE_HUB_CONTENT: Record<string, BrandHubContent> = {
   dyson: {
     label: "Dyson",
     answer: (p) =>
-      `Vi reparerer Dyson-støvsugere i Vejle og Slagelse: batteriskift, sugeeffekt, børstehoved, motor og fejlsøgning${p ? `, fra ${p}` : ""}. Du får en fast pris, før vi går i gang, og 12 måneders garanti på dele og arbejde. Kom forbi, eller send støvsugeren ind med gratis fragtlabel.`,
+      `Vi reparerer Dyson-støvsugere i ${storeTowns()}: batteriskift, sugeeffekt, børstehoved, motor og fejlsøgning${p ? `, fra ${p}` : ""}. Du får en fast pris, før vi går i gang, og 12 måneders garanti på dele og arbejde. Kom forbi, eller send støvsugeren ind med gratis fragtlabel.`,
     body: [
       "En Dyson, der taber sugekraft, blinker med rødt lys eller kun kører et par minutter, har oftest et slidt batteri, tilstoppede filtre eller et defekt børstehoved. Mange fejl kan løses uden at købe en ny støvsuger.",
       "Find din model nedenfor for at se priser. Er du i tvivl om, hvad der er galt, så kom forbi, så tjekker vi den ved disken.",
@@ -119,7 +120,7 @@ export const APPLIANCE_HUB_CONTENT: Record<string, BrandHubContent> = {
   roborock: {
     label: "Roborock",
     answer: (p) =>
-      `Vi reparerer Roborock robotstøvsugere i Vejle og Slagelse: batteriskift, hjul, børster, sensorer og fejlsøgning${p ? `, fra ${p}` : ""}. Du får en fast pris, før vi går i gang, og 12 måneders garanti på dele og arbejde. Kom forbi, eller send robotten ind med gratis fragtlabel.`,
+      `Vi reparerer Roborock robotstøvsugere i ${storeTowns()}: batteriskift, hjul, børster, sensorer og fejlsøgning${p ? `, fra ${p}` : ""}. Du får en fast pris, før vi går i gang, og 12 måneders garanti på dele og arbejde. Kom forbi, eller send robotten ind med gratis fragtlabel.`,
     body: [
       "En robotstøvsuger, der stopper midt i rummet, kører i ring eller ikke vender hjem til opladeren, har ofte et slidt batteri, snavsede sensorer eller et hjul, der sidder fast.",
       "Find din model nedenfor for at se priser. Står den ikke på listen, så ring til os, så hører vi, om vi kan hjælpe.",
@@ -145,7 +146,7 @@ export const APPLIANCE_HUB_CONTENT: Record<string, BrandHubContent> = {
   irobot: {
     label: "iRobot",
     answer: (p) =>
-      `Vi reparerer iRobot Roomba i Vejle og Slagelse: batteriskift, hjul, børster, sensorer og fejlsøgning${p ? `, fra ${p}` : ""}. Du får en fast pris, før vi går i gang, og 12 måneders garanti på dele og arbejde. Kom forbi, eller send robotten ind med gratis fragtlabel.`,
+      `Vi reparerer iRobot Roomba i ${storeTowns()}: batteriskift, hjul, børster, sensorer og fejlsøgning${p ? `, fra ${p}` : ""}. Du får en fast pris, før vi går i gang, og 12 måneders garanti på dele og arbejde. Kom forbi, eller send robotten ind med gratis fragtlabel.`,
     body: [
       "En Roomba, der giver fejlbeskeder, ikke oplader eller kører kort tid, har ofte brug for et nyt batteri eller en rengøring af sensorer og hjul.",
       "Find din model nedenfor for at se priser. Står den ikke på listen, så ring til os, så hører vi, om vi kan hjælpe.",
@@ -171,7 +172,7 @@ export const APPLIANCE_HUB_CONTENT: Record<string, BrandHubContent> = {
   nespresso: {
     label: "Nespresso",
     answer: (p) =>
-      `Vi reparerer Nespresso-maskiner i Vejle og Slagelse: fejlsøgning, pumpe, lækage og afkalkning${p ? `, fra ${p}` : ""}. Du får en fast pris, før vi går i gang, og 12 måneders garanti på dele og arbejde. Er maskinen stadig under producentens garanti, skal du kontakte producenten først.`,
+      `Vi reparerer Nespresso-maskiner i ${storeTowns()}: fejlsøgning, pumpe, lækage og afkalkning${p ? `, fra ${p}` : ""}. Du får en fast pris, før vi går i gang, og 12 måneders garanti på dele og arbejde. Er maskinen stadig under producentens garanti, skal du kontakte producenten først.`,
     body: [
       "En kaffemaskine, der ikke pumper vand, løber over eller blinker med fejl, kan ofte repareres, så du undgår at købe en ny. Typiske årsager er kalk, en slidt pumpe eller en utæt pakning.",
       "Find din model nedenfor for at se prisen på fejlsøgning. Er maskinen under garanti hos producenten, så kontakt dem først, så du ikke mister garantien.",
@@ -197,7 +198,7 @@ export const APPLIANCE_HUB_CONTENT: Record<string, BrandHubContent> = {
   delonghi: {
     label: "De'Longhi",
     answer: (p) =>
-      `Vi reparerer De'Longhi kaffemaskiner i Vejle og Slagelse: fejlsøgning, pumpe, bryggeenhed, lækage og afkalkning${p ? `, fra ${p}` : ""}. Du får en fast pris, før vi går i gang, og 12 måneders garanti på dele og arbejde. Er maskinen under producentgaranti, skal du kontakte producenten først.`,
+      `Vi reparerer De'Longhi kaffemaskiner i ${storeTowns()}: fejlsøgning, pumpe, bryggeenhed, lækage og afkalkning${p ? `, fra ${p}` : ""}. Du får en fast pris, før vi går i gang, og 12 måneders garanti på dele og arbejde. Er maskinen under producentgaranti, skal du kontakte producenten først.`,
     body: [
       "Fuldautomatiske kaffemaskiner har mange bevægelige dele. Fejlbeskeder, svag kaffe, støj eller vand under maskinen skyldes ofte kalk, en tilstoppet bryggeenhed eller en slidt pumpe.",
       "Find din model nedenfor for at se prisen på fejlsøgning. Er maskinen under garanti hos producenten, så kontakt dem først.",

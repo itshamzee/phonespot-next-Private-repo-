@@ -125,7 +125,8 @@ export default function SaelgDinEnhedPage() {
                 <StorefrontIcon kind="pin" />
                 <span>
                   Aflever i <Link href="/saelg-din-enhed/vejle">Vejle</Link> eller{" "}
-                  <Link href="/saelg-din-enhed/slagelse">Slagelse</Link>, snart også Esbjerg, eller send med gratis label.
+                  <Link href="/saelg-din-enhed/slagelse">Slagelse</Link>, snart også{" "}
+                  <Link href="/saelg-din-enhed/esbjerg">Esbjerg</Link>, eller send med gratis label.
                 </span>
               </div>
               <div>

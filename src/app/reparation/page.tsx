@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { JsonLd } from "@/components/seo/json-ld";
-import { STORE, STORES, notYetOpenStores, openedStoreIds, openingHoursJsonLd, repairPagePath } from "@/lib/store-config";
+import { STORE, STORES, notYetOpenStores, openedStoreIds, openingHoursJsonLd, repairPagePath, storeTowns } from "@/lib/store-config";
 import { getActiveBrands, getAllModelsWithBrand, getRepairPriceSummaries } from "@/lib/supabase/repairs";
 import { BrandPicker } from "./brand-picker";
 import styles from "@/components/repair/repair.module.css";
@@ -16,18 +16,18 @@ import { REPAIR_WARRANTY_ANSWER } from "@/lib/repairs/warranty-copy";
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
-  title: "Mobil- og telefonreparation i Vejle og Slagelse | PhoneSpot",
+  title: `Mobil- og telefonreparation i ${storeTowns()} | PhoneSpot`,
   description:
-    "Reparation af iPhone, Samsung, iPad og MacBook i Vejle og Slagelse. Find din model og se faste priser på skærm og batteri. Livstidsgaranti på arbejde og dele.",
+    `Reparation af iPhone, Samsung, iPad og MacBook i ${storeTowns()}. Find din model og se faste priser på skærm og batteri. Livstidsgaranti på arbejde og dele.`,
   keywords:
     "iphone reparation, ipad reparation, samsung reparation, skærmskift, batteriskift, reparation slagelse, macbook reparation, telefon reparation slagelse, reparation vestsjællandscentret, reparation vejle, telefon reparation vejle, macbook service, mac reparation, macbook batteriskift, macbook skærmskift",
   alternates: {
     canonical: "https://phonespot.dk/reparation",
   },
   openGraph: {
-    title: "Mobil- og telefonreparation i Vejle og Slagelse | PhoneSpot",
+    title: `Mobil- og telefonreparation i ${storeTowns()} | PhoneSpot`,
     description:
-      "Reparation af telefoner, tablets og bærbare i Vejle og Slagelse. Find din model, se priser og book skærmskift, batteriskift eller anden reparation.",
+      `Reparation af telefoner, tablets og bærbare i ${storeTowns()}. Find din model, se priser og book skærmskift, batteriskift eller anden reparation.`,
     url: "https://phonespot.dk/reparation",
     type: "website",
     images: [{ url: "https://phonespot.dk/images/repair/tekniker-reparerer.jpg", alt: "Reparation af en tablet ved arbejdsbordet" }],
@@ -86,7 +86,7 @@ function buildRepairFaq(prices: { screen: number | null; battery: number | null 
   {
     question: "Kan jeg komme forbi uden tidsbestilling?",
     answer:
-      "Ja. Du kan komme ind uden tidsbestilling i butikkerne i Vejle og Slagelse. Du kan også booke online og vælge, hvilken butik du vil aflevere i, eller sende enheden ind med en gratis fragtlabel.",
+      `Ja. Du kan komme ind uden tidsbestilling i butikkerne i ${storeTowns()}. Du kan også booke online og vælge, hvilken butik du vil aflevere i, eller sende enheden ind med en gratis fragtlabel.`,
   },
   {
     question: "Skal jeg tage backup først?",
@@ -195,12 +195,12 @@ export default async function ReparationPage() {
           <div className={`${landing.heroCopy} hero-rise`}>
             <span className={styles.eyebrow}>Reparation hos PhoneSpot</span>
             <h1 id="repair-title">Mobilreparation.<br />Tilbage til hverdagen.</h1>
-            <p>Telefonreparation af iPhone og Samsung, og reparation af iPad og MacBook i Vejle og Slagelse. En ny skærm, et nyt batteri eller hjælp til en fejl, du ikke kender. Find din model og se dine muligheder. Alle priser står på siden, og du får livstidsgaranti på arbejde og dele (6 måneder på batteriskift).{prices.screen && prices.battery ? ` Skærmskift koster fra ${kr(prices.screen)} og batteriskift fra ${kr(prices.battery)} på de mest solgte iPhones og Samsung.` : ""}</p>
+            <p>Telefonreparation af iPhone og Samsung, og reparation af iPad og MacBook i {storeTowns()}. En ny skærm, et nyt batteri eller hjælp til en fejl, du ikke kender. Find din model og se dine muligheder. Alle priser står på siden, og du får livstidsgaranti på arbejde og dele (6 måneder på batteriskift).{prices.screen && prices.battery ? ` Skærmskift koster fra ${kr(prices.screen)} og batteriskift fra ${kr(prices.battery)} på de mest solgte iPhones og Samsung.` : ""}</p>
             <div className={landing.actions}>
               <a href="#find-din-pris" className="nudge">Find model og pris <StorefrontIcon kind="arrow" /></a>
               <a href="#reparationsforloeb">Sådan foregår det</a>
             </div>
-            <span className={landing.heroLocation}><StorefrontIcon kind="pin" /> I Vejle og Slagelse</span>
+            <span className={landing.heroLocation}><StorefrontIcon kind="pin" /> I {storeTowns()}</span>
           </div>
           <div className={landing.heroPhoto}>
             <Image src="/images/repair/tekniker-reparerer.jpg" alt="En tekniker reparerer en tablet ved arbejdsbordet" fill priority sizes="(max-width: 700px) 100vw, 650px" />
@@ -253,7 +253,7 @@ export default async function ReparationPage() {
           <div className={landing.storePhoto}><Image src="/images/store/butik-indvendig.jpg" alt="Inde i PhoneSpots butik i Slagelse" fill sizes="(max-width: 700px) 100vw, 600px" /></div>
           <div className={landing.storeCopy}>
             <span className={styles.eyebrow}>Hjælp tæt på dig</span>
-            <h2 id="repair-stores-title">Reparation i<br />Vejle og Slagelse.</h2>
+            <h2 id="repair-stores-title">Reparation i<br />{storeTowns()}.</h2>
             <p>Er du i tvivl om modellen eller fejlen? Tag din enhed med i butikken, eller kontakt os før dit besøg.</p>
             <div className={styles.storeLinks}>
               {openedStoreIds().map(id => STORES[id]).map(store => <Link key={store.slug} href={repairPagePath(store)}><span><strong>{store.label}</strong><small>{store.street}, {store.zip} {store.city}</small><small>Priser, garanti og walk-in</small></span><StorefrontIcon kind="arrow" /></Link>)}
@@ -269,7 +269,7 @@ export default async function ReparationPage() {
           <div>
             <article><h3>iPhone og Samsung</h3><p>Find reparation til din iPhone eller Samsung Galaxy. Vælg den præcise model, så du ser de rigtige skærme, batterier og andre reservedele. Du kan også søge efter modeller fra blandt andre Google, OnePlus og Huawei i modelvælgeren.</p><a href="#find-din-pris">Find din telefon <StorefrontIcon kind="arrow" /></a> <Link href="/reparation/iphone">Apple iPhone-reparation <StorefrontIcon kind="arrow" /></Link> <Link href="/reparation/android">Android-reparation <StorefrontIcon kind="arrow" /></Link> <Link href="/reparation/samsung">Samsung-reparation <StorefrontIcon kind="arrow" /></Link></article>
             <article><h3>iPad og MacBook</h3><p>Vi hjælper også med reparation af iPad, MacBook Air og MacBook Pro. Vælg Apple og derefter din enhedstype. Beskriv gerne problemer med skærm, batteri, tastatur eller opladning, så vi kan hjælpe dig videre.</p><a href="#find-din-pris">Find din iPad eller MacBook <StorefrontIcon kind="arrow" /></a> <Link href="/reparation/ipad">iPad-reparation <StorefrontIcon kind="arrow" /></Link> <Link href="/reparation/tablet">Tablet-reparation <StorefrontIcon kind="arrow" /></Link> <Link href="/reparation/macbook">MacBook-reparation <StorefrontIcon kind="arrow" /></Link></article>
-            <article className={landing.consoleGuide}><h3>PS5, Xbox og andre konsoller</h3><p>Larmer din PS5 eller Xbox, eller er tv&apos;et sort, selvom konsollen tænder? Vi renser konsollen og fornyer kølingen for 899 kr. og skifter HDMI-porten med mikrolodning. Aflever den i Vejle eller Slagelse, eller send den ind.</p><Link href="/reparation/playstation/playstation-5">PS5-reparation <StorefrontIcon kind="arrow" /></Link> <Link href="/reparation/playstation">PlayStation-reparation <StorefrontIcon kind="arrow" /></Link> <Link href="/reparation/xbox">Xbox-reparation <StorefrontIcon kind="arrow" /></Link> <Link href="/blog/gta-6-klar-ps5-rens-koelepasta">PS5 rens før GTA 6 <StorefrontIcon kind="arrow" /></Link></article>
+            <article className={landing.consoleGuide}><h3>PS5, Xbox og andre konsoller</h3><p>Larmer din PS5 eller Xbox, eller er tv&apos;et sort, selvom konsollen tænder? Vi renser konsollen og fornyer kølingen for 899 kr. og skifter HDMI-porten med mikrolodning. Aflever den i {storeTowns("eller")}, eller send den ind.</p><Link href="/reparation/playstation/playstation-5">PS5-reparation <StorefrontIcon kind="arrow" /></Link> <Link href="/reparation/playstation">PlayStation-reparation <StorefrontIcon kind="arrow" /></Link> <Link href="/reparation/xbox">Xbox-reparation <StorefrontIcon kind="arrow" /></Link> <Link href="/blog/gta-6-klar-ps5-rens-koelepasta">PS5 rens før GTA 6 <StorefrontIcon kind="arrow" /></Link></article>
           </div>
           <p className={landing.longerLife}>Vi reparerer også <Link href="/reparation/dyson">Dyson</Link>, <Link href="/reparation/roborock">Roborock</Link>, <Link href="/reparation/irobot">iRobot</Link>, <Link href="/reparation/nespresso">Nespresso</Link> og <Link href="/reparation/delonghi">De&apos;Longhi</Link>. <Link href="/reparation/dyson">Se apparater <StorefrontIcon kind="arrow" /></Link></p>
           <p className={landing.longerLife}>Når en reparation holder din enhed i brug, får du mere ud af det, du allerede har. Er reparation ikke den rette løsning for dig, kan du også <Link href="/saelg-din-enhed">få din brugte enhed vurderet</Link>.</p>

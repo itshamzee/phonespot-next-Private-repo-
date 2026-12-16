@@ -2,7 +2,7 @@ import { Fragment } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { JsonLd } from "@/components/seo/json-ld";
-import { STORES, isStoreOpened, notYetOpenStores, openedStoreIds, openingHoursJsonLd, openingHoursRows, repairPagePath } from "@/lib/store-config";
+import { STORES, isStoreOpened, notYetOpenStores, openedStoreIds, openingHoursJsonLd, openingHoursRows, repairPagePath, storeTowns } from "@/lib/store-config";
 import { getFullPriceList, getRepairPriceSummaries, type RepairPriceSummary } from "@/lib/supabase/repairs";
 import { columnsForBrand, summarizeModel } from "@/lib/repairs/price-list";
 import { REPAIR_WARRANTY_ANSWER } from "@/lib/repairs/warranty-copy";
@@ -17,14 +17,14 @@ const TRUSTPILOT_URL = "https://dk.trustpilot.com/review/phonespot.dk";
 const SAME_AS = [TRUSTPILOT_URL, "https://www.facebook.com/phonespot.dk/"];
 
 export const metadata: Metadata = {
-  title: "Reparationspriser og fakta | PhoneSpot Vejle og Slagelse",
+  title: `Reparationspriser og fakta | PhoneSpot ${storeTowns()}`,
   description:
-    "Priser på skærm- og batteriskift, garanti, ventetid, adresser og åbningstider for PhoneSpot i Vejle og Slagelse. Samlet på én side og opdateret løbende.",
+    `Priser på skærm- og batteriskift, garanti, ventetid, adresser og åbningstider for PhoneSpot i ${storeTowns()}. Samlet på én side og opdateret løbende.`,
   alternates: { canonical: PAGE_URL },
   openGraph: {
     title: "Reparationspriser og fakta | PhoneSpot",
     description:
-      "Skærm- og batteriskift i Vejle og Slagelse: priser, livstidsgaranti på arbejde og dele, 90 % klar på 30 minutter.",
+      `Skærm- og batteriskift i ${storeTowns()}: priser, livstidsgaranti på arbejde og dele, 90 % klar på 30 minutter.`,
     url: PAGE_URL,
     type: "website",
   },
@@ -203,7 +203,7 @@ export default async function RepairFactsPage() {
         <header className="mx-auto max-w-3xl px-4 pb-8 pt-14">
           <p className="text-sm font-semibold text-[#1A3D2E]">Priser og fakta</p>
           <h1 className="mt-2 font-display text-4xl font-bold leading-tight tracking-tight text-[#111111] md:text-5xl">
-            Reparation hos PhoneSpot i Vejle og Slagelse
+            Reparation hos PhoneSpot i {storeTowns()}
           </h1>
           <p className="mt-6 text-lg leading-relaxed text-[#444449]">
             PhoneSpot reparerer telefoner og tablets på Løversysselvej 3B

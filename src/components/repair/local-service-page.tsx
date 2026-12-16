@@ -5,7 +5,8 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { OpenNowStatus } from "@/components/repair/open-now-status";
 import { MobileContactBar } from "@/components/repair/mobile-contact-bar";
 import { SecondVejleStore } from "@/components/store/second-vejle-store";
-import { STORES, openingHoursJsonLd } from "@/lib/store-config";
+import { NotOpenYet } from "@/components/store/not-open-yet";
+import { openingHoursJsonLd, opensWhen, storeBySlug } from "@/lib/store-config";
 import { SITE_URL } from "@/lib/local-repair-towns";
 import {
   LOCAL_SERVICE_KEYS,
@@ -25,7 +26,8 @@ type Props = {
 };
 
 export function LocalServicePage({ page, rows }: Props) {
-  const store = STORES[page.store];
+  const store = storeBySlug(page.store);
+  const when = opensWhen(store);
   const pageUrl = `${SITE_URL}${page.path}`;
   const bookingHref = `/reparation/booking?store=${store.slug}`;
   const otherStore = page.store === "vejle" ? "slagelse" : "vejle";
@@ -75,7 +77,7 @@ export function LocalServicePage({ page, rows }: Props) {
       latitude: store.coordinates.lat,
       longitude: store.coordinates.lng,
     },
-    openingHoursSpecification: openingHoursJsonLd(store.hours),
+    ...(when ? {} : { openingHoursSpecification: openingHoursJsonLd(store.hours) }),
     areaServed: { "@type": "City", name: page.city },
     priceRange: "$$",
     hasOfferCatalog: {
@@ -121,7 +123,7 @@ export function LocalServicePage({ page, rows }: Props) {
       <JsonLd data={serviceJsonLd} />
       <JsonLd data={faqJsonLd} />
       <JsonLd data={breadcrumbJsonLd} />
-      <MobileContactBar phone={store.phone} bookingHref={bookingHref} storeName={store.name} />
+      {!when && <MobileContactBar phone={store.phone} bookingHref={bookingHref} storeName={store.name} />}
       <div className="mx-auto max-w-6xl px-4">
         <BlackNovemberStrip kind="repair" serverActive={isBlackNovember()} />
       </div>
@@ -157,15 +159,21 @@ export function LocalServicePage({ page, rows }: Props) {
           </h1>
           <p className="mt-6 max-w-2xl text-lg leading-relaxed text-white/75">{page.heroLead}</p>
 
-          <OpenNowStatus hours={store.hours} tone="dark" className="mt-6" />
+          {when ? (
+            <NotOpenYet when={when} storeHref={`/butik/${store.slug}`} className="mt-6" />
+          ) : (
+            <OpenNowStatus hours={store.hours} tone="dark" className="mt-6" />
+          )}
 
           <div className="mt-6 flex flex-wrap items-center gap-3">
-            <Link
-              href={bookingHref}
-              className="inline-flex items-center gap-2 rounded-full bg-white px-7 py-3.5 text-sm font-bold text-[#1A3D2E] transition-all hover:bg-white/90"
-            >
-              Book og kom forbi i {page.city}
-            </Link>
+            {!when && (
+              <Link
+                href={bookingHref}
+                className="inline-flex items-center gap-2 rounded-full bg-white px-7 py-3.5 text-sm font-bold text-[#1A3D2E] transition-all hover:bg-white/90"
+              >
+                Book og kom forbi i {page.city}
+              </Link>
+            )}
             <Link
               href="/reparation/indsend"
               className="inline-flex items-center gap-2 rounded-full border border-white/40 bg-white/10 px-7 py-3.5 text-sm font-bold text-white backdrop-blur-sm transition-all hover:bg-white/20"
@@ -333,8 +341,8 @@ export function LocalServicePage({ page, rows }: Props) {
             </p>
           </div>
           <div>
-            <p className="text-sm font-bold text-[#111111]">Åbningstider</p>
-            <OpenNowStatus hours={store.hours} className="mt-1 !text-xs" />
+            <p className="text-sm font-bold text-[#111111]">{when ? `Åbningstider, når vi åbner ${when}` : "Åbningstider"}</p>
+            {!when && <OpenNowStatus hours={store.hours} className="mt-1 !text-xs" />}
             <div className="mt-2 space-y-1 text-sm text-[#6E6E73]">
               <p className="flex justify-between gap-3">
                 <span>Man–Fre</span>

@@ -324,10 +324,11 @@
 .dispatchClock strong { font-variant-numeric: tabular-nums; font-weight: 600; }
 @media(max-width: 1250px) { .surface .topline .topWarranty { display: none; } }
 @media(max-width: 760px) {
-  .surface .topline .wrap { height: auto; min-height: 72px; flex-wrap: wrap; gap: 0 16px; }
+  .surface .topline .wrap { height: auto; min-height: 72px; flex-wrap: wrap; gap: 0 8px; }
   .surface .topline .dispatchClock { width: 100%; text-align: center; padding-top: 8px; font-size: 10px; }
-  .surface .topline .storeLocations { margin-left: 0; gap: 18px; }
-  .surface .topline .storeLocations a { min-height: 44px; font-size: 11px; }
+  .surface .topline .storeLocations { margin-left: 0; gap: 10px; }
+  .surface .topline .storeLocations a { min-height: 44px; font-size: 11px; gap: 3px; white-space: nowrap; }
+  .surface .topline .storeLocations small { display: none; }
   .surface .topline .storeLocations .upcomingStore { display: none; }
   .surface .topline .phoneLink { margin-left: auto; }
 }

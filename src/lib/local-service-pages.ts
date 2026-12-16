@@ -11,11 +11,11 @@ import { SITE_URL } from "@/lib/local-repair-towns";
  * lokal side. Hver side har egen tekst og FAQ, live priser fra databasen og
  * butikkens egne oplysninger, så de ikke er tynde kopier af hinanden.
  *
- * Kun butikker, der er åbne (Vejle, Slagelse). Esbjerg får sider, når den
- * flytter fra UPCOMING_STORES til STORES.
+ * Esbjerg har sine sider før åbning. De viser åbningstidspunktet og ingen
+ * booking, indtil butikken flyttes fra UPCOMING_STORES til STORES.
  */
 
-export type LocalServiceStore = "vejle" | "slagelse";
+export type LocalServiceStore = "vejle" | "slagelse" | "esbjerg";
 export type LocalServiceKey = "ipad" | "playstation" | "computer";
 
 export type LocalServiceFaq = { question: string; answer: string };
@@ -516,12 +516,92 @@ const CITY_COPY: Record<LocalServiceStore, Record<LocalServiceKey, CityCopy>> = 
       ],
     },
   },
+  esbjerg: {
+    ipad: {
+      metaTitle: "iPad-reparation i Esbjerg: skærm og ladestik | PhoneSpot",
+      metaDescription:
+        "Knust glas på iPaden, eller vil den ikke lade? iPad-reparation i Esbjerg Storcenter. Nyt ladestik 899 kr. på alle modeller. Livstidsgaranti.",
+      h1: "iPad-reparation i Esbjerg",
+      heroLead:
+        "Revnet glas, et batteri der er brugt op, eller en iPad der ikke vil lade: Vi reparerer den i Esbjerg Storcenter. Du får prisen, før vi går i gang.",
+      answerFirst:
+        "PhoneSpot i Esbjerg Storcenter, Gl. Vardevej 230, 6715 Esbjerg N, reparerer iPad, iPad Air, iPad mini og iPad Pro. Et nyt ladestik koster 899 kr. på alle modeller og tager 2-3 hverdage. Prisen på skærm og batteri afhænger af modellen og står i tabellen. Du får livstidsgaranti på arbejde og dele (6 måneder på batteriskift).",
+      intro: [
+        "En iPad bliver ofte brugt af hele familien, og det kan ses på den. De fejl, vi møder mest, er knust glas efter et fald og et ladestik, der er slidt af, at iPaden bliver brugt med kablet i.",
+        "Er du i tvivl om modellen, så se under Indstillinger, Generelt og Om. Nummeret begynder med A og står også bag på iPaden. Med det kan vi hurtigt finde den rigtige pris og se, om delen er på lager.",
+      ],
+      tiles: [
+        { title: "899 kr.", desc: "Nyt ladestik, alle iPad-modeller" },
+        { title: "2-3 hverdage", desc: "Skift af ladestik" },
+        { title: "Livstidsgaranti", desc: "Arbejde og dele, batteri 6 mdr." },
+        { title: "Esbjerg Storcenter", desc: "Uden tidsbestilling" },
+      ],
+      faqs: [
+        { question: "Hvor kan jeg få repareret en iPad i Esbjerg?", answer: "Hos PhoneSpot i Esbjerg Storcenter, Gl. Vardevej 230, 6715 Esbjerg N. Du behøver ikke bestille tid." },
+        { question: "Hvad koster et nyt ladestik til iPad?", answer: "899 kr. på alle iPad-modeller. Det tager 2-3 hverdage, og du får besked, når iPaden er klar." },
+        { question: "Kan det betale sig at reparere en ældre iPad?", answer: "Det kommer an på modellen og fejlen. Vi siger det ærligt ved disken, hvis reparationen koster mere, end iPaden er værd, og så kan vi i stedet give et bud på at købe den." },
+        { question: "Mister jeg mine billeder?", answer: "Vi sletter ikke noget ved et skift af skærm, batteri eller ladestik. Tag alligevel en sikkerhedskopi først, hvis iPaden kan tændes." },
+      ],
+    },
+    playstation: {
+      metaTitle: "PS5- og konsolreparation i Esbjerg | PhoneSpot",
+      metaDescription:
+        "PS5 med sort skærm eller støj? Konsolreparation i Esbjerg Storcenter: HDMI-port og rengøring 1.300 kr., rens med ny køling 899 kr. 2 års garanti.",
+      h1: "PS5- og konsolreparation i Esbjerg",
+      heroLead:
+        "Intet billede på tv'et, høj blæserstøj eller en konsol, der slukker midt i spillet? Aflever den i Esbjerg Storcenter. Vi reparerer PlayStation, Xbox og Nintendo Switch.",
+      answerFirst:
+        "PhoneSpot i Esbjerg Storcenter, Gl. Vardevej 230, 6715 Esbjerg N, reparerer PS5, PS4, Xbox og Nintendo Switch. HDMI-port og rengøring på PS5 koster 1.300 kr. og tager 2-3 hverdage. Rens og ny køling koster 899 kr. og tager 1-2 hverdage. Du får 2 års garanti på konsolreparation.",
+      intro: [
+        "Tænder konsollen med lyd og lys, men uden billede, er det næsten altid HDMI-porten. Den knækker, når kablet bliver revet ud, eller konsollen bliver flyttet med kablet i. Prøv først et andet kabel og et andet tv. Hjælper det ikke, skal porten skiftes.",
+        "Er problemet varme eller støj, er det som regel støv i køleprofilen og kølemiddel, der er blevet for gammelt. Så hjælper en rens med ny køling. Tag strømkablet med, men lad gerne spil og controllere blive hjemme.",
+      ],
+      tiles: [
+        { title: "1.300 kr.", desc: "PS5 HDMI-port + rengøring" },
+        { title: "899 kr.", desc: "Rens + ny køling, 1-2 hverdage" },
+        { title: "2 års garanti", desc: "På konsolreparation" },
+        { title: "Esbjerg Storcenter", desc: "Aflever uden tidsbestilling" },
+      ],
+      faqs: [
+        { question: "Hvem reparerer PS5 i Esbjerg?", answer: "Det gør PhoneSpot i Esbjerg Storcenter, Gl. Vardevej 230, 6715 Esbjerg N. Du kan også sende konsollen ind med en gratis fragtlabel." },
+        { question: "Hvad koster en ny HDMI-port på PS5?", answer: "1.300 kr. for HDMI-port og indvendig rengøring i én pakke. Det gælder PS5, PS5 Digital og PS5 Pro." },
+        { question: "Hvornår trænger min PS5 til en rens?", answer: "Når blæseren er tydeligt højere end før, eller konsollen advarer om varme eller slukker selv. En rens med ny køling koster 899 kr. og tager 1-2 hverdage." },
+        { question: "Reparerer I også Xbox og Nintendo Switch?", answer: "Ja. Vi skifter HDMI-port på Xbox Series X og S og reparerer Nintendo Switch. Priserne står i tabellen." },
+      ],
+    },
+    computer: {
+      metaTitle: "Computer- og MacBook-reparation i Esbjerg | PhoneSpot",
+      metaDescription:
+        "Computerreparation i Esbjerg Storcenter: batteri, skærm, tastatur og rens af MacBook og bærbare pc'er. Du får prisen, før vi går i gang.",
+      h1: "Computer- og pc-reparation i Esbjerg",
+      heroLead:
+        "Holder batteriet ikke til en time på sofaen, eller er skærmen gået? Vi reparerer MacBook og bærbare pc'er i Esbjerg Storcenter og giver dig prisen, før vi går i gang.",
+      answerFirst:
+        "PhoneSpot i Esbjerg Storcenter, Gl. Vardevej 230, 6715 Esbjerg N, reparerer MacBook Air, MacBook Pro og bærbare pc'er: batteri, skærm, tastatur, ladestik og rens. Priserne på MacBook står på siden. Andre mærker vurderer vi ved disken, og du siger ja til prisen, før vi begynder.",
+      intro: [
+        "De fleste bærbare bliver skiftet ud for tidligt. Et nyt batteri eller en rens kan være nok til, at computeren holder et par år mere, og det er både billigere og mindre besværligt end at flytte alt over på en ny.",
+        "Tag opladeren med, og skriv gerne ned, hvornår fejlen kommer: ved start, på batteri eller når computeren har kørt længe. Det gør fejlsøgningen hurtigere. Tag også en sikkerhedskopi, hvis computeren kan tændes.",
+      ],
+      tiles: [
+        { title: "Faste priser", desc: "På MacBook, før vi går i gang" },
+        { title: "Alle mærker", desc: "Andre bærbare vurderes ved disken" },
+        { title: "Dine data", desc: "Dem rører vi ikke" },
+        { title: "Esbjerg Storcenter", desc: "Uden tidsbestilling" },
+      ],
+      faqs: [
+        { question: "Hvor kan jeg få repareret min computer i Esbjerg?", answer: "Hos PhoneSpot i Esbjerg Storcenter, Gl. Vardevej 230, 6715 Esbjerg N. Tag computeren og opladeren med." },
+        { question: "Reparerer I andre mærker end Apple?", answer: "Ja. Vi vurderer bærbare fra andre mærker ved disken og giver dig en pris, før vi går i gang. De faste priser på siden gælder MacBook." },
+        { question: "Hvad koster et nyt batteri til MacBook?", answer: "Prisen afhænger af modellen og står i tabellen her på siden. Den inkluderer moms, batteri og montering." },
+        { question: "Køber I også gamle computere?", answer: "Ja. Kan det ikke betale sig at reparere, kan du få et tilbud på computeren i stedet." },
+      ],
+    },
+  },
 };
 
-const CITY_NAME: Record<LocalServiceStore, string> = { vejle: "Vejle", slagelse: "Slagelse" };
+const CITY_NAME: Record<LocalServiceStore, string> = { vejle: "Vejle", slagelse: "Slagelse", esbjerg: "Esbjerg" };
 
 export const LOCAL_SERVICE_KEYS: LocalServiceKey[] = ["ipad", "playstation", "computer"];
-export const LOCAL_SERVICE_STORES: LocalServiceStore[] = ["vejle", "slagelse"];
+export const LOCAL_SERVICE_STORES: LocalServiceStore[] = ["vejle", "esbjerg", "slagelse"];
 
 export function getLocalServicePage(
   store: LocalServiceStore,

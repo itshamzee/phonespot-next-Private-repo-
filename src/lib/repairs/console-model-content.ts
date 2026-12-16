@@ -1,3 +1,4 @@
+import { storeTowns } from "@/lib/store-config";
 import { fitTitle } from "@/lib/repairs/hub-meta";
 
 /**
@@ -99,6 +100,7 @@ const HDMI_BLOG: ConsoleLink = {
 };
 const LOCAL_LINKS: ConsoleLink[] = [
   { href: "/reparation-vejle/playstation", label: "Konsolreparation i Vejle" },
+  { href: "/reparation-esbjerg/playstation", label: "Konsolreparation i Esbjerg" },
   { href: "/reparation-slagelse/playstation", label: "Konsolreparation i Slagelse" },
   { href: "/reparation/indsend", label: "Send konsollen ind" },
 ];
@@ -251,7 +253,7 @@ export function getConsoleModelPage(
           `${d.keyword}: rens ${kr(prices.clean)} og HDMI-port`,
         ]
       : []),
-    `${d.keyword} i Vejle og Slagelse | PhoneSpot`,
+    `${d.keyword} i ${storeTowns()} | PhoneSpot`,
     `${d.keyword} | PhoneSpot`,
   ]);
 
@@ -262,7 +264,7 @@ export function getConsoleModelPage(
     prices.bundle && `HDMI-port + rengøring ${krShort(prices.bundle)}`,
   ].filter(Boolean) as string[];
 
-  const lead = `${d.keyword} i Vejle og Slagelse${priceBits.length ? `: ${priceBits.join(", ")}` : ""}`;
+  const lead = `${d.keyword} i ${storeTowns()}${priceBits.length ? `: ${priceBits.join(", ")}` : ""}`;
   const descriptionVariants = [
     `${lead}. 2 års garanti. Aflever i butikken, eller send din ${d.short} ind.`,
     `${lead}. 2 års garanti. Aflever i butikken, eller send den ind.`,

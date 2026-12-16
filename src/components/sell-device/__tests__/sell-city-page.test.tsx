@@ -9,7 +9,8 @@ describe("lokale sælg-sider", () => {
     expect(container.querySelector("h1")?.textContent).toBe(`Sælg din telefon i ${city.city}`);
     const text = container.textContent ?? "";
     expect(text).not.toMatch(/\d[\d.]*\s*(kr\b|kroner)/i);
-    expect(text).not.toMatch(/Storcenter|Vardevej|6715/);
+    // Esbjergs adresse er frigivet 2026-12-16, men hører kun til på byens egen side.
+    if (city.slug !== "esbjerg") expect(text).not.toMatch(/Storcenter|Vardevej|6715/);
 
     const meta = sellCityMetadata(city.slug);
     expect(meta.alternates?.canonical).toBe(`https://phonespot.dk/saelg-din-enhed/${city.slug}`);

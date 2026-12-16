@@ -1,3 +1,4 @@
+import { storeTowns } from "@/lib/store-config";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -46,7 +47,7 @@ const FAQS: HubFaq[] = [
   {
     question: "Kan jeg sende min tablet ind?",
     answer:
-      "Ja, med en gratis fragtlabel, hvis du bor uden for Vejle og Slagelse. Garantien er den samme som i butikken.",
+      `Ja, med en gratis fragtlabel, hvis du bor uden for ${storeTowns()}. Garantien er den samme som i butikken.`,
   },
 ];
 
@@ -85,7 +86,7 @@ export async function generateMetadata(): Promise<Metadata> {
   ]);
   return {
     title,
-    description: `Reparation af iPad, Samsung Galaxy Tab og andre tablets i Vejle og Slagelse${price}. Livstidsgaranti på arbejde og dele.`,
+    description: `Reparation af iPad, Samsung Galaxy Tab og andre tablets i ${storeTowns()}${price}. Livstidsgaranti på arbejde og dele.`,
     alternates: { canonical: PAGE_URL },
     openGraph: { title, url: PAGE_URL, type: "website" },
   };
@@ -93,7 +94,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function TabletRepairPage() {
   const { ipad, ipadData, samsung, tabs, tabFrom, from } = await load();
-  const answer = `Vi reparerer alle tablets i Vejle og Slagelse: iPad, Samsung Galaxy Tab og andre Android-tablets${from ? `, fra ${formatKr(from)}` : ""}. Du får en fast pris, før vi går i gang, og livstidsgaranti på arbejde og dele. Kom forbi uden tid, eller send tabletten ind med gratis fragtlabel.`;
+  const answer = `Vi reparerer alle tablets i ${storeTowns()}: iPad, Samsung Galaxy Tab og andre Android-tablets${from ? `, fra ${formatKr(from)}` : ""}. Du får en fast pris, før vi går i gang, og livstidsgaranti på arbejde og dele. Kom forbi uden tid, eller send tabletten ind med gratis fragtlabel.`;
   const ipadPopular = (ipadData?.models ?? []).filter((m) => m.cheapest).slice(0, 5);
   const categories = [
     ...(ipad && ipadData?.fromPrice
@@ -131,7 +132,7 @@ export default async function TabletRepairPage() {
         <Breadcrumb trail={[{ name: "Reparation", href: "/reparation" }, { name: "Tablet" }]} />
         <header className={styles.header}>
           <span className={styles.eyebrow}>Reparation · Tablet</span>
-          <h1>Tablet-reparation i Vejle og Slagelse.</h1>
+          <h1>Tablet-reparation i {storeTowns()}.</h1>
           <p className={hub.answer}>{answer}</p>
           <div className={hub.body}>
             <p>

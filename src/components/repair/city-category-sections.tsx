@@ -27,10 +27,22 @@ const TEXT = {
     console:
       "Reparation af porte: HDMI-port på PS5, PS4 og Xbox skiftes med mikrolodning, og på PS5 renser vi konsollen indvendigt i samme omgang. Larmer konsollen bare, koster en rens med ny køling 899 kr.",
   },
+  esbjerg: {
+    android:
+      "Samsung Galaxy, Google Pixel og OnePlus repareres i butikken i Esbjerg Storcenter. Skærmskift og batteriskift er ofte klar på 30 minutter, når delen er på lager, og du får livstidsgaranti på arbejde og dele (6 måneder på batteriskift).",
+    tablet:
+      "Er glasset knust, eller vil tabletten ikke lade? Vi reparerer iPad, Samsung Galaxy Tab og andre tablets. Et nyt ladestik på iPad koster 899 kr. på alle modeller, og du får livstidsgaranti på arbejde og dele (6 måneder på batteriskift).",
+    macbook:
+      "MacBook Air og MacBook Pro får nyt batteri, ny skærm, nyt tastatur eller nyt ladestik til en pris, vi aftaler først. Bærbare fra andre mærker vurderer vi ved disken, og vi renser computere, der bliver varme eller larmer.",
+    console:
+      "PS5 uden billede har oftest en knækket HDMI-port. Den skifter vi og renser konsollen i samme omgang. Er konsollen bare varm og larmende, koster en rens med ny køling 899 kr. Vi reparerer også PS4, Xbox og Nintendo Switch.",
+  },
 } as const;
 
-export function CityCategorySections({ store }: { store: "vejle" | "slagelse" }) {
-  const city = store === "vejle" ? "Vejle" : "Slagelse";
+const CITY = { vejle: "Vejle", slagelse: "Slagelse", esbjerg: "Esbjerg" } as const;
+
+export function CityCategorySections({ store }: { store: keyof typeof TEXT }) {
+  const city = CITY[store];
   const t = TEXT[store];
   const entries: Entry[] = [
     {

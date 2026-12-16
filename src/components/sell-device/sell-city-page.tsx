@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { JsonLd } from "@/components/seo/json-ld";
 import { SellLandingPage, type SellLandingContent } from "@/components/sell-device/sell-landing-page";
-import { STORES, openingHoursJsonLd } from "@/lib/store-config";
+import { openingHoursJsonLd, opensWhen, storeBySlug } from "@/lib/store-config";
 import { SELL_DEVICES } from "@/app/saelg-din-enhed/[device]/devices";
 
 /**
@@ -13,10 +13,10 @@ import { SELL_DEVICES } from "@/app/saelg-din-enhed/[device]/devices";
 const BASE_URL = "https://phonespot.dk";
 
 export type SellCity = {
-  slug: "slagelse" | "kolding" | "horsens" | "fredericia";
+  slug: "slagelse" | "esbjerg" | "kolding" | "horsens" | "fredericia";
   city: string;
   /** Butikken, enheden afleveres i. Er den i byen selv, er `local` true. */
-  store: "vejle" | "slagelse";
+  store: "vejle" | "slagelse" | "esbjerg";
   local: boolean;
   title: string;
   description: string;
@@ -34,6 +34,16 @@ export const SELL_CITIES: SellCity[] = [
     description:
       "Sælg din telefon i Slagelse. Aflever i VestsjællandsCentret eller send med gratis label. Fast pris, og pengene samme dag som vi modtager den.",
     localNote: "Butikken ligger i VestsjællandsCentret og har åbent alle ugens dage, også søndag.",
+  },
+  {
+    slug: "esbjerg",
+    city: "Esbjerg",
+    store: "esbjerg",
+    local: true,
+    title: "Sælg telefon i Esbjerg – fast pris | PhoneSpot",
+    description:
+      "Sælg din telefon i Esbjerg til PhoneSpot i Esbjerg Storcenter, eller send den med gratis label. Fast pris, og pengene samme dag som vi modtager den.",
+    localNote: "Butikken ligger i Esbjerg Storcenter på Gl. Vardevej 230.",
   },
   {
     slug: "kolding",
@@ -85,18 +95,25 @@ export function sellCityMetadata(slug: SellCity["slug"]): Metadata {
 }
 
 function cityContent(city: SellCity): SellLandingContent {
-  const store = STORES[city.store];
+  const store = storeBySlug(city.store);
+  const when = opensWhen(store);
   const address = `${store.street}, ${store.zip} ${store.city}`;
 
   if (city.local) {
     return {
       eyebrow: `Sælg din enhed i ${city.city}`,
       h1: `Sælg din telefon i ${city.city}`,
-      answer: `Du sælger din brugte telefon, tablet, computer eller konsol i ${city.city} ved at beskrive den i formularen og aflevere den hos ${store.name}, ${store.street}. Du får et tilbud først, og prisen står fast, medmindre enheden afviger fra din beskrivelse. Pengene kommer samme dag, som vi modtager enheden.`,
+      answer: when
+        ? `Vores butik i ${city.city}, ${store.street}, åbner ${when}. Indtil da sælger du din brugte telefon, tablet, computer eller konsol ved at beskrive den i formularen og sende den med en gratis label. Du får et tilbud først, og prisen står fast, medmindre enheden afviger fra din beskrivelse. Pengene kommer samme dag, som vi modtager enheden.`
+        : `Du sælger din brugte telefon, tablet, computer eller konsol i ${city.city} ved at beskrive den i formularen og aflevere den hos ${store.name}, ${store.street}. Du får et tilbud først, og prisen står fast, medmindre enheden afviger fra din beskrivelse. Pengene kommer samme dag, som vi modtager enheden.`,
       bodyHeading: `Sådan sælger du i ${city.city}`,
       body: [
-        `Beskriv enheden i formularen: model, lagerplads og stand. Vælg aflevering i butikken og ${city.city} som butik. Du får et tilbud på mail, før du kommer forbi, så du ved præcis, hvad du får.`,
-        `${city.localNote} Vi tjekker enheden ved disken, og stemmer den med din beskrivelse, får du pengene samme dag.`,
+        when
+          ? `Beskriv enheden i formularen: model, lagerplads og stand. Vælg gratis label. Fra den dag butikken åbner, kan du også vælge aflevering i ${city.city}.`
+          : `Beskriv enheden i formularen: model, lagerplads og stand. Vælg aflevering i butikken og ${city.city} som butik. Du får et tilbud på mail, før du kommer forbi, så du ved præcis, hvad du får.`,
+        when
+          ? `${city.localNote} Her kan du aflevere enheden ved disken, når vi åbner ${when}.`
+          : `${city.localNote} Vi tjekker enheden ved disken, og stemmer den med din beskrivelse, får du pengene samme dag.`,
         "Har enheden en revnet skærm eller et slidt batteri, kan vi også se på, om det kan betale sig at reparere den først. Værkstedet ligger samme sted.",
       ],
       coverageHeading: `Det køber vi i ${city.city}`,
@@ -106,7 +123,9 @@ function cityContent(city: SellCity): SellLandingContent {
       faq: [
         {
           question: `Hvor kan jeg sælge min telefon i ${city.city}?`,
-          answer: `Hos ${store.name}, ${address}. Beskriv telefonen i formularen, få et tilbud, og aflever den i butikken.`,
+          answer: when
+            ? `Hos ${store.name}, ${address}, når butikken åbner ${when}. Indtil da kan du få et tilbud online og sende telefonen med en gratis label.`
+            : `Hos ${store.name}, ${address}. Beskriv telefonen i formularen, få et tilbud, og aflever den i butikken.`,
         },
         {
           question: "Skal jeg have et tilbud, før jeg kommer?",
@@ -127,7 +146,7 @@ function cityContent(city: SellCity): SellLandingContent {
             "Ja. Markér i formularen, hvad der ikke virker, så vurderer vi enheden ud fra det. Er enheden ny og uåbnet, så skriv det i kommentarfeltet.",
         },
       ],
-      blogSlugs: ["saelg-brugt-telefon-slagelse", "saelg-brugt-elektronik-guide", "saelg-paa-dba-eller-til-opkoeber"],
+      blogSlugs: [...(city.slug === "slagelse" ? ["saelg-brugt-telefon-slagelse"] : []), "saelg-brugt-elektronik-guide", "saelg-paa-dba-eller-til-opkoeber"],
     };
   }
 
@@ -175,7 +194,8 @@ function cityContent(city: SellCity): SellLandingContent {
 
 export function SellCityPage({ slug }: { slug: SellCity["slug"] }) {
   const city = getSellCity(slug);
-  const store = STORES[city.store];
+  const store = storeBySlug(city.store);
+  const when = opensWhen(store);
   const path = `/saelg-din-enhed/${city.slug}`;
   const otherCities = SELL_CITIES.filter((entry) => entry.slug !== city.slug);
 
@@ -201,7 +221,7 @@ export function SellCityPage({ slug }: { slug: SellCity["slug"] }) {
               addressCountry: store.countryCode,
             },
             geo: { "@type": "GeoCoordinates", latitude: store.coordinates.lat, longitude: store.coordinates.lng },
-            openingHoursSpecification: openingHoursJsonLd(store.hours),
+            ...(when ? {} : { openingHoursSpecification: openingHoursJsonLd(store.hours) }),
           },
         }}
       />

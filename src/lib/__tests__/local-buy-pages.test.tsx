@@ -1,3 +1,4 @@
+import { storeBySlug, storeTown } from "@/lib/store-config";
 import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import { LocalBuyPage, localBuyMetadata } from "@/components/local/local-buy-page";
@@ -15,11 +16,11 @@ const template = (slug: string, locations: TemplateWithStock["locations"], price
 
 describe("lokale købssider", () => {
   it("har unikke titler og beskrivelser inden for Googles længder, med byen i titlen", () => {
-    expect(LOCAL_BUY_PAGES).toHaveLength(4);
-    expect(new Set(LOCAL_BUY_PAGES.map((page) => page.title)).size).toBe(4);
-    expect(new Set(LOCAL_BUY_PAGES.map((page) => page.description)).size).toBe(4);
+    expect(LOCAL_BUY_PAGES).toHaveLength(6);
+    expect(new Set(LOCAL_BUY_PAGES.map((page) => page.title)).size).toBe(6);
+    expect(new Set(LOCAL_BUY_PAGES.map((page) => page.description)).size).toBe(6);
     for (const page of LOCAL_BUY_PAGES) {
-      const city = STORES[page.store].city;
+      const city = storeTown(storeBySlug(page.store));
       expect(page.title.length, page.title).toBeLessThanOrEqual(60);
       expect(page.description.length, page.description).toBeLessThanOrEqual(160);
       expect(page.title).toContain(city);

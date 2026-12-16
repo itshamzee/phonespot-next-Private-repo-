@@ -32,6 +32,7 @@ async function spotSitemapEntries(base: string): Promise<MetadataRoute.Sitemap> 
   const entries: MetadataRoute.Sitemap = [
     { url: `${base}/beskyttelsesglas`,          lastModified: STATIC_LAST_MODIFIED, changeFrequency: "weekly",  priority: 0.9 },
     { url: `${base}/beskyttelsesglas/vejle`,    lastModified: STATIC_LAST_MODIFIED, changeFrequency: "monthly", priority: 0.8 },
+    { url: `${base}/beskyttelsesglas/esbjerg`,  lastModified: STATIC_LAST_MODIFIED, changeFrequency: "monthly", priority: 0.8 },
     { url: `${base}/beskyttelsesglas/slagelse`, lastModified: STATIC_LAST_MODIFIED, changeFrequency: "monthly", priority: 0.8 },
   ];
 
@@ -298,6 +299,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
     ...[
       "/reparation-slagelse",
+      "/reparation-esbjerg",
+      "/reparation-varde",
+      "/reparation-ribe",
+      "/reparation-bramming",
       "/reparation-hedensted",
       "/reparation-horsens",
       "/reparation-kolding",
@@ -357,7 +362,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "weekly",
       priority: 0.7,
     },
-    ...["slagelse", "kolding", "horsens", "fredericia"].map((city) => ({
+    ...["slagelse", "esbjerg", "kolding", "horsens", "fredericia"].map((city) => ({
       url: `${BASE_URL}/saelg-din-enhed/${city}`,
       lastModified: STATIC_LAST_MODIFIED,
       changeFrequency: "weekly" as const,
@@ -459,6 +464,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "weekly" as const,
       priority: 0.8,
     },
+    ...["/iphones-esbjerg", "/baerbare-esbjerg"].map((path) => ({
+      url: `${BASE_URL}${path}`,
+      lastModified: new Date("2026-12-16"),
+      changeFrequency: "weekly" as const,
+      priority: 0.8,
+    })),
     {
       url: `${BASE_URL}/iphones-slagelse`,
       lastModified: STATIC_LAST_MODIFIED,

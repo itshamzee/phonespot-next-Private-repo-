@@ -2,11 +2,13 @@ import { BlackNovemberStrip } from "@/components/campaign/black-november";
 import { isBlackNovember } from "@/lib/campaign/black-november";
 import Link from "next/link";
 import { JsonLd } from "@/components/seo/json-ld";
-import { STORES, openingHoursJsonLd } from "@/lib/store-config";
+import { NotOpenYet } from "@/components/store/not-open-yet";
+import { openingHoursJsonLd, opensWhen, storeBySlug, storeTown } from "@/lib/store-config";
 import {
   LOCAL_REPAIR_TOWNS,
   SATELLITE_TOWN_KEYS,
   SLAGELSE_SATELLITE_TOWN_KEYS,
+  ESBJERG_SATELLITE_TOWN_KEYS,
   SITE_URL,
   type LocalRepairTown,
 } from "@/lib/local-repair-towns";
@@ -40,19 +42,22 @@ type Props = {
 };
 
 export function LocalRepairPage({ town, prices }: Props) {
-  const store = STORES[town.storeSlug];
+  const store = storeBySlug(town.storeSlug);
+  const storeCity = storeTown(store);
+  const when = opensWhen(store);
   const isVejle = town.storeSlug === "vejle";
-  const isHomeTown = store.city === town.name;
+  const isSlagelse = town.storeSlug === "slagelse";
+  const isHomeTown = storeCity === town.name;
   const pageUrl = `${SITE_URL}${town.path}`;
   const bookingHref = `/reparation/booking?store=${store.slug}`;
-  const bookLabel = `Book og kom forbi i ${store.city}`;
+  const bookLabel = `Book og kom forbi i ${storeCity}`;
   const mailInLabel = "Send din telefon ind";
 
   const businessJsonLd = {
     "@context": "https://schema.org",
     "@type": "ElectronicsRepair",
     name: store.name,
-    image: `${SITE_URL}${isVejle ? "/images/store/butik-indvendig.jpg" : "/images/store/vestsj%C3%A6llandscentret.jpg"}`,
+    image: `${SITE_URL}${isVejle ? "/images/store/butik-indvendig.jpg" : isSlagelse ? "/images/store/vestsj%C3%A6llandscentret.jpg" : "/brand/logo.png"}`,
     url: pageUrl,
     sameAs: [
       "https://dk.trustpilot.com/review/phonespot.dk",
@@ -72,7 +77,8 @@ export function LocalRepairPage({ town, prices }: Props) {
       latitude: store.coordinates.lat,
       longitude: store.coordinates.lng,
     },
-    openingHoursSpecification: openingHoursJsonLd(store.hours),
+    // Ingen åbningstider før åbning, så søgemaskiner ikke viser butikken som åben.
+    ...(when ? {} : { openingHoursSpecification: openingHoursJsonLd(store.hours) }),
     areaServed: { "@type": "City", name: town.name },
     priceRange: "$$",
   };
@@ -117,13 +123,16 @@ export function LocalRepairPage({ town, prices }: Props) {
   const slagelseSatellites = SLAGELSE_SATELLITE_TOWN_KEYS.map(
     (key) => LOCAL_REPAIR_TOWNS[key],
   ).filter((t) => t.path !== town.path);
+  const esbjergSatellites = ESBJERG_SATELLITE_TOWN_KEYS.map((key) => LOCAL_REPAIR_TOWNS[key]).filter(
+    (t) => t.path !== town.path,
+  );
 
   return (
     <>
       <JsonLd data={businessJsonLd} />
       <JsonLd data={faqJsonLd} />
       <JsonLd data={breadcrumbJsonLd} />
-      <MobileContactBar phone={store.phone} bookingHref={bookingHref} storeName={store.name} />
+      {!when && <MobileContactBar phone={store.phone} bookingHref={bookingHref} storeName={store.name} />}
       <div className="mx-auto max-w-6xl px-4">
         <BlackNovemberStrip kind="repair" serverActive={isBlackNovember()} />
       </div>
@@ -162,15 +171,21 @@ export function LocalRepairPage({ town, prices }: Props) {
             {town.heroLead}
           </p>
 
-          <OpenNowStatus hours={store.hours} tone="dark" className="mt-6" />
+          {when ? (
+            <NotOpenYet when={when} storeHref={`/butik/${store.slug}`} className="mt-6" />
+          ) : (
+            <OpenNowStatus hours={store.hours} tone="dark" className="mt-6" />
+          )}
 
           <div className="mt-6 flex flex-wrap items-center gap-3">
-            <Link
-              href={bookingHref}
-              className="inline-flex items-center gap-2 rounded-full bg-white px-7 py-3.5 text-sm font-bold text-[#1A3D2E] press hover:bg-white/90"
-            >
-              {bookLabel}
-            </Link>
+            {!when && (
+              <Link
+                href={bookingHref}
+                className="inline-flex items-center gap-2 rounded-full bg-white px-7 py-3.5 text-sm font-bold text-[#1A3D2E] press hover:bg-white/90"
+              >
+                {bookLabel}
+              </Link>
+            )}
             <Link
               href="/reparation/indsend"
               className="inline-flex items-center gap-2 rounded-full border border-white/40 bg-white/10 px-7 py-3.5 text-sm font-bold text-white backdrop-blur-sm press hover:bg-white/20"
@@ -194,8 +209,8 @@ export function LocalRepairPage({ town, prices }: Props) {
       <section className="border-b border-[#E5E5EA] bg-white">
         <p className="mx-auto max-w-3xl px-4 py-8 text-base leading-relaxed text-[#111111]">
           {isHomeTown
-            ? `${store.name}, ${store.street}, ${store.zip} ${store.city}, reparerer iPhone, Samsung, iPad og MacBook uden tidsbestilling. 90 % af skærm- og batteriskift er klar på 30 minutter.`
-            : `Fra ${town.name} er der ${town.travel.headline.toLowerCase()} til ${store.name}, ${store.street}, ${store.zip} ${store.city}. Kom uden tidsbestilling: 90 % af skærm- og batteriskift er klar på 30 minutter.`}
+            ? `${store.name}, ${store.mall && !isSlagelse ? `${store.mall}, ` : ""}${store.street}, ${store.zip} ${store.city}, reparerer iPhone, Samsung, iPad og MacBook uden tidsbestilling${when ? `, når butikken åbner ${when}` : ""}. 90 % af skærm- og batteriskift er klar på 30 minutter.`
+            : `Fra ${town.name} er der ${town.travel.headline.toLowerCase()} til ${store.name}, ${store.street}, ${store.zip} ${store.city}. ${when ? `Butikken åbner ${when}, og du kan komme` : "Kom"} uden tidsbestilling: 90 % af skærm- og batteriskift er klar på 30 minutter.`}
           {fromPrice !== null && ` Skærmskift starter fra ${formatKr(fromPrice)}`}
           {` Du får ${REPAIR_WARRANTY_SHORT}`}
           {isHomeTown ? ". " : ", og du kan også sende enheden ind med en gratis fragtlabel."}
@@ -242,8 +257,8 @@ export function LocalRepairPage({ town, prices }: Props) {
         </section>
       )}
 
-      {isHomeTown && (store.slug === "vejle" || store.slug === "slagelse") && (
-        <CityCategorySections store={store.slug} />
+      {isHomeTown && (
+        <CityCategorySections store={town.storeSlug} />
       )}
 
       {/* How to get here */}
@@ -291,8 +306,8 @@ export function LocalRepairPage({ town, prices }: Props) {
                 </a>
               </div>
               <div>
-                <p className="text-sm font-bold text-[#111111]">Åbningstider</p>
-                <OpenNowStatus hours={store.hours} className="mt-1 !text-xs" />
+                <p className="text-sm font-bold text-[#111111]">{when ? `Åbningstider, når vi åbner ${when}` : "Åbningstider"}</p>
+                {!when && <OpenNowStatus hours={store.hours} className="mt-1 !text-xs" />}
                 <div className="mt-1 space-y-1 text-sm text-[#6E6E73]">
                   <p className="flex justify-between gap-3">
                     <span>Man–Fre</span>
@@ -514,8 +529,8 @@ export function LocalRepairPage({ town, prices }: Props) {
           {!isVejle && !isHomeTown && (
             <p>
               Priser, åbningstider og alle reparationer i butikken finder du på{" "}
-              <Link href="/reparation-slagelse" className="font-semibold text-[#1A3D2E] hover:underline">
-                Reparation i Slagelse
+              <Link href={`/reparation-${store.slug}`} className="font-semibold text-[#1A3D2E] hover:underline">
+                Reparation i {storeCity}
               </Link>
               .
             </p>
@@ -527,21 +542,35 @@ export function LocalRepairPage({ town, prices }: Props) {
                 reparationer og priser
               </Link>
               , eller læs om{" "}
-              <Link href="/butik/slagelse" className="font-semibold text-[#1A3D2E] hover:underline">
-                butikken i Slagelse
+              <Link href={`/butik/${store.slug}`} className="font-semibold text-[#1A3D2E] hover:underline">
+                butikken i {storeCity}
               </Link>
               . Vi sælger også{" "}
-              <Link href="/iphones-slagelse" className="font-semibold text-[#1A3D2E] hover:underline">
-                brugte iPhones i Slagelse
+              <Link href={`/iphones-${store.slug}`} className="font-semibold text-[#1A3D2E] hover:underline">
+                brugte iPhones i {storeCity}
               </Link>{" "}
               og{" "}
-              <Link href="/baerbare-slagelse" className="font-semibold text-[#1A3D2E] hover:underline">
-                brugte bærbare i Slagelse
+              <Link href={`/baerbare-${store.slug}`} className="font-semibold text-[#1A3D2E] hover:underline">
+                brugte bærbare i {storeCity}
               </Link>
               .
             </p>
           )}
-          {!isVejle && isHomeTown && slagelseSatellites.length > 0 && (
+          {!isVejle && !isSlagelse && esbjergSatellites.length > 0 && (
+            <p className="mt-3">
+              Kommer du fra en anden by i Vestjylland?{" "}
+              {esbjergSatellites.map((t, i) => (
+                <span key={t.path}>
+                  {i > 0 && (i === esbjergSatellites.length - 1 ? " og " : ", ")}
+                  <Link href={t.path} className="font-semibold text-[#1A3D2E] hover:underline">
+                    Reparation for {t.name}
+                  </Link>
+                </span>
+              ))}
+              .
+            </p>
+          )}
+          {isSlagelse && isHomeTown && slagelseSatellites.length > 0 && (
             <p className="mt-3">
               Kommer du fra en anden by på Sjælland?{" "}
               {slagelseSatellites.map((t, i) => (
@@ -590,16 +619,19 @@ export function LocalRepairPage({ town, prices }: Props) {
             Klar til at få repareret din enhed?
           </h2>
           <p className="mt-4 text-base text-white/75">
-            Kom forbi {store.street}, {store.zip} {store.city}, eller send
-            enheden ind med en gratis fragtlabel.
+            {when
+              ? `Butikken åbner ${when}. Indtil da kan du sende enheden ind med en gratis fragtlabel.`
+              : `Kom forbi ${store.street}, ${store.zip} ${store.city}, eller send enheden ind med en gratis fragtlabel.`}
           </p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
-            <Link
-              href={bookingHref}
-              className="inline-flex items-center gap-2 rounded-full bg-white px-8 py-3.5 text-sm font-bold text-[#1A3D2E] press hover:bg-white/90"
-            >
-              {bookLabel}
-            </Link>
+            {!when && (
+              <Link
+                href={bookingHref}
+                className="inline-flex items-center gap-2 rounded-full bg-white px-8 py-3.5 text-sm font-bold text-[#1A3D2E] press hover:bg-white/90"
+              >
+                {bookLabel}
+              </Link>
+            )}
             <Link
               href="/reparation/indsend"
               className="inline-flex items-center gap-2 rounded-full border border-white/40 bg-white/10 px-8 py-3.5 text-sm font-bold text-white backdrop-blur-sm press hover:bg-white/20"

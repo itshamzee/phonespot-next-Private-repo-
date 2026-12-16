@@ -1,4 +1,4 @@
-import { STORES, isStoreOpened, notYetOpenStores } from "@/lib/store-config";
+import { STORES, isStoreOpened, notYetOpenStores, opensWhen, storeBySlug } from "@/lib/store-config";
 import { Fragment } from "react";
 import Link from "next/link";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -145,12 +145,14 @@ export function CityLinks({
   serviceKey?: string | null;
 }) {
   const vejleHref = serviceKey ? `/reparation-vejle/${serviceKey}` : "/reparation-vejle";
+  const esbjergHref = serviceKey ? `/reparation-esbjerg/${serviceKey}` : "/reparation-esbjerg";
+  const esbjergOpens = opensWhen(storeBySlug("esbjerg"));
   const slagelseHref = serviceKey ? `/reparation-slagelse/${serviceKey}` : "/reparation-slagelse";
   const linkLabel = serviceKey ? `${label}-reparation` : "Reparation";
   return (
     <section className={hub.block} aria-labelledby="by">
       <div>
-        <h2 id="by">{label}-reparation i Vejle og Slagelse</h2>
+        <h2 id="by">{label}-reparation i Vejle, Esbjerg og Slagelse</h2>
       </div>
       <div>
         <div className={hub.body}>
@@ -161,7 +163,9 @@ export function CityLinks({
           </p>
           <p>
             Bor du omkring Næstved? Vi har ingen butik dér, men Slagelse ligger ca. 30 minutter
-            væk. Se <Link href="/reparation-naestved">reparation for Næstved</Link>.
+            væk. Se <Link href="/reparation-naestved">reparation for Næstved</Link>. I Vestjylland kan du se{" "}
+            <Link href="/reparation-varde">Varde</Link>, <Link href="/reparation-ribe">Ribe</Link> og{" "}
+            <Link href="/reparation-bramming">Bramming</Link>.
           </p>
         </div>
         <div className={styles.storeLinks}>
@@ -169,6 +173,13 @@ export function CityLinks({
             <span>
               <strong>{linkLabel} i Vejle</strong>
               <small>Løversysselvej 3B, gratis parkering</small>
+            </span>
+            <span aria-hidden="true">→</span>
+          </Link>
+          <Link href={esbjergHref}>
+            <span>
+              <strong>{linkLabel} i Esbjerg</strong>
+              <small>Esbjerg Storcenter{esbjergOpens ? `, åbner ${esbjergOpens}` : ""}</small>
             </span>
             <span aria-hidden="true">→</span>
           </Link>
@@ -181,7 +192,7 @@ export function CityLinks({
           </Link>
           {[
             ...(isStoreOpened(STORES["vejle-gaagade"]) ? [{ ...STORES["vejle-gaagade"], opens: null }] : []),
-            ...notYetOpenStores(),
+            ...notYetOpenStores().filter((store) => store.slug !== "esbjerg"),
           ].map((store) => (
             <Link key={store.slug} href={`/butik/${store.slug}`}>
               <span>

@@ -24,7 +24,7 @@ export default function BeskyttelsesglasHub() {
     <TilbehoerCategoryClient category={{ ...category, heroDescription: "Se glassene her, og tjek, hvilke modeller de passer til. Du kan filtrere efter din enhed og se pris og lagerstatus på hvert produkt." }} initialCount={0} />
     <div className="mx-auto max-w-[1280px] px-5 pb-12 text-sm sm:px-9">
       <p className="mb-3 font-semibold">Hjælp til montering i vores butikker</p>
-      <div className="flex gap-6"><Link href="/beskyttelsesglas/vejle" className="underline underline-offset-4">Vejle</Link><Link href="/beskyttelsesglas/slagelse" className="underline underline-offset-4">Slagelse</Link></div>
+      <div className="flex gap-6"><Link href="/beskyttelsesglas/vejle" className="underline underline-offset-4">Vejle</Link><Link href="/beskyttelsesglas/esbjerg" className="underline underline-offset-4">Esbjerg</Link><Link href="/beskyttelsesglas/slagelse" className="underline underline-offset-4">Slagelse</Link></div>
     </div>
   </>;
 }

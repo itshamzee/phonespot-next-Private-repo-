@@ -5,8 +5,7 @@ import { FaqAccordion } from "@/components/ui/faq-accordion";
 import styles from "@/components/ui/information.module.css";
 import {
   OPENING_OFFERS,
-  isStoreOpened,
-  openingDateLabel,
+  opensWhen,
   openingHoursJsonLd,
   openingHoursRows,
   openingOfferActive,
@@ -18,12 +17,6 @@ import type { RepairPriceSummary } from "@/lib/supabase/repairs";
 
 const BASE = "https://phonespot.dk";
 const kr = (value: number | null) => (value === null ? "Spørg os" : `${value.toLocaleString("da-DK")} kr.`);
-
-/** "fredag den 18. december" / "i uge 52", eller null når butikken er åben. */
-export function opensWhen(store: StoreLocationConfig | UpcomingStoreConfig, now: Date = new Date()): string | null {
-  if ("opens" in store) return `i ${store.opens}`;
-  return isStoreOpened(store, now) ? null : openingDateLabel(store.opensOn!);
-}
 
 export function NewStorePage({
   store,

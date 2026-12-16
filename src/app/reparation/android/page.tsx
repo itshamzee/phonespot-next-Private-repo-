@@ -1,3 +1,4 @@
+import { storeTowns } from "@/lib/store-config";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -41,12 +42,12 @@ const FAQS: HubFaq[] = [
   {
     question: "Skal jeg bestille tid?",
     answer:
-      "Nej, du kan komme forbi uden tid i Vejle og Slagelse. Du kan også booke online og vælge butik.",
+      `Nej, du kan komme forbi uden tid i ${storeTowns()}. Du kan også booke online og vælge butik.`,
   },
   {
     question: "Kan jeg sende min Android-telefon ind?",
     answer:
-      "Ja, med en gratis fragtlabel, hvis du bor uden for Vejle og Slagelse. Garantien er den samme som i butikken.",
+      `Ja, med en gratis fragtlabel, hvis du bor uden for ${storeTowns()}. Garantien er den samme som i butikken.`,
   },
 ];
 
@@ -74,7 +75,7 @@ export async function generateMetadata(): Promise<Metadata> {
   ]);
   return {
     title,
-    description: `Reparation af Samsung, Google Pixel, OnePlus og andre Android-telefoner i Vejle og Slagelse${price}. Livstidsgaranti på arbejde og dele.`,
+    description: `Reparation af Samsung, Google Pixel, OnePlus og andre Android-telefoner i ${storeTowns()}${price}. Livstidsgaranti på arbejde og dele.`,
     alternates: { canonical: PAGE_URL },
     openGraph: { title, url: PAGE_URL, type: "website" },
   };
@@ -83,7 +84,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function AndroidRepairPage() {
   const brands = await androidBrands();
   const from = lowest(brands.map((b) => b.fromPrice));
-  const answer = `Vi reparerer Android-telefoner i Vejle og Slagelse: Samsung Galaxy, Google Pixel, OnePlus og flere mærker${from ? `, fra ${formatKr(from)}` : ""}. Du får en fast pris, før vi går i gang, og livstidsgaranti på arbejde og dele. Kom forbi uden tid, eller send telefonen ind med gratis fragtlabel.`;
+  const answer = `Vi reparerer Android-telefoner i ${storeTowns()}: Samsung Galaxy, Google Pixel, OnePlus og flere mærker${from ? `, fra ${formatKr(from)}` : ""}. Du får en fast pris, før vi går i gang, og livstidsgaranti på arbejde og dele. Kom forbi uden tid, eller send telefonen ind med gratis fragtlabel.`;
 
   return (
     <div className={styles.shell}>
@@ -112,7 +113,7 @@ export default async function AndroidRepairPage() {
         <Breadcrumb trail={[{ name: "Reparation", href: "/reparation" }, { name: "Android" }]} />
         <header className={styles.header}>
           <span className={styles.eyebrow}>Reparation · Android</span>
-          <h1>Android-reparation i Vejle og Slagelse.</h1>
+          <h1>Android-reparation i {storeTowns()}.</h1>
           <p className={hub.answer}>{answer}</p>
           <div className={hub.body}>
             <p>

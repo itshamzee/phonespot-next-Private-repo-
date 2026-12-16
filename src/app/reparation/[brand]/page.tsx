@@ -1,3 +1,4 @@
+import { storeTowns } from "@/lib/store-config";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -43,7 +44,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const content = getHubContent(brand.slug, brand.name, brand.device_type);
   const price = fromPrice ? ` fra ${formatKr(fromPrice)}` : "";
   const title = fitTitle([
-    `${content.label}-reparation i Vejle og Slagelse${price} | PhoneSpot`,
+    `${content.label}-reparation i ${storeTowns()}${price} | PhoneSpot`,
     `${content.label}-reparation${price} | PhoneSpot`,
     `${content.label}-reparation | PhoneSpot`,
   ]);
@@ -54,11 +55,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       : brand.device_type === "appliance"
         ? "12 måneders garanti på dele og arbejde."
         : "Fast pris før vi går i gang.";
-  const description = `${content.label}-reparation i Vejle og Slagelse${price ? `:${price}` : ""}. ${warranty} Kom forbi uden tid eller send ind med gratis fragtlabel.`;
+  const description = `${content.label}-reparation i ${storeTowns()}${price ? `:${price}` : ""}. ${warranty} Kom forbi uden tid eller send ind med gratis fragtlabel.`;
 
   return {
     title,
-    description: description.length <= 160 ? description : `${content.label}-reparation i Vejle og Slagelse${price ? `:${price}` : ""}. ${warranty}`,
+    description: description.length <= 160 ? description : `${content.label}-reparation i ${storeTowns()}${price ? `:${price}` : ""}. ${warranty}`,
     alternates: { canonical: `${SITE}/reparation/${brand.slug}` },
     openGraph: {
       title,
@@ -109,7 +110,7 @@ export default async function BrandPage({ params }: Props) {
         <Breadcrumb trail={[{ name: "Reparation", href: "/reparation" }, { name: brand.name }]} />
         <header className={styles.header}>
           <span className={styles.eyebrow}>Reparation · {brand.name}</span>
-          <h1>{content.label}-reparation i Vejle og Slagelse.</h1>
+          <h1>{content.label}-reparation i {storeTowns()}.</h1>
           <p className={hub.answer}>{content.answer(fromPrice ? formatKr(fromPrice) : null)}</p>
           <div className={hub.body}>
             {content.body.map((p) => (

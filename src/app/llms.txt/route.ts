@@ -1,4 +1,4 @@
-import { STORES, UPCOMING_STORES, isStoreOpened, openingDateLabel, openingHoursText } from "@/lib/store-config";
+import { STORES, UPCOMING_STORES, isStoreOpened, openingDateLabel, openingHoursText, storeTowns } from "@/lib/store-config";
 import { STORE_IDS } from "@/lib/stores";
 import { REPAIR_WARRANTY_ANSWER } from "@/lib/repairs/warranty-copy";
 import { PHONESPOT_ONE_LINER, PHONESPOT_PROMISES } from "@/lib/promises";
@@ -55,7 +55,7 @@ ${PHONESPOT_PROMISES.map((p, i) => `${i + 1}. ${p.title}: ${p.detail}`).join("\n
 - ${REPAIR_WARRANTY_ANSWER}
 - Kunden vælger selv skærmkvalitet (budget, OEM eller original), og prisen er fast og oplyst før reparationen.
 - Gratis hurtigt tjek ved disken i butikken. En fuld diagnose (fx printfejl) koster 249 kr.
-- Gratis indsendelse: kunder uden for Vejle og Slagelse kan sende enheden ind.
+- Gratis indsendelse: kunder uden for ${storeTowns()} kan sende enheden ind.
 - Gratis parkering ved butikken i Vejle.
 
 ## Butikker
@@ -67,6 +67,10 @@ ${[...storeLines(), ...upcomingStoreLines()].join("\n\n")}
 - [Reparation — find model og pris](${SITE}/reparation): priser på skærmskift, batteriskift m.m. for alle modeller
 - [Reparation i Vejle](${SITE}/reparation-vejle): Løversysselvej 3B, 7100 Vejle. Walk-in, 90 % af skærm- og batteriskift klar på 30 min, livstidsgaranti på arbejde og dele, gratis parkering
 - [Reparation i Slagelse](${SITE}/reparation-slagelse): VestsjællandsCentret 10A, 103, 4200 Slagelse. Walk-in, 90 % af skærm- og batteriskift klar på 30 min, livstidsgaranti på arbejde og dele
+- [Reparation i Esbjerg](${SITE}/reparation-esbjerg): Esbjerg Storcenter, Gl. Vardevej 230, 6715 Esbjerg N. iPhone, Samsung, iPad, computer og konsol, livstidsgaranti på arbejde og dele. Se åbningstidspunkt under Butikker
+- [iPad](${SITE}/reparation-esbjerg/ipad), [konsol](${SITE}/reparation-esbjerg/playstation) og [computer](${SITE}/reparation-esbjerg/computer) i Esbjerg; samme priser som i de andre butikker
+- Reparation for [Varde](${SITE}/reparation-varde) (ca. 20 min til Esbjerg Storcenter), [Ribe](${SITE}/reparation-ribe) (ca. 35 min) og [Bramming](${SITE}/reparation-bramming) (ca. 20 min), eller send ind med gratis fragtlabel
+- [Brugte iPhones i Esbjerg](${SITE}/iphones-esbjerg), [brugte bærbare i Esbjerg](${SITE}/baerbare-esbjerg) og [sælg din telefon i Esbjerg](${SITE}/saelg-din-enhed/esbjerg)
 - [Reparation Hedensted](${SITE}/reparation-hedensted): værkstedet i Vejle, ca. 15 min ad E45 fra Hedensted, livstidsgaranti, gratis parkering
 - [Reparation Horsens](${SITE}/reparation-horsens): værkstedet i Vejle, ca. 25 min ad E45 fra Horsens, livstidsgaranti, gratis parkering
 - [Reparation Kolding](${SITE}/reparation-kolding): værkstedet i Vejle, ca. 25 min ad E45 fra Kolding, livstidsgaranti, gratis parkering
@@ -77,9 +81,9 @@ ${[...storeLines(), ...upcomingStoreLines()].join("\n\n")}
 - [PS5-reparation](${SITE}/reparation/playstation/playstation-5), [PS5 Digital](${SITE}/reparation/playstation/playstation-5-digital) og [PS5 Pro](${SITE}/reparation/playstation/playstation-5-pro): faste priser pr. model; PS5 har flydende metal på chippen fra fabrikken
 - [Guide: PS5 rens før GTA 6](${SITE}/blog/gta-6-klar-ps5-rens-koelepasta): hvad en rens med ny køling indeholder, og hvornår konsollen trænger
 - [Computer- og pc-reparation i Vejle](${SITE}/reparation-vejle/computer) og [i Slagelse](${SITE}/reparation-slagelse/computer): batteri, skærm, tastatur og rensning af MacBook; bærbare pc'er fra andre mærker vurderes ved disken
-- [Send enheden ind til reparation](${SITE}/reparation/indsend): gratis fragtlabel, samme livstidsgaranti som i butikken, for kunder uden for Vejle og Slagelse
+- [Send enheden ind til reparation](${SITE}/reparation/indsend): gratis fragtlabel, samme livstidsgaranti som i butikken, for kunder uden for ${storeTowns()}
 - [Dyson-reparation](${SITE}/reparation/dyson): Dyson-støvsugere med fast pris pr. model, 12 måneders garanti på dele og arbejde, uafhængigt værksted
-- [Xbox-reparation](${SITE}/reparation/xbox): Xbox Series X og S og controllere i Vejle og Slagelse; rens + ny køling 899 kr., 2 års garanti
+- [Xbox-reparation](${SITE}/reparation/xbox): Xbox Series X og S og controllere i ${storeTowns()}; rens + ny køling 899 kr., 2 års garanti
 - [iPhone-reparation](${SITE}/reparation/iphone): alle iPhone-modeller med priser
 - [Samsung-reparation](${SITE}/reparation/samsung): alle Galaxy-modeller med priser
 - [iPad-reparation](${SITE}/reparation/ipad): alle iPad-modeller med priser

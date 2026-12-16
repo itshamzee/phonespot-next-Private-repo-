@@ -763,6 +763,10 @@ export default async function ReparationVejlePage() {
             <Link href="/reparation-slagelse" className="font-semibold text-[#1A3D2E] hover:underline">
               Reparation Slagelse
             </Link>
+            . I Vestjylland finder du{" "}
+            <Link href="/reparation-esbjerg" className="font-semibold text-[#1A3D2E] hover:underline">
+              Reparation Esbjerg
+            </Link>
             .
           </p>
         </div>

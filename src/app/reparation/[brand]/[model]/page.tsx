@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 
 import { JsonLd } from "@/components/seo/json-ld";
-import { STORES, notYetOpenStores, openedStoreIds, repairPagePath } from "@/lib/store-config";
+import { STORES, notYetOpenStores, openedStoreIds, repairPagePath, storeTowns } from "@/lib/store-config";
 import { DeviceImage } from "@/components/repair/device-image";
 import { RepairCart } from "@/components/repair/repair-cart";
 import { RepairPriceTable } from "@/components/repair/repair-price-table";
@@ -92,8 +92,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return {
       title: isPhoneLike(brand.device_type)
         ? `${model.name} Reparation — Skærmskift & Batteriskift | PhoneSpot`
-        : `${model.name} reparation i Vejle og Slagelse | PhoneSpot`,
-      description: `${model.name} reparation hos PhoneSpot i Vejle og Slagelse. Priser på ${copy.soon} offentliggøres snart — kontakt os for en vurdering allerede i dag.`,
+        : `${model.name} reparation i ${storeTowns()} | PhoneSpot`,
+      description: `${model.name} reparation hos PhoneSpot i ${storeTowns()}. Priser på ${copy.soon} offentliggøres snart — kontakt os for en vurdering allerede i dag.`,
       alternates: {
         canonical: `https://phonespot.dk/reparation/${brand.slug}/${model.slug}`,
       },
@@ -105,11 +105,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const from = `fra ${cheapest.price_dkk.toLocaleString("da-DK")} kr.`;
   return {
     title: fitTitle([
-      `${model.name} reparation i Vejle og Slagelse — ${from} | PhoneSpot`,
-      `${model.name} reparation i Vejle og Slagelse — ${from}`,
+      `${model.name} reparation i ${storeTowns()} — ${from} | PhoneSpot`,
+      `${model.name} reparation i ${storeTowns()} — ${from}`,
       `${model.name} reparation ${from} | PhoneSpot`,
     ]),
-    description: `${model.name} reparation i Vejle og Slagelse. ${copy.topics} fra ${cheapest.price_dkk.toLocaleString("da-DK")} kr. Se priser og oplysninger om hver reparation hos PhoneSpot.`,
+    description: `${model.name} reparation i ${storeTowns()}. ${copy.topics} fra ${cheapest.price_dkk.toLocaleString("da-DK")} kr. Se priser og oplysninger om hver reparation hos PhoneSpot.`,
     alternates: {
       canonical: `https://phonespot.dk/reparation/${brand.slug}/${model.slug}`,
     },

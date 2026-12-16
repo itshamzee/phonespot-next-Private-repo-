@@ -161,7 +161,7 @@ export function openingDateLabel(opensOn: string): string {
 
 /** Siden om reparation for butikken. Vejle Gågade har ingen egen ydelsesside: byens sider ligger under Vejle. */
 export function repairPagePath(store: Pick<StoreLocationConfig, "slug">): string {
-  return store.slug === "vejle" || store.slug === "slagelse" ? `/reparation-${store.slug}` : `/butik/${store.slug}`;
+  return ["vejle", "slagelse", "esbjerg"].includes(store.slug) ? `/reparation-${store.slug}` : `/butik/${store.slug}`;
 }
 
 /** Butikker, der er annonceret, men ikke åbne endnu, med hvornår de åbner ("fredag den 18. december", "uge 52"). */
@@ -172,6 +172,34 @@ export function notYetOpenStores(now: Date = new Date()): (StoreLocationConfig &
       .map((store) => ({ ...store, opens: openingDateLabel(store.opensOn!) })),
     ...Object.values(UPCOMING_STORES),
   ];
+}
+
+/** Butikken bag et slug, også før den er åbnet. */
+export function storeBySlug(slug: string): StoreLocationConfig {
+  const store = STORES[slug] ?? UPCOMING_STORES[slug];
+  if (!store) throw new Error(`Ukendt butik: ${slug}`);
+  return store;
+}
+
+/** Byens navn i løbende tekst: "Esbjerg", selvom postadressen er "Esbjerg N". */
+export function storeTown(store: StoreLocationConfig): string {
+  return store.city.replace(/ [NSVØ]$/, "");
+}
+
+/**
+ * Byerne med en åben butik i løbende tekst: "Vejle og Slagelse", og
+ * "Vejle, Esbjerg og Slagelse" fra den dag Esbjerg er flyttet til STORES og åbnet.
+ */
+export function storeTowns(word: "og" | "eller" = "og", now: Date = new Date()): string {
+  const opened = new Set(openedStoreIds(now).map((id) => storeTown(STORES[id])));
+  const towns = ["Vejle", "Esbjerg", "Slagelse"].filter((town) => opened.has(town));
+  return towns.length < 2 ? towns.join("") : `${towns.slice(0, -1).join(", ")} ${word} ${towns.at(-1)}`;
+}
+
+/** "fredag den 18. december" / "i uge 52", eller null når butikken er åben. */
+export function opensWhen(store: StoreLocationConfig | UpcomingStoreConfig, now: Date = new Date()): string | null {
+  if ("opens" in store) return `i ${store.opens}`;
+  return isStoreOpened(store, now) ? null : openingDateLabel(store.opensOn!);
 }
 
 /** Teksten kunden ser for en afhentningsmetode, ellers null. */

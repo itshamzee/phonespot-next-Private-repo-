@@ -10,7 +10,7 @@ const pages = getAllLocalServicePages();
 
 describe("lokale ydelsessider", () => {
   it("har én side pr. by og ydelse med korrekt sti", () => {
-    expect(pages).toHaveLength(6);
+    expect(pages).toHaveLength(9);
     for (const p of pages) expect(p.path).toBe(`/reparation-${p.store}/${p.key}`);
   });
 
@@ -36,9 +36,10 @@ describe("lokale ydelsessider", () => {
     }
   });
 
-  it("afslører aldrig Esbjergs placering og bruger ikke forbudte ord", () => {
+  it("nævner kun Esbjergs adresse på Esbjerg-siderne og bruger ikke forbudte ord", () => {
     const all = JSON.stringify(pages);
-    expect(all).not.toMatch(/Storcenter|Vardevej|6715/);
+    // Adressen er frigivet af ejeren 2026-12-16.
+    for (const p of pages) expect(/Storcenter|Vardevej|6715/.test(JSON.stringify(p)), p.path).toBe(p.store === "esbjerg");
     expect(all).not.toMatch(/Foxway|dropship|Panserglas|Trustpilot/i);
     expect(all).not.toMatch(/36 måneders garanti/);
   });

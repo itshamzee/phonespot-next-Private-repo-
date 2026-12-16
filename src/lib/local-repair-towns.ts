@@ -9,7 +9,7 @@ export type LocalRepairTown = {
   /** Byen siden handler om (bruges i tekst og som areaServed). */
   name: string;
   /** Hvilken af vores butikker kunden kommer til. */
-  storeSlug: "vejle" | "slagelse";
+  storeSlug: "vejle" | "slagelse" | "esbjerg";
   path: string;
   metaTitle: string;
   metaDescription: string;
@@ -421,6 +421,213 @@ export const LOCAL_REPAIR_TOWNS: Record<string, LocalRepairTown> = {
       },
     ],
   },
+
+  esbjerg: {
+    name: "Esbjerg",
+    storeSlug: "esbjerg",
+    path: "/reparation-esbjerg",
+    metaTitle: "Mobil- og iPhone-reparation i Esbjerg | PhoneSpot",
+    metaDescription:
+      "iPhone-, Samsung-, iPad- og konsolreparation i Esbjerg Storcenter uden tidsbestilling. 90 % af skærm- og batteriskift klar på 30 min. Livstidsgaranti.",
+    h1: "Mobil- og iPhone-reparation i Esbjerg",
+    heroLead:
+      "Knust skærm eller træt batteri? Hos PhoneSpot i Esbjerg Storcenter er 90 % af skærm- og batteriskift klar på 30 minutter. Du behøver ikke bestille tid, og du får livstidsgaranti på arbejde og dele (6 måneder på batteriskift).",
+    intro: [
+      "PhoneSpot Esbjerg ligger i Esbjerg Storcenter på Gl. Vardevej 230. Reparationerne bliver lavet i butikken, så telefonen ikke skal sendes væk for at få en ny skærm. Vi kigger på fejlen gratis ved disken og giver dig en fast pris, før vi går i gang.",
+      "Vi skifter skærme, batterier, ladestik og kameraer på iPhone og Samsung, og du vælger selv skærmkvaliteten: budget, OEM eller original. Mens vi arbejder, kan du klare dine ærinder i centret.",
+    ],
+    extraSections: [
+      {
+        heading: "Telefonen lader ikke",
+        text: "Sidder kablet løst, eller lader telefonen kun i en bestemt vinkel, er det ofte ladestikket. Nogle gange er det bare snavs, og det tjekker vi først. Et nyt ladestik på iPad koster 899 kr. på alle modeller, og på konsoller uden billede skifter vi HDMI-porten.",
+        links: [
+          { href: "/reparation-esbjerg/ipad", label: "Ladestik på iPad i Esbjerg" },
+          { href: "/reparation-esbjerg/playstation", label: "HDMI-port på PS5 i Esbjerg" },
+        ],
+      },
+      {
+        heading: "Telefonen har fået vand",
+        text: "Sluk den, lad være med at oplade den, og kom forbi hurtigst muligt. Vi åbner, renser og behandler enheden. Behandling af vandskade har 3 måneders garanti. Kræver fejlen en fuld diagnose, koster den 249 kr., og det aftaler vi med dig først.",
+      },
+    ],
+    nearbyLine: "Vi tager også imod kunder fra Hjerting, Sædding, Guldager, Tjæreborg og Fanø.",
+    travel: {
+      headline: "I centret",
+      caption: "Esbjerg Storcenter, Gl. Vardevej 230",
+      paragraphs: [
+        "Butikken ligger i Esbjerg Storcenter i den nordlige del af byen, 6715 Esbjerg N. Brug linket til Google Maps, hvis du vil have en rute.",
+        "Kan du ikke komme forbi, kan du sende enheden ind med en gratis fragtlabel. Prisen og garantien er de samme.",
+      ],
+    },
+    mailIn: {
+      heading: "Langt til Esbjerg?",
+      text: "Book online og vælg Send ind. Vi mailer en gratis fragtlabel, du afleverer pakken i en pakkeshop, og vi kontakter dig, når enheden er repareret.",
+    },
+    faqs: [
+      {
+        question: "Hvor kan jeg få repareret min telefon i Esbjerg?",
+        answer: "Hos PhoneSpot i Esbjerg Storcenter, Gl. Vardevej 230, 6715 Esbjerg N. Vi reparerer iPhone, Samsung, iPad, MacBook og spillekonsoller.",
+      },
+      {
+        question: "Hvor lang tid tager et skærmskift?",
+        answer: "90 % af skærm- og batteriskift er klar på 30 minutter. Er reservedelen ikke på lager, får du besked, før du afleverer telefonen.",
+      },
+      {
+        question: "Hvad koster det at få skiftet skærm i Esbjerg?",
+        answer: "Det afhænger af modellen og den skærmkvalitet, du vælger. Priserne er de samme i alle vores butikker og står i tabellen her på siden. De inkluderer moms, reservedel og garanti.",
+      },
+      { question: "Skal jeg bestille tid?", answer: "Nej, du kan komme uden tidsbestilling. Booker du online, kan vi på forhånd se, om vi har reservedelen til din model." },
+      { question: "Hvilken garanti får jeg på en reparation?", answer: REPAIR_WARRANTY_ANSWER },
+      {
+        question: "Reparerer I også computere og konsoller i Esbjerg?",
+        answer: "Ja. Vi skifter batteri, skærm, tastatur og ladestik på MacBook, vurderer andre bærbare ved disken og reparerer PlayStation, Xbox og Nintendo Switch.",
+      },
+    ],
+  },
+
+  varde: {
+    name: "Varde",
+    storeSlug: "esbjerg",
+    path: "/reparation-varde",
+    metaTitle: "Mobil- og telefonreparation for Varde | PhoneSpot",
+    metaDescription:
+      "Ca. 20 min. ad rute 12 til PhoneSpot i Esbjerg Storcenter, eller send telefonen ind med gratis fragtlabel. Fast pris og livstidsgaranti.",
+    h1: "Mobilreparation til dig i Varde",
+    heroLead:
+      "Vi har ikke en butik i Varde, men PhoneSpot i Esbjerg Storcenter ligger ca. 20 minutter væk ad rute 12. Du kan også blive hjemme og sende telefonen ind med en gratis fragtlabel.",
+    intro: [
+      "Kommer du fra Varde, ligger Esbjerg Storcenter i den rigtige ende af byen: Du kører mod Esbjerg ad rute 12 og er fremme, før du når centrum. 90 % af skærm- og batteriskift er klar på 30 minutter, så telefonen kan blive lavet, mens du handler.",
+      "Du får prisen, før vi går i gang, og vælger selv skærmkvalitet: budget, OEM eller original. Både iPhone, Samsung, iPad, computer og konsol bliver repareret i butikken.",
+    ],
+    travel: {
+      headline: "Ca. 20 min",
+      caption: "fra Varde til Esbjerg Storcenter ad rute 12",
+      paragraphs: [
+        "Fra Varde kører du ad rute 12 mod Esbjerg. Turen er ca. 15 km og tager ca. 20 minutter. Butikken ligger i Esbjerg Storcenter, Gl. Vardevej 230, 6715 Esbjerg N.",
+        "Er det en iPad eller en konsol, der skal have nyt ladestik eller ny HDMI-port, tager det 2-3 hverdage. Så kan det være nemmere at sende den ind og få den retur.",
+      ],
+    },
+    nearbyLine: "Vi tager også imod kunder fra Oksbøl, Nørre Nebel, Tistrup, Ølgod og Alslev.",
+    mailIn: {
+      heading: "Vil du hellere blive i Varde?",
+      text: "Book online og vælg Send ind. Du får en gratis fragtlabel på mail, afleverer pakken i en pakkeshop i Varde, og vi sender enheden retur, når den er repareret.",
+    },
+    faqs: [
+      {
+        question: "Har PhoneSpot en butik i Varde?",
+        answer: "Nej. Den nærmeste er PhoneSpot i Esbjerg Storcenter, Gl. Vardevej 230, 6715 Esbjerg N, ca. 20 minutters kørsel ad rute 12. Du kan også sende telefonen ind med en gratis fragtlabel.",
+      },
+      {
+        question: "Hvor lang tid tager en reparation?",
+        answer: "90 % af skærm- og batteriskift er klar på 30 minutter. Ladestik på iPad og HDMI-port på konsoller tager 2-3 hverdage.",
+      },
+      {
+        question: "Hvordan sender jeg min telefon ind fra Varde?",
+        answer: "Du booker online og vælger Send ind. Vi mailer en gratis fragtlabel, og du afleverer pakken i en pakkeshop. Prisen og garantien er de samme som i butikken.",
+      },
+      {
+        question: "Skal jeg bestille tid?",
+        answer: "Nej, du kan komme uden tidsbestilling. Booker du online, kan vi på forhånd se, om reservedelen til din model er på lager.",
+      },
+      { question: "Hvilken garanti får jeg?", answer: REPAIR_WARRANTY_ANSWER },
+    ],
+  },
+
+  ribe: {
+    name: "Ribe",
+    storeSlug: "esbjerg",
+    path: "/reparation-ribe",
+    metaTitle: "Mobil- og telefonreparation for Ribe | PhoneSpot",
+    metaDescription:
+      "Bor du i Ribe? Send telefonen ind med gratis fragtlabel, eller kør ca. 35 min. ad rute 24 til PhoneSpot i Esbjerg Storcenter. Livstidsgaranti.",
+    h1: "Mobilreparation til dig i Ribe",
+    heroLead:
+      "Fra Ribe er der ca. 35 minutter til PhoneSpot i Esbjerg Storcenter. Synes du, det er langt at køre for en skærm, kan du sende telefonen ind fra Ribe med en gratis fragtlabel til samme pris.",
+    intro: [
+      "Vi har ikke en butik i Ribe, og vi siger det ligeud: For mange er det nemmest at sende enheden ind. Du afleverer pakken i en pakkeshop, vi reparerer, og du får enheden retur med samme garanti, som hvis du selv var kommet forbi.",
+      "Skal du alligevel til Esbjerg, kan du tage telefonen med uden tidsbestilling. 90 % af skærm- og batteriskift er klar på 30 minutter, og prisen ligger fast, før vi begynder.",
+    ],
+    travel: {
+      headline: "Ca. 35 min",
+      caption: "fra Ribe til Esbjerg Storcenter ad rute 24",
+      paragraphs: [
+        "Fra Ribe kører du ad rute 24 mod Esbjerg og videre til den nordlige del af byen. Turen er ca. 35 km og tager ca. 35 minutter. Adressen er Esbjerg Storcenter, Gl. Vardevej 230, 6715 Esbjerg N.",
+        "Ring gerne, før du kører, hvis det er en ældre eller sjælden model. Så tjekker vi, om vi har reservedelen.",
+      ],
+    },
+    nearbyLine: "Vi tager også imod kunder fra Gredstedbro, Skærbæk, Vester Vedsted og Gram.",
+    mailIn: {
+      heading: "Send telefonen fra Ribe",
+      text: "Book online og vælg Send ind. Vi mailer en gratis fragtlabel, som du bruger i en pakkeshop i Ribe. Vi kontakter dig, når enheden er færdig, og sender den retur til dig.",
+    },
+    faqs: [
+      {
+        question: "Kan jeg få repareret min telefon i Ribe?",
+        answer: "Vi har ikke en butik i Ribe. Du kan sende telefonen ind med en gratis fragtlabel eller komme forbi PhoneSpot i Esbjerg Storcenter, Gl. Vardevej 230, 6715 Esbjerg N, ca. 35 minutter væk.",
+      },
+      {
+        question: "Koster det ekstra at sende telefonen ind?",
+        answer: "Nej. Fragtlabelen er gratis, og prisen på reparationen er den samme som i butikken.",
+      },
+      {
+        question: "Kan jeg vente på telefonen, hvis jeg kører til Esbjerg?",
+        answer: "Ja. 90 % af skærm- og batteriskift er klar på 30 minutter, så du kan tage telefonen med hjem samme dag.",
+      },
+      {
+        question: "Hvad skal jeg gøre, før jeg sender telefonen?",
+        answer: "Tag en sikkerhedskopi, og pak telefonen godt ind, så den ligger fast i æsken. Skriv i bookingen, hvad der er galt.",
+      },
+      { question: "Hvilken garanti får jeg?", answer: REPAIR_WARRANTY_ANSWER },
+    ],
+  },
+
+  bramming: {
+    name: "Bramming",
+    storeSlug: "esbjerg",
+    path: "/reparation-bramming",
+    metaTitle: "Mobil- og telefonreparation for Bramming | PhoneSpot",
+    metaDescription:
+      "Ca. 20 min. ad E20 fra Bramming til PhoneSpot i Esbjerg Storcenter. Skærm- og batteriskift, oftest mens du venter, eller send ind med gratis label.",
+    h1: "Mobilreparation til dig i Bramming",
+    heroLead:
+      "Fra Bramming er der ca. 20 minutter ad E20 til PhoneSpot i Esbjerg Storcenter. Kom uden tidsbestilling, eller send enheden ind med en gratis fragtlabel.",
+    intro: [
+      "Bor du i Bramming, kan en knust skærm klares på en tur til Esbjerg efter arbejde. Du afleverer telefonen i butikken i storcentret, og 90 % af skærm- og batteriskift er klar på 30 minutter.",
+      "Vi reparerer iPhone, Samsung, iPad, MacBook og spillekonsoller. Prisen er fast og inkluderer moms, reservedel og garanti. Se eksempler længere nede på siden.",
+    ],
+    travel: {
+      headline: "Ca. 20 min",
+      caption: "fra Bramming til Esbjerg Storcenter ad E20",
+      paragraphs: [
+        "Fra Bramming kører du ad E20 mod Esbjerg og følger derefter vejen nord om byen. Turen er ca. 22 km og tager ca. 20 minutter. Butikken ligger i Esbjerg Storcenter, Gl. Vardevej 230, 6715 Esbjerg N.",
+        "Har du ikke bilen eller tiden, kan du sende enheden ind fra en pakkeshop i stedet.",
+      ],
+    },
+    nearbyLine: "Vi tager også imod kunder fra Gørding, Holsted, Tjæreborg og Glejbjerg.",
+    mailIn: {
+      heading: "Ikke tid til turen?",
+      text: "Book online og vælg Send ind. Du får en gratis fragtlabel på mail og afleverer pakken i en pakkeshop. Vi reparerer enheden og sender den retur til dig.",
+    },
+    faqs: [
+      {
+        question: "Hvor er den nærmeste PhoneSpot til Bramming?",
+        answer: "PhoneSpot i Esbjerg Storcenter, Gl. Vardevej 230, 6715 Esbjerg N, ca. 20 minutters kørsel ad E20.",
+      },
+      {
+        question: "Kan jeg få skiftet skærm samme dag?",
+        answer: "Ja, i de fleste tilfælde. 90 % af skærm- og batteriskift er klar på 30 minutter, når reservedelen er på lager. Book online, hvis du vil være sikker på, at vi har delen.",
+      },
+      {
+        question: "Reparerer I andet end telefoner?",
+        answer: "Ja: iPad og andre tablets, MacBook og bærbare pc'er, PlayStation, Xbox og Nintendo Switch.",
+      },
+      {
+        question: "Kan jeg sælge min gamle telefon samme sted?",
+        answer: "Ja, vi køber også brugte telefoner, tablets, computere og konsoller. Beskriv enheden online, så får du et tilbud først.",
+      },
+      { question: "Hvilken garanti får jeg?", answer: REPAIR_WARRANTY_ANSWER },
+    ],
+  },
 };
 
 export function buildTownMetadata(town: LocalRepairTown): Metadata {
@@ -443,3 +650,6 @@ export const SATELLITE_TOWN_KEYS = ["hedensted", "horsens", "kolding", "frederic
 
 /** Byer, der linkes til fra /reparation-slagelse. Kun byer med ægte søgedata (GSC). */
 export const SLAGELSE_SATELLITE_TOWN_KEYS = ["naestved"] as const;
+
+/** Byer, der linkes til fra /reparation-esbjerg (ejerens valg 2026-12-16). */
+export const ESBJERG_SATELLITE_TOWN_KEYS = ["varde", "ribe", "bramming"] as const;

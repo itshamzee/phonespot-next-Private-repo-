@@ -109,6 +109,7 @@ export default function SellInVejlePage() {
           { href: "/saelg-din-enhed/kolding", label: "Sælg i Kolding" },
           { href: "/saelg-din-enhed/horsens", label: "Sælg i Horsens" },
           { href: "/saelg-din-enhed/fredericia", label: "Sælg i Fredericia" },
+          { href: "/saelg-din-enhed/esbjerg", label: "Sælg i Esbjerg" },
           { href: "/saelg-din-enhed/slagelse", label: "Sælg i Slagelse" },
         ]}
         relatedHeading="Sælg en bestemt enhed"

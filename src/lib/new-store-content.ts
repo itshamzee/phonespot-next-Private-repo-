@@ -85,12 +85,16 @@ export const NEW_STORE_CONTENT: Record<string, NewStoreContent> = {
       "Bor du i Varde, Ribe eller Bramming, kan du også sende enheden ind med en gratis fragtlabel i stedet for at køre.",
     ],
     links: {
-      repair: "/reparation",
-      iphones: "/iphones",
-      laptops: "/baerbare",
-      sell: "/saelg-din-enhed",
-      glass: "/beskyttelsesglas",
-      services: [],
+      repair: "/reparation-esbjerg",
+      iphones: "/iphones-esbjerg",
+      laptops: "/baerbare-esbjerg",
+      sell: "/saelg-din-enhed/esbjerg",
+      glass: "/beskyttelsesglas/esbjerg",
+      services: [
+        { href: "/reparation-esbjerg/ipad", label: "iPad-reparation i Esbjerg" },
+        { href: "/reparation-esbjerg/computer", label: "Computer-reparation i Esbjerg" },
+        { href: "/reparation-esbjerg/playstation", label: "PlayStation-reparation i Esbjerg" },
+      ],
     },
     faqs: (store, open) => [
       {
