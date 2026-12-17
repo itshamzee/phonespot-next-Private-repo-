@@ -12,8 +12,6 @@ import type { MegaMenu } from "@/lib/navigation/mega-menu";
 import { MegaNav, NAV_CATEGORIES, SALE_TEXT, TILBEHOER_PANEL } from "./mega-nav";
 import { useBlackNovember } from "@/lib/campaign/use-black-november";
 import { HeaderSearch } from "./header-search";
-import { SantaHat } from "@/components/campaign/jul";
-import { isJul } from "@/lib/campaign/jul";
 
 const menuLinks = [
   { label: "Beskyttelsesglas", href: "/beskyttelsesglas" },
@@ -30,8 +28,6 @@ const menuLinks = [
 
 export function Header({ menu = null, campaignActive = false }: { menu?: MegaMenu | null; campaignActive?: boolean }) {
   const blackNovember = useBlackNovember(campaignActive);
-  // Huen følger serverens dato; siden genbygges jævnligt, og den forsvinder 27/12.
-  const jul = isJul();
   const { totals, openCart } = useCart();
   const [mobileOpen, setMobileOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
@@ -84,7 +80,7 @@ export function Header({ menu = null, campaignActive = false }: { menu?: MegaMen
     </div></div>
     <div className={`${styles.brandrow} ${styles.wrap}`}>
       <button type="button" ref={menuButton} className={styles["mobile-menu"]} aria-label="Åbn menu" aria-expanded={mobileOpen} aria-controls="mobile-navigation" onClick={() => setMobileOpen(true)}><StorefrontIcon kind="menu" /></button>
-      <Link className={styles.logo} href="/" style={{ position: "relative" }}><Image src="/brand/logo.svg" alt="PhoneSpot" width={187} height={36} />{jul && <SantaHat />}</Link>
+      <Link className={styles.logo} href="/"><Image src="/brand/logo.svg" alt="PhoneSpot" width={187} height={36} /></Link>
       <HeaderSearch />
       <div className={styles.utilities}>
         <Link href="/butik" aria-label="Find butik"><StorefrontIcon kind="pin" /><span>Find butik</span></Link>

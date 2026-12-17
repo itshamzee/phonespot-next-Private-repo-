@@ -11,8 +11,6 @@ import type { MegaMenu } from "@/lib/navigation/mega-menu";
 import { CookieConsent } from "@/components/ui/cookie-consent";
 import { FiksChat } from "@/components/fiks/fiks-chat";
 import { BlackNovemberBar } from "@/components/campaign/black-november";
-import { Snowfall } from "@/components/campaign/jul";
-import { isJul } from "@/lib/campaign/jul";
 import { TorvegadeOpeningBar } from "@/components/campaign/aabning-torvegade";
 import { isTorvegadeOpen, isTorvegadeOpeningCampaign } from "@/lib/campaign/aabning-torvegade";
 import { CheckoutHeader, CheckoutFooter } from "@/components/checkout/checkout-chrome";
@@ -71,7 +69,6 @@ export function LayoutShell({
       <CartUpsellRouter />
       <CookieConsent />
       <FiksChat />
-      {now !== null && isJul(now) && <Snowfall />}
     </CartProvider>
   );
 }
