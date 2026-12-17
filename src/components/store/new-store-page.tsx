@@ -13,6 +13,8 @@ import {
   type UpcomingStoreConfig,
 } from "@/lib/store-config";
 import { NEW_STORE_CONTENT } from "@/lib/new-store-content";
+import { TorvegadeOpeningOffers } from "@/components/campaign/aabning-torvegade";
+import { AABNING_TORVEGADE, isTorvegadeOpeningCampaign } from "@/lib/campaign/aabning-torvegade";
 import type { RepairPriceSummary } from "@/lib/supabase/repairs";
 
 const BASE = "https://phonespot.dk";
@@ -35,6 +37,8 @@ export function NewStorePage({
   const url = `${BASE}/butik/${store.slug}`;
   const tel = `tel:${store.phone.replace(/\s/g, "")}`;
   const offer = openingOfferActive(store.slug) ? OPENING_OFFERS[store.slug] : null;
+  // Torvegade viser alle tre åbningstilbud, også dagen før åbning.
+  const torvegadeOffers = store.slug === AABNING_TORVEGADE.storeSlug && isTorvegadeOpeningCampaign();
 
   return (
     <div className={styles.shell}>
@@ -107,7 +111,8 @@ export function NewStorePage({
           </div>
         </header>
 
-        {offer && (
+        {torvegadeOffers && <TorvegadeOpeningOffers />}
+        {offer && !torvegadeOffers && (
           <section className={styles.notice} aria-label="Åbningstilbud">
             <h2>Åbningstilbud: {offer.text}</h2>
             <p>Gælder i butikken på {store.street} til og med {offer.untilLabel}.</p>
