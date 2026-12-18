@@ -117,6 +117,7 @@ export const NAV: NavArea[] = [
       { href: "/admin/varer/reparationer", label: "Reparationer" },
       { href: "/admin/platform/stock", label: "Enheder på lager" },
       { href: "/admin/platform/intake", label: "Registrér enhed" },
+      { href: "/admin/prisskilte", label: "Prisskilte" },
       { href: "/admin/produkter/importer", label: "Importér fra leverandør" },
       { href: "/admin/platform/kategorier", label: "Kategorier" },
       { href: "/admin/foneday", label: "Foneday" },
