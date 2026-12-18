@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { chunkSheets, formatTagPrice, modelFontSize, type PriceTagData } from "@/lib/price-tags/tag-data";
+import { formatTagPrice, modelFontSize, tagSheets, type PriceTagData } from "@/lib/price-tags/tag-data";
 
 /**
  * Prisskiltet i fysisk størrelse: A6 liggende, 148 x 105 mm. Blæklet med vilje
@@ -30,6 +30,10 @@ const tagStyle: CSSProperties = {
 };
 
 export function PriceTag({ tag }: { tag: PriceTagData }) {
+  return tag.portrait ? <PortraitTag tag={tag} /> : <LandscapeTag tag={tag} />;
+}
+
+function LandscapeTag({ tag }: { tag: PriceTagData }) {
   const specs = tag.specs.filter((s) => s.label.trim() && s.value.trim());
   const price = formatTagPrice(tag.priceKr);
   const newPrice = formatTagPrice(tag.newPriceKr);
@@ -158,13 +162,183 @@ export function PriceTag({ tag }: { tag: PriceTagData }) {
   );
 }
 
+function TopRow({ label }: { label: string }) {
+  return (
+    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "4mm" }}>
+      <span
+        style={{
+          display: "inline-flex",
+          alignItems: "center",
+          gap: "1.6mm",
+          color: TAG_GREEN,
+          fontSize: "8pt",
+          fontWeight: 600,
+          letterSpacing: "-0.01em",
+          whiteSpace: "nowrap",
+          minWidth: 0,
+          overflow: "hidden",
+        }}
+      >
+        {label.trim() && (
+          <>
+            <span
+              aria-hidden
+              style={{
+                width: "1.5mm",
+                height: "1.5mm",
+                borderRadius: "50%",
+                background: TAG_GREEN,
+                flex: "none",
+                printColorAdjust: "exact",
+                WebkitPrintColorAdjust: "exact",
+              }}
+            />
+            {label.trim()}
+          </>
+        )}
+      </span>
+      {/* eslint-disable-next-line @next/next/no-img-element -- statisk vektorlogo, skal også printes */}
+      <img src="/brand/logos/phonespot-wordmark-green.svg" alt="PhoneSpot" style={{ height: "3.6mm", width: "auto", flex: "none" }} />
+    </div>
+  );
+}
+
+/**
+ * Højformat, 105 x 148 mm (samme A6-holder, vendt): til telefoner og ure.
+ * Specifikationerne står som en liste med linjer imellem, Apple-agtigt.
+ */
+function PortraitTag({ tag }: { tag: PriceTagData }) {
+  const specs = tag.specs.filter((s) => s.label.trim() && s.value.trim());
+  const price = formatTagPrice(tag.priceKr);
+  const newPrice = formatTagPrice(tag.newPriceKr);
+  const footer = tag.footer.trim();
+  const showBattery = tag.battery != null && tag.battery > 0;
+  const modelPt = Math.min(26, modelFontSize(tag.model) - 2);
+
+  return (
+    <div style={{ ...tagStyle, width: "105mm", height: "148mm", padding: "9mm 8.5mm 7.5mm" }} data-price-tag>
+      <TopRow label={tag.label} />
+
+      <div
+        style={{
+          marginTop: "9mm",
+          fontSize: `${modelPt}pt`,
+          fontWeight: 800,
+          letterSpacing: "-0.05em",
+          lineHeight: 1.02,
+          color: TAG_DARK,
+          display: "-webkit-box",
+          WebkitLineClamp: 3,
+          WebkitBoxOrient: "vertical",
+          overflow: "hidden",
+          paddingBottom: "0.4mm",
+        }}
+      >
+        {tag.model.trim() || "\u00a0"}
+      </div>
+
+      {specs.length > 0 && (
+        <div style={{ marginTop: "7mm", borderTop: `0.25mm solid ${TAG_RULE}` }}>
+          {specs.map((s, i) => (
+            <div
+              key={`${s.label}-${i}`}
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "baseline",
+                gap: "4mm",
+                padding: "2.2mm 0",
+                borderBottom: `0.25mm solid ${TAG_RULE}`,
+              }}
+            >
+              <span style={{ fontSize: "8pt", fontWeight: 500, color: TAG_MUTED }}>{s.label}</span>
+              <span style={{ fontSize: "10.5pt", fontWeight: 600, letterSpacing: "-0.02em", color: TAG_DARK, textAlign: "right" }}>
+                {s.value}
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <div style={{ marginTop: "auto" }}>
+        {newPrice && (
+          <div style={{ fontSize: "8pt", fontWeight: 500, color: TAG_MUTED, marginBottom: "1.5mm" }}>
+            Nypris <span style={{ fontWeight: 600, color: TAG_DARK }}>{newPrice}</span>
+          </div>
+        )}
+        <div
+          style={{
+            fontSize: "40pt",
+            fontWeight: 800,
+            letterSpacing: "-0.05em",
+            lineHeight: 0.9,
+            color: TAG_GREEN,
+            whiteSpace: "nowrap",
+          }}
+        >
+          {price || "\u00a0"}
+        </div>
+      </div>
+
+      {(footer || showBattery) && (
+        <div
+          style={{
+            marginTop: "4.5mm",
+            paddingTop: "2.4mm",
+            borderTop: `0.25mm solid ${TAG_RULE}`,
+            display: "flex",
+            justifyContent: "space-between",
+            gap: "3mm",
+            fontSize: "7pt",
+            fontWeight: 500,
+            color: TAG_DARK,
+          }}
+        >
+          <span>{footer}</span>
+          {showBattery && <span style={{ whiteSpace: "nowrap" }}>Batteri {tag.battery} %</span>}
+        </div>
+      )}
+    </div>
+  );
+}
+
 const CUT = "0.2mm dashed #A9BDB0";
 
 /**
  * Ét A4-ark (liggende, 297 x 210 mm) med op til fire A6-skilte i 2 x 2 og
  * stiplede skærelinjer mellem dem. Fire liggende A6 fylder præcis et liggende A4.
  */
-export function PriceTagSheet({ tags }: { tags: PriceTagData[] }) {
+export function PriceTagSheet({ tags, portrait = false }: { tags: PriceTagData[]; portrait?: boolean }) {
+  if (portrait) {
+    // Fire højformat-skilte (105 x 148) fylder et stående A4. Siden udskrives liggende,
+    // så det stående ark drejes 90 grader ind på det liggende papir: samme fysiske skilte.
+    return (
+      <div
+        className="ps-tag-sheet"
+        style={{ width: "297mm", height: "210mm", position: "relative", background: "#fff", overflow: "hidden", boxSizing: "border-box" }}
+      >
+        <div
+          style={{
+            position: "absolute",
+            left: 0,
+            top: 0,
+            width: "210mm",
+            height: "297mm",
+            transformOrigin: "top left",
+            transform: "translateY(210mm) rotate(-90deg)",
+          }}
+        >
+          <div style={{ display: "grid", gridTemplateColumns: "105mm 105mm", gridTemplateRows: "148.5mm 148.5mm" }}>
+            {tags.map((t) => (
+              <PriceTag key={t.key} tag={t} />
+            ))}
+          </div>
+          <div aria-hidden style={{ position: "absolute", top: 0, bottom: 0, left: "105mm", borderLeft: CUT }} />
+          <div aria-hidden style={{ position: "absolute", left: 0, right: 0, top: "148.5mm", borderTop: CUT }} />
+        </div>
+      </div>
+    );
+  }
   return (
     <div
       className="ps-tag-sheet"
@@ -192,8 +366,8 @@ export function PriceTagSheet({ tags }: { tags: PriceTagData[] }) {
 export function PriceTagSheets({ tags }: { tags: PriceTagData[] }) {
   return (
     <>
-      {chunkSheets(tags).map((sheet, i) => (
-        <PriceTagSheet key={i} tags={sheet} />
+      {tagSheets(tags).map((sheet, i) => (
+        <PriceTagSheet key={i} tags={sheet.tags} portrait={sheet.portrait} />
       ))}
     </>
   );

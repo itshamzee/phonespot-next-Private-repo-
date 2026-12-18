@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
-import { gradeTagLabel, deviceToTag, emptyTag, formatTagPrice, MAX_SPECS, oereToKr, parseKrInput, chunkSheets } from "@/lib/price-tags/tag-data";
+import { gradeTagLabel, deviceToTag, emptyTag, formatTagPrice, MAX_SPECS, oereToKr, parseKrInput, tagSheets } from "@/lib/price-tags/tag-data";
 import type { PriceTagData, TagDeviceInput, TagTemplateInput } from "@/lib/price-tags/tag-data";
 import { PriceTag, PriceTagSheets, PRINT_CSS } from "./price-tag";
 
@@ -144,7 +144,7 @@ export function PriceTagStudio({
     if (d) update(tag.key, { ...deviceToTag(d, d.template, tag.key) });
   }
 
-  const sheetCount = chunkSheets(tags).length;
+  const sheetCount = tagSheets(tags).length;
 
   return (
     <div className="flex flex-col gap-5 text-[#15211B]">
@@ -202,7 +202,7 @@ export function PriceTagStudio({
 
       <p className="rounded-lg border border-[#E2E5E0] bg-white px-4 py-2.5 text-[13px] text-[#3D4842]">
         Udskriv i <strong>100 %</strong> (&quot;Faktisk størrelse&quot;, ikke &quot;Tilpas til side&quot;), A4 liggende, uden
-        sidehoved og sidefod. Klip langs de stiplede linjer, så får du fire skilte på 148 x 105 mm.
+        sidehoved og sidefod. Klip langs de stiplede linjer, så får du fire A6-skilte pr. ark (computere liggende, telefoner i højformat).
       </p>
 
       <div className="grid items-start gap-5 lg:grid-cols-[380px_minmax(0,1fr)]">
@@ -378,7 +378,10 @@ function TagEditor({
         {/* Forhåndsvisning i 55 % af fysisk størrelse */}
         <div
           className="flex-none overflow-hidden rounded-[3px] border border-[#D5DAD4]"
-          style={{ width: `calc(148mm * ${PREVIEW_SCALE})`, height: `calc(105mm * ${PREVIEW_SCALE})` }}
+          style={{
+            width: `calc(${tag.portrait ? 105 : 148}mm * ${PREVIEW_SCALE})`,
+            height: `calc(${tag.portrait ? 148 : 105}mm * ${PREVIEW_SCALE})`,
+          }}
         >
           <div style={{ transform: `scale(${PREVIEW_SCALE})`, transformOrigin: "top left" }}>
             <PriceTag tag={tag} />
@@ -386,6 +389,27 @@ function TagEditor({
         </div>
 
         <div className="grid min-w-0 flex-1 gap-3">
+          <div>
+            <span className={fieldLabel}>Format</span>
+            <div className="flex gap-1.5">
+              {[
+                { v: false, l: "Liggende" },
+                { v: true, l: "Højformat" },
+              ].map((o) => (
+                <button
+                  key={o.l}
+                  type="button"
+                  onClick={() => onChange({ portrait: o.v })}
+                  className={`h-8 rounded-lg border px-2.5 text-[13px] ${
+                    !!tag.portrait === o.v ? "border-[#1A3D2E] bg-[#1A3D2E] text-white" : "border-[#D5DAD4] text-[#3D4842] hover:border-[#1A3D2E]"
+                  }`}
+                >
+                  {o.l}
+                </button>
+              ))}
+            </div>
+          </div>
+
           <div>
             <span className={fieldLabel}>Etiket</span>
             <div className="flex flex-wrap gap-1.5">

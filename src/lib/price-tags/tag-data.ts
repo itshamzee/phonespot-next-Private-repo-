@@ -32,6 +32,8 @@ export interface PriceTagData {
   footer: string;
   /** Batteritilstand i procent; null = ikke målt, vises ikke. */
   battery: number | null;
+  /** Højformat (105 x 148 mm) til telefoner; ellers liggende (148 x 105 mm). Mangler i ældre gemte lister = liggende. */
+  portrait?: boolean;
 }
 
 export interface TagDeviceInput {
@@ -167,6 +169,7 @@ export function deviceToTag(device: TagDeviceInput, template: TagTemplateInput, 
     footer: DEFAULT_FOOTER,
     // Telefoner, ure og tablets har batteriet i spec-rækken; computere i bunden.
     battery: computer ? battery : null,
+    portrait: isPortraitCategory(template.category),
   };
 }
 
@@ -187,6 +190,26 @@ export function emptyTag(key: string = newTagKey()): PriceTagData {
     footer: DEFAULT_FOOTER,
     battery: null,
   };
+}
+
+/** Telefoner og ure står i højformat i holderen; computere og tablets liggende. */
+export function isPortraitCategory(category: string | null | undefined): boolean {
+  return category === "iphone" || category === "smartphone" || category === "smartwatch";
+}
+
+/**
+ * Ark til udskrift: liggende og højformat kan ikke dele et ark, så de samles hver for sig
+ * (i den rækkefølge de første gang optræder) og deles i ark à 4.
+ */
+export function tagSheets<T extends { portrait?: boolean }>(items: T[], perSheet = 4): { portrait: boolean; tags: T[] }[] {
+  const groups: { portrait: boolean; items: T[] }[] = [];
+  for (const it of items) {
+    const portrait = !!it.portrait;
+    let g = groups.find((x) => x.portrait === portrait);
+    if (!g) groups.push((g = { portrait, items: [] }));
+    g.items.push(it);
+  }
+  return groups.flatMap((g) => chunkSheets(g.items, perSheet).map((tags) => ({ portrait: g.portrait, tags })));
 }
 
 /** Del listen i ark à 4 skilte (A4 = 2 x 2 A6). */

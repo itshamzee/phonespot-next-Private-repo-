@@ -74,6 +74,7 @@ describe("deviceToTag", () => {
       newPriceKr: 15846,
       footer: "36 mdr. garanti · 30 dages returret",
       battery: 97,
+      portrait: false,
     });
   });
 
@@ -155,5 +156,35 @@ describe("hjælpere", () => {
     expect(t.priceKr).toBeNull();
     expect(t.newPriceKr).toBeNull();
     expect(t.deviceId).toBeNull();
+  });
+});
+
+describe("højformat", () => {
+  it("telefoner og ure får højformat, computere og tablets liggende", async () => {
+    const { isPortraitCategory } = await import("../tag-data");
+    expect(isPortraitCategory("iphone")).toBe(true);
+    expect(isPortraitCategory("smartphone")).toBe(true);
+    expect(isPortraitCategory("smartwatch")).toBe(true);
+    expect(isPortraitCategory("laptop")).toBe(false);
+    expect(isPortraitCategory("ipad")).toBe(false);
+  });
+
+  it("deler liggende og højformat i hver sine ark à 4", async () => {
+    const { tagSheets } = await import("../tag-data");
+    const items = [
+      { id: 1, portrait: false },
+      { id: 2, portrait: true },
+      { id: 3 },
+      { id: 4, portrait: true },
+      { id: 5, portrait: false },
+      { id: 6, portrait: false },
+      { id: 7, portrait: false },
+    ];
+    const sheets = tagSheets(items);
+    expect(sheets.map((s) => [s.portrait, s.tags.map((t) => t.id)])).toEqual([
+      [false, [1, 3, 5, 6]],
+      [false, [7]],
+      [true, [2, 4]],
+    ]);
   });
 });
