@@ -12,7 +12,7 @@ import { CookieConsent } from "@/components/ui/cookie-consent";
 import { FiksChat } from "@/components/fiks/fiks-chat";
 import { BlackNovemberBar } from "@/components/campaign/black-november";
 import { TorvegadeOpeningBar } from "@/components/campaign/aabning-torvegade";
-import { isTorvegadeOpen, isTorvegadeOpeningCampaign } from "@/lib/campaign/aabning-torvegade";
+import { isSalesLandingPath, isTorvegadeOpen, isTorvegadeOpeningCampaign } from "@/lib/campaign/aabning-torvegade";
 import { CheckoutHeader, CheckoutFooter } from "@/components/checkout/checkout-chrome";
 import { usePageTransition } from "@/components/layout/page-transition";
 
@@ -61,7 +61,7 @@ export function LayoutShell({
   return (
     <CartProvider>
       <BlackNovemberBar serverActive={campaignActive} />
-      {showOpening && !campaignActive && <TorvegadeOpeningBar open={opened} />}
+      {showOpening && !campaignActive && <TorvegadeOpeningBar open={opened} sales={isSalesLandingPath(pathname)} />}
       <Header menu={menu} campaignActive={campaignActive} />
       <main ref={mainRef} id="indhold" tabIndex={-1} className="overflow-x-clip">{children}</main>
       <Footer />

@@ -51,6 +51,22 @@ export const AABNING_TORVEGADE = {
   ],
 } as const;
 
+/** Butikssiden uden reparation: den side, annoncer for butikken lander på. */
+export const TORVEGADE_VISIT_HREF = "/besoeg-vejle-gaagade";
+
+/** Tilbuddene, der handler om køb. Bruges på salgs- og butikssider, som annoncer lander på. */
+export const TORVEGADE_SALES_OFFERS = AABNING_TORVEGADE.offers.filter((o) => o.key !== "reparation");
+
+/**
+ * Salgs- og besøgssider. Her viser åbningsbjælken kun købstilbuddene og linker til
+ * besøgssiden, for alle besøgende: Google Ads tillader ikke reparationstilbud på
+ * sider, som annoncer lander på.
+ */
+const SALES_PATHS = ["/besoeg-", "/iphones", "/ipads", "/baerbare", "/tilbehoer", "/saelg-din-enhed"];
+export function isSalesLandingPath(pathname: string): boolean {
+  return SALES_PATHS.some((p) => pathname === p || pathname.startsWith(p.endsWith("-") ? p : `${p}/`) || pathname.startsWith(`${p}-`));
+}
+
 /** Skal åbningsfladerne vises nu? */
 export function isTorvegadeOpeningCampaign(now: number = Date.now()): boolean {
   return now < AABNING_TORVEGADE.endsAt;

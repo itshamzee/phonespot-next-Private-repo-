@@ -1,21 +1,22 @@
 import Image from "next/image";
 import Link from "next/link";
-import { AABNING_TORVEGADE as A, isTorvegadeOpen } from "@/lib/campaign/aabning-torvegade";
+import { AABNING_TORVEGADE as A, TORVEGADE_SALES_OFFERS, TORVEGADE_VISIT_HREF, isTorvegadeOpen } from "@/lib/campaign/aabning-torvegade";
 import styles from "./aabning-torvegade.module.css";
 
 // Åbningen af Torvegade 1C. Bjælken ligger øverst på alle sider, sektionen på forsiden
 // og tilbudskortene på butikssiden. Samme grønne system som annoncerne og skiltene.
 
-/** Smal grøn bjælke øverst på alle offentlige sider. */
-export function TorvegadeOpeningBar({ open }: { open: boolean }) {
+/** Smal grøn bjælke øverst på alle offentlige sider. `sales`: kun købstilbuddene (salgs- og besøgssider). */
+export function TorvegadeOpeningBar({ open, sales = false }: { open: boolean; sales?: boolean }) {
+  const [first, ...rest] = sales ? TORVEGADE_SALES_OFFERS : A.offers;
   return (
     <div role="region" aria-label="Ny butik på Torvegade" className={styles.bar}>
-      <Link href={A.href} className={styles.barLink}>
+      <Link href={sales ? TORVEGADE_VISIT_HREF : A.href} className={styles.barLink}>
         <span className={styles.barText}>
           <strong>{open ? "Nu åbent på Torvegade 1C, Vejle" : `Åbner ${A.opensLabel} på Torvegade 1C`}</strong>
           <span className={styles.barDivider} aria-hidden="true" />
-          <span>{A.offers[0].short}</span>
-          <span className={styles.barMore}> · {A.offers[1].short} · {A.offers[2].short}</span>
+          <span>{first.short}</span>
+          <span className={styles.barMore}>{rest.map((o) => ` · ${o.short}`).join("")}</span>
         </span>
         <span className={styles.barCta}>Se tilbud</span>
       </Link>
