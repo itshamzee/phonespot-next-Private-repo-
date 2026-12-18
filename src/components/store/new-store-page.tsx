@@ -20,6 +20,16 @@ import type { RepairPriceSummary } from "@/lib/supabase/repairs";
 const BASE = "https://phonespot.dk";
 const kr = (value: number | null) => (value === null ? "Spørg os" : `${value.toLocaleString("da-DK")} kr.`);
 
+/** Ejerens egne fotos fra åbningen 18/12-2026. */
+const GAAGADE_PHOTOS = [
+  { file: "facade", alt: "PhoneSpots facade på Torvegade 1C i Vejle gågade" },
+  { file: "covers", alt: "Væg med covers til iPhone og Samsung" },
+  { file: "iphones-montre", alt: "Brugte iPhones med prisskilte i en montre" },
+  { file: "baerbare", alt: "Bærbare computere udstillet på et bord i butikken" },
+  { file: "vaerksted", alt: "Tekniker reparerer en telefon ved værkstedsbordet" },
+  { file: "disk", alt: "Bilholdere udstillet i disken" },
+];
+
 export function NewStorePage({
   store,
   prices,
@@ -194,11 +204,37 @@ export function NewStorePage({
           </section>
         )}
 
-        {/* Skiftes ud med butikkens egne billeder, når de er taget. */}
-        <figure className={styles.photo}>
-          <Image src="/images/store/butik-indvendig.jpg" alt="Tilbehør og enheder på hylderne i en PhoneSpot-butik" width={1248} height={650} sizes="(max-width: 700px) 100vw, 1248px" />
-          <figcaption>Billedet er fra en af vores andre butikker.</figcaption>
-        </figure>
+        {store.slug === "vejle-gaagade" ? (
+          <section aria-labelledby="butikken-indefra" className={styles.section}>
+            <h2 id="butikken-indefra">Et kig ind i butikken</h2>
+            <Image
+              src="/images/store/vejle-gaagade/butik-overblik.webp"
+              alt="Butikken på Torvegade 1C set indefra med bærbare, montrer og disk"
+              width={1600}
+              height={1200}
+              sizes="(max-width: 700px) 100vw, 1248px"
+              className="mt-6 aspect-[16/9] w-full rounded-2xl object-cover"
+            />
+            <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-3">
+              {GAAGADE_PHOTOS.map((photo) => (
+                <Image
+                  key={photo.file}
+                  src={`/images/store/vejle-gaagade/${photo.file}.webp`}
+                  alt={photo.alt}
+                  width={800}
+                  height={600}
+                  sizes="(max-width: 768px) 50vw, 410px"
+                  className="aspect-[4/3] w-full rounded-2xl object-cover"
+                />
+              ))}
+            </div>
+          </section>
+        ) : (
+          <figure className={styles.photo}>
+            <Image src="/images/store/butik-indvendig.jpg" alt="Tilbehør og enheder på hylderne i en PhoneSpot-butik" width={1248} height={650} sizes="(max-width: 700px) 100vw, 1248px" />
+            <figcaption>Billedet er fra en af vores andre butikker.</figcaption>
+          </figure>
+        )}
 
         <section className={styles.section}>
           <div className={styles.grid}>
