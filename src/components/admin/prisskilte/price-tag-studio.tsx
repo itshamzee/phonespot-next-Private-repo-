@@ -36,32 +36,56 @@ export function PriceTagStudio({
   devices,
   locations,
   defaultLocation,
+  focusDeviceId = null,
 }: {
   devices: TagDeviceOption[];
   locations: { slug: string; label: string }[];
   defaultLocation: string;
+  /** Åbnet fra "Print prisskilt" på en enhed: læg den i listen og tilbyd at udskrive kun den. */
+  focusDeviceId?: string | null;
 }) {
   const [category, setCategory] = useState("laptop");
   const [location, setLocation] = useState(defaultLocation);
   const [query, setQuery] = useState("");
   const [tags, setTags] = useState<PriceTagData[]>([]);
   const [mounted, setMounted] = useState(false);
+  const [focusKey, setFocusKey] = useState<string | null>(null);
+  const [printOnly, setPrintOnly] = useState<string | null>(null);
 
   // Udskriftslisten overlever en genindlæsning (kun i denne browser).
   useEffect(() => {
+    let loaded: PriceTagData[] = [];
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw) as PriceTagData[];
-        // Læses først efter mount, så server og klient renderer det samme første gang.
-        // eslint-disable-next-line react-hooks/set-state-in-effect
-        if (Array.isArray(parsed)) setTags(parsed.filter((t) => t && typeof t.key === "string"));
-      }
+      const parsed = raw ? (JSON.parse(raw) as PriceTagData[]) : [];
+      if (Array.isArray(parsed)) loaded = parsed.filter((t) => t && typeof t.key === "string");
     } catch {
       /* ødelagt gemt liste: start forfra */
     }
+    // Kommer fra en enhed på lager: læg den øverst i listen (eller flyt den op, hvis den allerede er der).
+    const focus = focusDeviceId ? devices.find((d) => d.id === focusDeviceId) : undefined;
+    if (focus) {
+      const tag = loaded.find((t) => t.deviceId === focus.id) ?? deviceToTag(focus, focus.template);
+      loaded = [tag, ...loaded.filter((t) => t.key !== tag.key)];
+      // Læses først efter mount, så server og klient renderer det samme første gang.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setFocusKey(tag.key);
+    }
+    setTags(loaded);
     setMounted(true);
-  }, []);
+  }, [devices, focusDeviceId]);
+
+  // Udskriv kun ét skilt: vis kun det på arket, mens printdialogen er åben.
+  useEffect(() => {
+    if (!printOnly) return;
+    const done = () => setPrintOnly(null);
+    window.addEventListener("afterprint", done);
+    const t = window.setTimeout(() => window.print(), 50);
+    return () => {
+      window.clearTimeout(t);
+      window.removeEventListener("afterprint", done);
+    };
+  }, [printOnly]);
 
   useEffect(() => {
     if (!mounted) return;
@@ -160,6 +184,21 @@ export function PriceTagStudio({
           </button>
         </div>
       </header>
+
+      {focusKey && tags.some((t) => t.key === focusKey) && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#1A3D2E]/25 bg-[#EEF4F0] px-4 py-3 text-[14px] text-[#1A3D2E]">
+          <span>
+            Skiltet til <strong>{tags.find((t) => t.key === focusKey)?.model || "enheden"}</strong> ligger øverst. Ret det, der mangler, og udskriv.
+          </span>
+          <button
+            type="button"
+            onClick={() => setPrintOnly(focusKey)}
+            className="h-9 rounded-lg bg-[#1A3D2E] px-4 text-[14px] font-semibold text-white hover:bg-[#24513D]"
+          >
+            Udskriv kun dette skilt
+          </button>
+        </div>
+      )}
 
       <p className="rounded-lg border border-[#E2E5E0] bg-white px-4 py-2.5 text-[13px] text-[#3D4842]">
         Udskriv i <strong>100 %</strong> (&quot;Faktisk størrelse&quot;, ikke &quot;Tilpas til side&quot;), A4 liggende, uden
@@ -292,7 +331,7 @@ export function PriceTagStudio({
       {mounted &&
         createPortal(
           <div id="ps-prisskilte-print">
-            <PriceTagSheets tags={tags} />
+            <PriceTagSheets tags={printOnly ? tags.filter((t) => t.key === printOnly) : tags} />
           </div>,
           document.body,
         )}

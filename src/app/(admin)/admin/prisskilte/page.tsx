@@ -6,6 +6,9 @@ import { PriceTagStudio, type TagDeviceOption } from "@/components/admin/prisski
 
 export const dynamic = "force-dynamic";
 
+const SELECT =
+  "id, barcode, grade, condition_notes, storage, color, battery_health, selling_price, location_id, listed_at, product_templates(display_name, brand, category, specifications, new_price)";
+
 type Row = {
   id: string;
   barcode: string | null;
@@ -30,7 +33,13 @@ type Row = {
  * Prisskilte til butikken: vælg enheder til salg, ret teksten og udskriv A6-skilte (4 pr. A4).
  * Kun enheder med status 'listed' og fysisk lager (leverandørens fjernlager er udeladt, det står ikke i butikken).
  */
-export default async function PrisskiltePage() {
+export default async function PrisskiltePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ enhed?: string }>;
+}) {
+  const { enhed } = await searchParams;
+  const focusId = typeof enhed === "string" && /^[0-9a-f-]{36}$/i.test(enhed) ? enhed : null;
   const auth = await staffScopeForPage();
   if (!auth) return <p className="text-[15px] text-[#5E6A63]">Log ind som personale for at lave prisskilte.</p>;
   const { staff, scope } = auth;
@@ -39,9 +48,7 @@ export default async function PrisskiltePage() {
   const [{ data, error }, index] = await Promise.all([
     supabase
       .from("devices")
-      .select(
-        "id, barcode, grade, condition_notes, storage, color, battery_health, selling_price, location_id, listed_at, product_templates(display_name, brand, category, specifications, new_price)",
-      )
+      .select(SELECT)
       .eq("status", "listed")
       .neq("source", "foxway")
       .order("listed_at", { ascending: false, nullsFirst: false })
@@ -49,11 +56,18 @@ export default async function PrisskiltePage() {
     loadLocationIndex().catch(() => null),
   ]);
 
+  // "Print prisskilt" fra en enhed på lager: tag den med, også hvis den ikke er sat til salg endnu.
+  let rows = (data ?? []) as unknown as Row[];
+  if (focusId && !rows.some((r) => r.id === focusId)) {
+    const { data: one } = await supabase.from("devices").select(SELECT).eq("id", focusId).maybeSingle();
+    if (one) rows = [one as unknown as Row, ...rows];
+  }
+
   if (error) {
     return <p className="text-[15px] text-[#B42318]">Kunne ikke hente enhederne: {error.message}</p>;
   }
 
-  const devices: TagDeviceOption[] = ((data ?? []) as unknown as Row[])
+  const devices: TagDeviceOption[] = rows
     .filter((r) => r.product_templates)
     .map((r) => ({
       id: r.id,
@@ -75,5 +89,5 @@ export default async function PrisskiltePage() {
   const preferred = isOwner(staff) ? normalizeScopeSlug(scope) : staffStoreSlug(staff);
   const defaultLocation = preferred && present.has(preferred) ? preferred : "alle";
 
-  return <PriceTagStudio devices={devices} locations={locations} defaultLocation={defaultLocation} />;
+  return <PriceTagStudio devices={devices} locations={locations} defaultLocation={defaultLocation} focusDeviceId={focusId} />;
 }
