@@ -1,4 +1,5 @@
 import { staffScopeForPage } from "@/lib/auth/store-scope-page";
+import { isOwner } from "@/lib/auth/store-scope";
 import { listTransfers } from "@/lib/transfers/service";
 import { canSeeCost, myStoreSlug } from "@/lib/stock/rules";
 import { TransferBoard } from "@/components/admin/varer/transfer-board";
@@ -17,7 +18,7 @@ export default async function OverforslerPage() {
 
   return (
     <div className="flex flex-col gap-5 text-[#15211B]">
-      <VarerTabs active="overforsler" transferCount={open} canManageRepairs={canSeeCost(staff)} />
+      <VarerTabs active="overforsler" transferCount={open} canManageRepairs={canSeeCost(staff)} canMoveStock={isOwner(staff)} />
       <TransferBoard transfers={transfers} mine={myStoreSlug(staff, scope)} />
     </div>
   );

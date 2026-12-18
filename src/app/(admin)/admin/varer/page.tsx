@@ -35,7 +35,7 @@ export default async function VarerPage({ searchParams }: { searchParams: Search
   return (
     <div className="flex flex-col gap-5 text-[#15211B]">
       <VarerHeader canReceive={canReceiveGoods(staff)} isOwner={isOwner(staff)} defaultLocation={mine ?? "vejle"} />
-      <VarerTabs active={fane} transferCount={pending} canManageRepairs={canSeeCost(staff)} />
+      <VarerTabs active={fane} transferCount={pending} canManageRepairs={canSeeCost(staff)} canMoveStock={isOwner(staff)} />
 
       {fane === "varer" && (
         <VarerTabContent staff={staff} q={first(params.q) ?? ""} kun={first(params.kun) === "1"} page={pageNo} mine={mine} />

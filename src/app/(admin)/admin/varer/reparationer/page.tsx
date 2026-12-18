@@ -1,4 +1,5 @@
 import { staffScopeForPage } from "@/lib/auth/store-scope-page";
+import { isOwner } from "@/lib/auth/store-scope";
 import { loadManageTree } from "@/lib/repairs/catalog-manage";
 import { canSeeCost } from "@/lib/stock/rules";
 import { VarerTabs } from "@/components/admin/varer/varer-tabs";
@@ -39,7 +40,7 @@ export default async function ReparationerKatalogPage({ searchParams }: { search
           Modeller, priser og reservedele samlet ét sted. Det der er aktivt, vises på hjemmesiden og kan vælges i Ny sag med det samme.
         </p>
       </div>
-      <VarerTabs active="reparationer" canManageRepairs />
+      <VarerTabs active="reparationer" canManageRepairs canMoveStock={isOwner(auth.staff)} />
       {tree ? (
         <CatalogManager initialTree={tree} initialModelId={modelId} />
       ) : (
