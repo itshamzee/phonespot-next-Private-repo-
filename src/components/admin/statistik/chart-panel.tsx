@@ -73,6 +73,7 @@ export function ChartPanel({ payload, metric: requested }: { payload: StatPayloa
     return row;
   });
   const shownTotal = rows.reduce((a, r) => a + r.total, 0);
+  const shownInclVat = series.reduce((a, s) => a + visible.reduce((x, { key }) => x + s[key].revenueInclVat, 0), 0);
   const chartSeries: ChartSeries[] = visible.map((s) => ({ ...s, color: COLORS[s.key] }));
 
   return (
@@ -80,12 +81,27 @@ export function ChartPanel({ payload, metric: requested }: { payload: StatPayloa
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h2 className={h2Class}>{title}</h2>
-          <div data-testid="chart-total" className="mt-2 text-[34px] font-bold tracking-[-0.02em] tabular-nums">
-            <CountUp value={shownTotal} />
-          </div>
-          {metric === "omsaetning" && allOn ? (
-            <p className="m-0 mt-0.5 text-[14px] text-[#5E6A63] tabular-nums">Inkl. moms {kr(total.revenueInclVat)}</p>
-          ) : null}
+          {metric === "omsaetning" ? (
+            // Begge tal følger de valgte typer, så de altid hører sammen.
+            <dl className="m-0 mt-2 flex flex-wrap gap-x-10 gap-y-2">
+              <div>
+                <dt className="text-[13px] text-[#5E6A63]">Uden moms</dt>
+                <dd data-testid="chart-total" className="m-0 text-[34px] font-bold leading-tight tracking-[-0.02em] tabular-nums">
+                  <CountUp value={shownTotal} />
+                </dd>
+              </div>
+              <div>
+                <dt className="text-[13px] text-[#5E6A63]">Inkl. moms</dt>
+                <dd data-testid="chart-total-incl" className="m-0 text-[34px] font-bold leading-tight tracking-[-0.02em] tabular-nums">
+                  <CountUp value={shownInclVat} />
+                </dd>
+              </div>
+            </dl>
+          ) : (
+            <div data-testid="chart-total" className="mt-2 text-[34px] font-bold tracking-[-0.02em] tabular-nums">
+              <CountUp value={shownTotal} />
+            </div>
+          )}
           {/* Sammenligningen gælder alle typer; for et udsnit findes ingen. */}
           {allOn ? (
             <div className="mt-1">

@@ -210,6 +210,8 @@ export function KasseScreen() {
   const [cancellingTerminal, setCancellingTerminal] = useState(false);
   const [error, setError] = useState("");
   const [done, setDone] = useState<DoneSale | null>(null);
+  // "Betal og færdigmeld" fra sagen (?afslut=1): sagen afsluttes, når betalingen er gennemført.
+  const [finishCaseId, setFinishCaseId] = useState<string | null>(null);
 
   const register = registers.find((r) => r.id === registerId) ?? null;
   const location = locations.find((l) => l.id === locationId) ?? null;
@@ -417,7 +419,7 @@ export function KasseScreen() {
   const initialParams = useRef(false);
   useEffect(() => {
     if (initialParams.current) return;
-    const { caseId, openDeposit } = parseKasseParams(params);
+    const { caseId, openDeposit, finishAfter } = parseKasseParams(params);
     if (!caseId) return;
     initialParams.current = true;
     (async () => {
@@ -425,6 +427,7 @@ export function KasseScreen() {
         const c = await fetchCase(caseId);
         const problem = openDeposit ? openDepositFor(c) : loadCaseForPayment(c);
         if (problem) setError(problem);
+        else if (finishAfter) setFinishCaseId(c.id);
       } catch (err) {
         setError(err instanceof Error ? err.message : "Sagen kunne ikke hentes");
       }
@@ -718,14 +721,33 @@ export function KasseScreen() {
           ...terminalBodyExtras(terminalKind, payments, reference),
         }),
       });
+      // Betalingen er gemt. Afslutningen af sagen er et ekstra trin: fejler det,
+      // står salget ved magt, og personalet får besked om at afslutte sagen selv.
+      const paidCaseId = caseCtx && lines.some((l) => l.type === "repair_service") ? caseCtx.id : null;
+      let caseFinished = false;
+      const warnings = [...result.warnings];
+      if (paidCaseId && finishCaseId === paidCaseId) {
+        try {
+          const r = await posJson<{ warning?: string }>(`/api/repairs/${paidCaseId}/status`, {
+            method: "PATCH",
+            body: JSON.stringify({ status: "afhentet" }),
+          });
+          caseFinished = true;
+          if (r?.warning) warnings.push(r.warning);
+        } catch {
+          warnings.push("Betalingen er gemt, men sagen blev ikke afsluttet. Åbn sagen, og afslut den der.");
+        }
+      }
       setDialog(null);
       setDone({
         orderId: result.orderId,
         receiptNumber: result.receiptNumber,
         total: result.total,
         receiptPdf: result.receiptPdf,
-        warnings: result.warnings,
+        warnings,
         kind: "sale",
+        caseId: paidCaseId,
+        caseFinished,
         caseNumber: caseCtx?.ticketNumber ?? null,
         customerEmail: customer?.email ?? caseCtx?.customer.email ?? null,
         customerPhone: customer?.phone ?? caseCtx?.customer.phone ?? null,
@@ -790,6 +812,7 @@ export function KasseScreen() {
     setDone(null);
     setLines([]);
     setCaseCtx(null);
+    setFinishCaseId(null);
     setDepositCase(null);
     setCustomer(null);
     setDiscountKr("");

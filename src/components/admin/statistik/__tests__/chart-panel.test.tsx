@@ -222,12 +222,14 @@ describe("ChartPanel", () => {
     expect(canvas).not.toHaveBeenCalled();
   });
 
-  it("omsætning inkl. moms står under totalen, kun når alle typer er slået til", () => {
+  it("omsætning står både uden og inkl. moms, og begge tal følger de valgte typer", async () => {
     const { unmount } = render(<ChartPanel payload={ownerPayload()} metric="omsaetning" />);
+    expect(screen.getByText("Uden moms")).toBeInTheDocument();
     // 44.985 kr. * 1,25 = 56.231,25 kr.
-    expect(screen.getByText("Inkl. moms 56.231 kr.")).toBeInTheDocument();
+    expect(screen.getByTestId("chart-total-incl")).toHaveTextContent("56.231 kr.");
+    const all = screen.getByTestId("chart-total-incl").textContent;
     fireEvent.click(legendButton("Reparation"));
-    expect(screen.queryByText(/Inkl\. moms/)).toBeNull();
+    await waitFor(() => expect(screen.getByTestId("chart-total-incl").textContent).not.toBe(all));
     unmount();
 
     render(<ChartPanel payload={ownerPayload()} metric="fortjeneste" />);
@@ -236,7 +238,7 @@ describe("ChartPanel", () => {
 
   it("medarbejderen ser også omsætning inkl. moms", () => {
     render(<ChartPanel payload={staffPayload()} metric="omsaetning" />);
-    expect(screen.getByText("Inkl. moms 56.231 kr.")).toBeInTheDocument();
+    expect(screen.getByTestId("chart-total-incl")).toHaveTextContent("56.231 kr.");
   });
 
   it("delvise refunderinger står stadig under totalen", () => {

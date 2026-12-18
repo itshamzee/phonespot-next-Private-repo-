@@ -71,7 +71,7 @@ export function CartPanel(p: Props) {
     single === "kort_terminal" || (split && split.some((l) => l.type === "kort_terminal"))
       ? isIntegratedTerminal(p.terminalKind)
         ? "Beløbet sendes til terminalen, når du trykker opkræv"
-        : "Slå beløbet ind på Worldline-terminalen, og tryk når kortet er godkendt"
+        : "Slå beløbet ind på kortterminalen, og tryk når kortet er godkendt"
       : single === "kontant"
         ? "Indtast det modtagne beløb for at se byttepenge"
         : single === "mobilepay"

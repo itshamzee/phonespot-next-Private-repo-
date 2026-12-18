@@ -336,7 +336,7 @@ export function DepositDialog({
       ) : cardStep ? (
         <div className="mt-4 rounded-[10px] border border-[#C9D0C7] bg-[#F5F6F4] p-3">
           <p className="text-sm text-[#15211B]">
-            Slå <b>{fmtKr(amount ?? 0)}</b> ind på Worldline-terminalen. Tryk først, når kortet er godkendt.
+            Slå <b>{fmtKr(amount ?? 0)}</b> ind på kortterminalen. Tryk først, når kortet er godkendt.
           </p>
           <TerminalReceiptField value={receiptNo} onChange={setReceiptNo} disabled={busy} />
           <div className="mt-3 flex justify-end gap-2">
@@ -775,7 +775,7 @@ export function SplitDialog({
               )
             )}
             {l.type === "faktura" && !hasCustomer && <p className="mt-2 text-xs text-red-700">Vælg en kunde for at betale med faktura.</p>}
-            {l.type === "kort_terminal" && <p className="mt-2 text-xs text-[#5E6A63]">Beløbet slås ind på Worldline-terminalen.</p>}
+            {l.type === "kort_terminal" && <p className="mt-2 text-xs text-[#5E6A63]">Beløbet slås ind på kortterminalen.</p>}
           </div>
         ))}
         {lines.length === 0 && <p className="text-sm text-[#5E6A63]">Ingen linjer endnu.</p>}
@@ -917,7 +917,7 @@ export function CardDialog({
   return (
     <Modal title="Kortbetaling" onClose={busy ? () => undefined : onClose}>
       <p className="text-[15px] text-[#15211B]">
-        Slå <b>{fmtKr(amountOere)}</b> ind på Worldline-terminalen.
+        Slå <b>{fmtKr(amountOere)}</b> ind på kortterminalen.
       </p>
       <p className="mt-1 text-sm text-[#5E6A63]">Tryk på knappen, først når kortet er godkendt. Salget gemmes først da.</p>
       <TerminalReceiptField value={receiptNo} onChange={setReceiptNo} disabled={busy} />
@@ -951,6 +951,9 @@ export type DoneSale = {
   receiptPdf: string | null;
   warnings: string[];
   caseNumber?: string | null;
+  /** Sagen, betalingen hører til, og om kassen afsluttede den ("Betal og færdigmeld"). */
+  caseId?: string | null;
+  caseFinished?: boolean;
   kind: "sale" | "deposit";
   customerEmail?: string | null;
   customerPhone?: string | null;
@@ -984,6 +987,7 @@ export function DoneDialog({ sale, onNew }: { sale: DoneSale; onNew: () => void 
         Bon {sale.receiptNumber}
         {sale.caseNumber ? ` · sag ${sale.caseNumber}` : ""}
       </p>
+      {sale.caseFinished && <p className="mt-2 text-sm font-semibold text-[#1A3D2E]">Sagen er betalt og afsluttet.</p>}
       {sale.warnings.map((w) => (
         <p key={w} className="mt-2 text-sm text-amber-800">
           {w}
@@ -991,6 +995,11 @@ export function DoneDialog({ sale, onNew }: { sale: DoneSale; onNew: () => void 
       ))}
 
       <div className="mt-5 space-y-3">
+        {sale.caseId && (
+          <a href={`/admin/reparationer/${sale.caseId}`} className={`${btnSecondary} block w-full text-center`}>
+            Tilbage til sagen
+          </a>
+        )}
         <button
           type="button"
           className={`${btnSecondary} w-full`}

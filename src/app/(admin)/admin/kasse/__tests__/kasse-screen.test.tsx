@@ -130,7 +130,7 @@ describe("Kasse screen", () => {
     const charge = await screen.findByRole("button", { name: "Opkræv 1.198,00 kr." });
 
     fireEvent.click(charge); // default method: Kort -> terminal confirmation first
-    expect(screen.getByText(/Slå .* ind på Worldline-terminalen/)).toBeTruthy();
+    expect(screen.getByText(/Slå .* ind på kortterminalen/)).toBeTruthy();
     expect(api.calls.some((c) => c.url === "/api/pos/sale")).toBe(false);
     fireEvent.click(screen.getByRole("button", { name: "Kortet er godkendt" }));
 
@@ -153,6 +153,34 @@ describe("Kasse screen", () => {
     fireEvent.click(screen.getByRole("button", { name: "Ny kunde" }));
     await waitFor(() => expect(screen.queryByText("Sag PS-2026-1189")).toBeNull());
     expect(nav.replace).toHaveBeenCalledWith("/admin/kasse");
+  });
+
+  it("?sag=<id>&afslut=1 (Betal og færdigmeld) closes the case after the payment and links back to it", async () => {
+    nav.query = `sag=${TICKET}&afslut=1`;
+    render(<KasseScreen />);
+    expect(await screen.findByText("Sag PS-2026-1189")).toBeTruthy();
+    fireEvent.click(await screen.findByRole("button", { name: "Opkræv 1.198,00 kr." }));
+    fireEvent.click(await screen.findByRole("button", { name: "Kortet er godkendt" }));
+
+    expect(await screen.findByText("Sagen er betalt og afsluttet.")).toBeTruthy();
+    const sale = api.calls.findIndex((c) => c.url === "/api/pos/sale");
+    const status = api.calls.findIndex((c) => c.url === `/api/repairs/${TICKET}/status`);
+    // først betalingen, så afslutningen
+    expect(sale).toBeGreaterThan(-1);
+    expect(status).toBeGreaterThan(sale);
+    expect(api.calls[status].body).toEqual({ status: "afhentet" });
+    expect(screen.getByRole("link", { name: "Tilbage til sagen" }).getAttribute("href")).toBe(`/admin/reparationer/${TICKET}`);
+  });
+
+  it("without afslut=1 the case is paid but not closed", async () => {
+    nav.query = `sag=${TICKET}`;
+    render(<KasseScreen />);
+    expect(await screen.findByText("Sag PS-2026-1189")).toBeTruthy();
+    fireEvent.click(await screen.findByRole("button", { name: "Opkræv 1.198,00 kr." }));
+    fireEvent.click(await screen.findByRole("button", { name: "Kortet er godkendt" }));
+    expect(await screen.findByText("Betaling gennemført")).toBeTruthy();
+    expect(api.calls.some((c) => c.url.startsWith("/api/repairs/"))).toBe(false);
+    expect(screen.queryByText("Sagen er betalt og afsluttet.")).toBeNull();
   });
 
   it("?sag=<id>&depositum=1 opens the deposit dialog with 500 kr. suggested and takes a deposit-only sale", async () => {

@@ -443,17 +443,20 @@ export function paymentsNeedCustomer(payments: PaymentLineInput[]): boolean {
 }
 
 /**
- * Reads ?sag and ?depositum from the Kasse URL. Only a plausible id is accepted
- * so a malformed link never triggers a lookup.
+ * Reads ?sag, ?depositum and ?afslut from the Kasse URL. Only a plausible id is
+ * accepted so a malformed link never triggers a lookup. afslut=1 ("Betal og
+ * færdigmeld" on the case) closes the case once the payment has gone through.
  */
 export function parseKasseParams(params: { get(name: string): string | null }): {
   caseId: string | null;
   openDeposit: boolean;
+  finishAfter: boolean;
 } {
   const raw = params.get("sag");
   const caseId = raw && /^[0-9a-z-]{3,40}$/i.test(raw.trim()) ? raw.trim() : null;
   const dep = params.get("depositum");
-  return { caseId, openDeposit: !!caseId && (dep === "1" || dep === "true") };
+  const openDeposit = !!caseId && (dep === "1" || dep === "true");
+  return { caseId, openDeposit, finishAfter: !!caseId && !openDeposit && params.get("afslut") === "1" };
 }
 
 /* ------------------------------------------------------------------ */

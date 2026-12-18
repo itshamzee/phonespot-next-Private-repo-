@@ -49,6 +49,9 @@ export function MeldKlarDialog({
   const hasPhone = Boolean(target.customer_phone.trim());
   const unpaidPickup = choice === "betalt" && !target.paid && !(target.rest_oere === 0);
   const canSubmit = !busy && (!unpaidPickup || (withoutPayment && unpaidReason.trim().length >= 3));
+  // Ubetalt sag: betalingen tages i kassen, som afslutter sagen bagefter (?afslut=1).
+  const payInTill = unpaidPickup && !withoutPayment;
+  const needsPayment = !target.paid && !(target.rest_oere === 0);
   const restText = typeof target.rest_oere === "number" && target.rest_oere > 0 ? formatKrShort(target.rest_oere) : null;
 
   async function submit(e: React.FormEvent) {
@@ -111,8 +114,10 @@ export function MeldKlarDialog({
     >
       <form onSubmit={submit} className="flex flex-col gap-3">
         <div role="radiogroup" aria-label="Hvad er status?" className="flex flex-col gap-2">
-          {option("klar", "Klar til kunde", "Sagen er færdig og venter på afhentning.")}
-          {option("betalt", "Færdig og betalt", "Kunden har hentet og betalt. Sagen afsluttes.")}
+          {option("klar", "Færdigmeld", "Sagen er færdig og venter på, at kunden henter.")}
+          {needsPayment
+            ? option("betalt", "Betal og færdigmeld", "Kunden betaler nu i kassen. Sagen afsluttes, når betalingen er gennemført.")
+            : option("betalt", "Betalt og færdigmeld", "Kunden har betalt og får enheden med. Sagen afsluttes.")}
         </div>
 
         {choice === "klar" &&
@@ -135,9 +140,6 @@ export function MeldKlarDialog({
             <span className="font-semibold">
               Sagen er ikke betalt{restText ? `: ${restText} står til betaling` : ""}.
             </span>
-            <Link href={`/admin/kasse?sag=${target.id}`} className="font-semibold text-[#1A3D2E] underline">
-              Gå til kassen
-            </Link>
             <label className="flex items-center gap-2">
               <input
                 type="checkbox"
@@ -172,9 +174,15 @@ export function MeldKlarDialog({
           <button type="button" onClick={onClose} className={btnClass("secondary")}>
             Annuller
           </button>
-          <Btn type="submit" variant="ready" disabled={!canSubmit}>
-            {busy ? "Gemmer..." : choice === "klar" ? "Meld klar" : "Afslut sagen"}
-          </Btn>
+          {payInTill ? (
+            <Link href={`/admin/kasse?sag=${target.id}&afslut=1`} className={btnClass("ready")}>
+              {restText ? `Betal ${restText} i kassen` : "Betal i kassen"}
+            </Link>
+          ) : (
+            <Btn type="submit" variant="ready" disabled={!canSubmit}>
+              {busy ? "Gemmer..." : choice === "klar" ? "Færdigmeld" : "Afslut sagen"}
+            </Btn>
+          )}
         </div>
       </form>
     </Dialog>

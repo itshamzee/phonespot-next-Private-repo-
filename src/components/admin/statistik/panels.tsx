@@ -79,7 +79,7 @@ function Muted({ children }: { children: ReactNode }) {
 }
 
 /** Vandrette søjler med navn, spor og beløb (Fordelt på butik, Betalingsform). */
-function BarList({ rows, empty }: { rows: { label: string; value: number }[]; empty: string }) {
+function BarList({ rows, empty, subLabel }: { rows: { label: string; value: number; sub?: number }[]; empty: string; subLabel?: string }) {
   if (rows.length === 0) return <Muted>{empty}</Muted>;
   const max = Math.max(1, ...rows.map((r) => r.value));
   return (
@@ -90,7 +90,14 @@ function BarList({ rows, empty }: { rows: { label: string; value: number }[]; em
           <span aria-hidden className="h-2 flex-1 overflow-hidden rounded bg-[#EEF0EC]">
             <span className="stat-grow-x block h-full rounded bg-[#5A8C6F]" style={{ width: `${(Math.max(0, r.value) / max) * 100}%`, ...delay(i * 50) }} />
           </span>
-          <span className="w-[104px] shrink-0 text-right font-semibold tabular-nums">{kr(r.value)}</span>
+          <span className="w-[132px] shrink-0 text-right tabular-nums">
+            <span className="block font-semibold">{kr(r.value)}</span>
+            {r.sub !== undefined ? (
+              <span className="block text-[13px] text-[#5E6A63]">
+                {subLabel} {kr(r.sub)}
+              </span>
+            ) : null}
+          </span>
         </div>
       ))}
     </div>
@@ -120,8 +127,16 @@ const metricValue = (m: Money, metric: Metric) => (metric === "fortjeneste" ? (m
 export function StoresAndPaymentsPanel({ payload, metric }: { payload: StatPayload; metric: Metric }) {
   return (
     <section aria-label="Fordelt på butik og betalingsform" className={cardClass} style={delay(60)}>
-      <h2 className={h2Class}>Fordelt på butik</h2>
-      <BarList rows={payload.byStore.map((s) => ({ label: s.label, value: metricValue(s.money, metric) }))} empty="Ingen salg." />
+      <h2 className={h2Class}>{metric === "fortjeneste" ? "Fordelt på butik" : "Fordelt på butik, uden moms"}</h2>
+      <BarList
+        rows={payload.byStore.map((s) => ({
+          label: s.label,
+          value: metricValue(s.money, metric),
+          ...(metric === "fortjeneste" ? {} : { sub: s.money.revenueInclVat }),
+        }))}
+        subLabel="Inkl. moms"
+        empty="Ingen salg."
+      />
       <h2 className={`${h2Class} mt-[34px]`}>Betalingsform, inkl. moms</h2>
       <BarList rows={payload.payments.map((p) => ({ label: p.label, value: p.amount }))} empty="Ingen betalinger." />
     </section>

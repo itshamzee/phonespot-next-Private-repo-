@@ -56,6 +56,16 @@ describe("status route: parts and passcode", () => {
     await call("i_gang");
     expect(rpc).not.toHaveBeenCalled();
   });
+  it("consumes parts when a case is closed directly, without ever being faerdig", async () => {
+    rpc.mockResolvedValue({ data: { consumed: 1, shortfall: 0 }, error: null });
+    await call("afhentet");
+    expect(rpc).toHaveBeenCalledWith("repair_consume_parts", { p_ticket_id: "t1", p_staff_id: "staff-1" });
+  });
+  it("does not consume again when a faerdig case is picked up", async () => {
+    ticket.status = "faerdig";
+    await call("afhentet");
+    expect(rpc).not.toHaveBeenCalled();
+  });
   it("clears the device passcode on afhentet", async () => {
     await call("afhentet");
     expect(update.mock.calls[0][0]).toMatchObject({ status: "afhentet", device_passcode: null });

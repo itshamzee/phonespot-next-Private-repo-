@@ -79,7 +79,7 @@ describe("MeldKlarDialog", () => {
     const onDone = vi.fn();
     render(<MeldKlarDialog target={target} onClose={() => {}} onDone={onDone} />);
     expect(screen.getByRole("dialog")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Meld klar" }));
+    fireEvent.click(screen.getByRole("button", { name: "Færdigmeld" }));
     await waitFor(() => expect(onDone).toHaveBeenCalled());
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toBe("/api/repairs/t1/status");
@@ -90,7 +90,7 @@ describe("MeldKlarDialog", () => {
     const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("{}", { status: 200 }));
     render(<MeldKlarDialog target={target} onClose={() => {}} onDone={() => {}} />);
     fireEvent.click(screen.getByLabelText(/Send ikke afhentnings-SMS/));
-    fireEvent.click(screen.getByRole("button", { name: "Meld klar" }));
+    fireEvent.click(screen.getByRole("button", { name: "Færdigmeld" }));
     await waitFor(() => expect(fetchMock).toHaveBeenCalled());
     expect(JSON.parse((fetchMock.mock.calls[0][1] as RequestInit).body as string)).toEqual({ status: "faerdig", skip_sms: true });
   });
@@ -98,12 +98,13 @@ describe("MeldKlarDialog", () => {
   it("unpaid pickup warns with the amount, links to the till and needs a reason", async () => {
     const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("{}", { status: 200 }));
     render(<MeldKlarDialog target={{ ...target, rest_oere: 99_900 }} onClose={() => {}} onDone={() => {}} />);
-    fireEvent.click(screen.getByLabelText(/Færdig og betalt/));
+    fireEvent.click(screen.getByLabelText(/Betal og færdigmeld/));
     expect(screen.getByRole("alert")).toHaveTextContent("999 kr. står til betaling");
-    expect(screen.getByRole("link", { name: "Gå til kassen" })).toHaveAttribute("href", "/admin/kasse?sag=t1");
-    const submit = screen.getByRole("button", { name: "Afslut sagen" });
-    expect(submit).toBeDisabled();
+    // Hovedknappen sender til kassen, som afslutter sagen efter betalingen.
+    expect(screen.getByRole("link", { name: "Betal 999 kr. i kassen" })).toHaveAttribute("href", "/admin/kasse?sag=t1&afslut=1");
+    expect(screen.queryByRole("button", { name: "Afslut sagen" })).toBeNull();
     fireEvent.click(screen.getByLabelText("Afhentet uden betaling"));
+    const submit = screen.getByRole("button", { name: "Afslut sagen" });
     expect(submit).toBeDisabled();
     fireEvent.change(screen.getByLabelText(/Begrundelse/), { target: { value: "Faktura til erhverv" } });
     expect(submit).toBeEnabled();
@@ -118,8 +119,8 @@ describe("MeldKlarDialog", () => {
   it("no warning when nothing is outstanding", async () => {
     const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("{}", { status: 200 }));
     render(<MeldKlarDialog target={{ ...target, rest_oere: 0 }} onClose={() => {}} onDone={() => {}} />);
-    fireEvent.click(screen.getByLabelText(/Færdig og betalt/));
-    expect(screen.queryByText(/Gå til kassen/)).toBeNull();
+    fireEvent.click(screen.getByLabelText(/Betalt og færdigmeld/));
+    expect(screen.queryByText(/i kassen/)).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Afslut sagen" }));
     await waitFor(() => expect(fetchMock).toHaveBeenCalled());
     expect(JSON.parse((fetchMock.mock.calls[0][1] as RequestInit).body as string)).toEqual({ status: "afhentet" });
@@ -129,7 +130,7 @@ describe("MeldKlarDialog", () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(JSON.stringify({ error: "Ugyldig status" }), { status: 400 }));
     const onDone = vi.fn();
     render(<MeldKlarDialog target={target} onClose={() => {}} onDone={onDone} />);
-    fireEvent.click(screen.getByRole("button", { name: "Meld klar" }));
+    fireEvent.click(screen.getByRole("button", { name: "Færdigmeld" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Ugyldig status");
     expect(onDone).not.toHaveBeenCalled();
   });

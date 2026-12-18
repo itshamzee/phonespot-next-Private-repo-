@@ -53,12 +53,16 @@ const glass: CartLine = {
 
 describe("?sag preload (Hent sag til betaling)", () => {
   it("reads ?sag and ?depositum from the URL", () => {
-    expect(parseKasseParams(new URLSearchParams(`sag=${U(1)}`))).toEqual({ caseId: U(1), openDeposit: false });
-    expect(parseKasseParams(new URLSearchParams(`sag=${U(1)}&depositum=1`))).toEqual({ caseId: U(1), openDeposit: true });
+    expect(parseKasseParams(new URLSearchParams(`sag=${U(1)}`))).toEqual({ caseId: U(1), openDeposit: false, finishAfter: false });
+    expect(parseKasseParams(new URLSearchParams(`sag=${U(1)}&depositum=1`))).toEqual({ caseId: U(1), openDeposit: true, finishAfter: false });
+    // afslut=1 ("Betal og færdigmeld") only with a case, and never together with a deposit
+    expect(parseKasseParams(new URLSearchParams(`sag=${U(1)}&afslut=1`))).toEqual({ caseId: U(1), openDeposit: false, finishAfter: true });
+    expect(parseKasseParams(new URLSearchParams(`sag=${U(1)}&depositum=1&afslut=1`)).finishAfter).toBe(false);
+    expect(parseKasseParams(new URLSearchParams("afslut=1")).finishAfter).toBe(false);
     // depositum without a case, or garbage, never triggers a lookup
-    expect(parseKasseParams(new URLSearchParams("depositum=1"))).toEqual({ caseId: null, openDeposit: false });
-    expect(parseKasseParams(new URLSearchParams("sag=%3Cscript%3E"))).toEqual({ caseId: null, openDeposit: false });
-    expect(parseKasseParams(new URLSearchParams(""))).toEqual({ caseId: null, openDeposit: false });
+    expect(parseKasseParams(new URLSearchParams("depositum=1"))).toEqual({ caseId: null, openDeposit: false, finishAfter: false });
+    expect(parseKasseParams(new URLSearchParams("sag=%3Cscript%3E"))).toEqual({ caseId: null, openDeposit: false, finishAfter: false });
+    expect(parseKasseParams(new URLSearchParams(""))).toEqual({ caseId: null, openDeposit: false, finishAfter: false });
   });
 
   it("builds one repair line with the case total and the case's ticket id", () => {

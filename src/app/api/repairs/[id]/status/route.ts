@@ -171,8 +171,10 @@ export async function PATCH(
     const warnings: string[] = [];
 
     // Færdig: træk reservede dele fra lager (idempotent). En fejl her ændrer ikke statussen.
+    // En sag, der afsluttes direkte (betalt og færdigmeldt i ét trin), har aldrig været
+    // "færdig", så delene trækkes også der.
     let partsConsumed: number | undefined;
-    if (status === "faerdig") {
+    if (status === "faerdig" || (status === "afhentet" && oldStatus !== "afhentet" && oldStatus !== "faerdig")) {
       try {
         const r = await consumeRepairParts(id, access.staff.id);
         if (r.consumed > 0) partsConsumed = r.consumed;
