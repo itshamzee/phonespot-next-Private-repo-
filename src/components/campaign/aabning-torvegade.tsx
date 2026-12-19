@@ -39,7 +39,7 @@ function OfferCards({ compact = false }: { compact?: boolean }) {
   );
 }
 
-/** Stor sektion på forsiden: foto af butikken og de tre tilbud. */
+/** Stor sektion på forsiden: foto af butikken og tilbuddene. */
 export function TorvegadeOpeningFeature({ now }: { now?: number }) {
   const open = isTorvegadeOpen(now);
   return (
@@ -67,7 +67,7 @@ export function TorvegadeOpeningFeature({ now }: { now?: number }) {
   );
 }
 
-/** Forsiden: ét smalt headline-banner med de tre tilbud. */
+/** Forsiden: ét smalt headline-banner med tilbuddene. */
 export function TorvegadeOpeningBanner({ now }: { now?: number }) {
   const open = isTorvegadeOpen(now);
   return (
@@ -86,7 +86,7 @@ export function TorvegadeOpeningBanner({ now }: { now?: number }) {
   );
 }
 
-/** Butikssiden: overskrift og de tre tilbud. */
+/** Butikssiden: overskrift og tilbuddene. */
 export function TorvegadeOpeningOffers() {
   return (
     <section className={styles.storeOffers} aria-labelledby="aabningstilbud">

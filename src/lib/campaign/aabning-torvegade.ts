@@ -1,7 +1,7 @@
 /**
  * Åbningen af PhoneSpot Vejle Gågade, Torvegade 1C (18/12-2026).
  * Den eneste sandhed om åbningstilbuddene på hjemmesiden (ejerbeslutning 17/12-2026):
- * - Gratis beskyttelsesglas (iPhone og Samsung) til de første 100 kunder i butikken.
+ * - Gratis beskyttelsesglas til de første 100 kunder er STOPPET 19/12-2026 (ejerbeslutning) og må ikke nævnes.
  * - 15 % på reparation i butikken til og med 1. januar 2027 (samme som OPENING_OFFERS i store-config).
  * - Op til 60 % på brugt elektronik i forhold til nypris.
  *
@@ -21,15 +21,6 @@ export const AABNING_TORVEGADE = {
   endsAt: Date.parse("2027-01-02T00:00:00+01:00"),
   untilLabel: "1. januar",
   offers: [
-    {
-      key: "glas",
-      figure: "Gratis",
-      title: "beskyttelsesglas.",
-      text: "Til iPhone og Samsung. Til de første 100 kunder i den nye butik.",
-      short: "Gratis beskyttelsesglas til de første 100 kunder",
-      href: "/butik/vejle-gaagade",
-      cta: "Se butikken",
-    },
     {
       key: "reparation",
       figure: "15 %",
