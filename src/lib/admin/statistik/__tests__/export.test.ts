@@ -27,9 +27,9 @@ function ownerPayload(): StatPayload {
     },
     total: { ...m(2_748_500, 900_000), deltaPct: 8.2, profitDeltaPct: 4.1 },
     series: [
-      { key: "2026-11-17", label: "17. nov.", webshop: m(1_000_000, 300_000), kasse: m(1_000_000, 300_000), reparation: m(748_500, 300_000), prevRevenue: 2_000_000, prevProfit: 700_000 },
-      { key: "2026-11-18", label: "18. nov.", webshop: m(0, 0), kasse: m(-500, -100), reparation: m(0, 0), prevRevenue: 0, prevProfit: 0 },
-      { key: "2026-11-19", label: "19. nov.", webshop: m(0, 0), kasse: m(0, 0), reparation: m(0, 0), prevRevenue: 0, prevProfit: 0 },
+      { key: "2026-11-17", label: "17. nov.", webshop: m(1_000_000, 300_000), kasse: m(1_000_000, 300_000), reparation: m(748_500, 300_000), prevRevenue: 2_000_000, prevRevenueInclVat: 2_000_000, prevProfit: 700_000 },
+      { key: "2026-11-18", label: "18. nov.", webshop: m(0, 0), kasse: m(-500, -100), reparation: m(0, 0), prevRevenue: 0, prevRevenueInclVat: 0, prevProfit: 0 },
+      { key: "2026-11-19", label: "19. nov.", webshop: m(0, 0), kasse: m(0, 0), reparation: m(0, 0), prevRevenue: 0, prevRevenueInclVat: 0, prevProfit: 0 },
     ],
     byStore: [{ slug: "vejle", label: "Vejle", money: m(2_748_500, 900_000) }],
     payments: [{ type: "kort_terminal", label: "Kort", amount: 3_435_625 }],

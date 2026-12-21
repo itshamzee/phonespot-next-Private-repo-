@@ -54,7 +54,7 @@ export type StatPayload = {
   stores: { slug: ScopeSlug | "alle"; label: string }[];
   now: NowBlock;
   total: Money & { deltaPct: number | null; profitDeltaPct?: number | null };
-  series: { key: string; label: string; webshop: Money; kasse: Money; reparation: Money; prevRevenue: number | null; prevProfit?: number | null }[];
+  series: { key: string; label: string; webshop: Money; kasse: Money; reparation: Money; prevRevenue: number | null; prevRevenueInclVat: number | null; prevProfit?: number | null }[];
   byStore: { slug: ScopeSlug; label: string; money: Money }[];
   payments: { type: string; label: string; amount: number }[];
   categories?: { category: Category; label: string; money: Required<Money> }[];
@@ -484,6 +484,7 @@ function fullPayload(input: BuildInput, viewer: StatViewer): StatPayload {
       kasse: money(b.kasse),
       reparation: money(b.reparation),
       prevRevenue: prevSeries ? prevSeries[i].total.revenue : null,
+      prevRevenueInclVat: prevSeries ? prevSeries[i].total.revenueInclVat : null,
       prevProfit: prevSeries ? prevSeries[i].total.profit : null,
     })),
     byStore: SCOPE_SLUGS.filter((s) => storeTotals[s]).map((slug) => ({
@@ -562,6 +563,7 @@ export function stripForViewer(p: StatPayload, viewer: StatViewer): StatPayload 
       kasse: publicMoney(s.kasse),
       reparation: publicMoney(s.reparation),
       prevRevenue: s.prevRevenue,
+      prevRevenueInclVat: s.prevRevenueInclVat,
     })),
     byStore: p.byStore.map((s) => ({ ...s, money: publicMoney(s.money) })),
     payments: p.payments,

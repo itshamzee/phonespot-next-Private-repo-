@@ -51,13 +51,13 @@ describe("NowBlock", () => {
   it("henter igen hvert minut og viser de nye tal", async () => {
     fetchMock.mockImplementation(() => ok(nowData(2_500_000)));
     render(<NowBlock initial={nowData(1_200_000)} isOwner={false} butik="vejle" />);
-    expect(screen.getByText("12.000 kr.")).toBeInTheDocument();
+    expect(screen.getByText("15.000 kr.")).toBeInTheDocument();
 
     await advance(60_000);
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(fetchMock.mock.calls[0][0]).toBe("/api/admin/statistik/now?butik=vejle");
     await advance(50); // tallet tæller op over et par frames
-    expect(screen.getByText("25.000 kr.")).toBeInTheDocument();
+    expect(screen.getByText("31.250 kr.")).toBeInTheDocument();
   });
 
   it("en fejlet opdatering beholder de sidste tal og viser Kunne ikke opdatere", async () => {
@@ -67,7 +67,7 @@ describe("NowBlock", () => {
 
     await advance(60_000);
     expect(screen.getByText("Kunne ikke opdatere")).toBeInTheDocument();
-    expect(screen.getByText("12.000 kr.")).toBeInTheDocument();
+    expect(screen.getByText("15.000 kr.")).toBeInTheDocument();
   });
 
   it("henter ikke, mens fanen er skjult", async () => {
@@ -92,6 +92,6 @@ describe("NowBlock", () => {
 
     await act(async () => resolve({ ok: true, json: async () => nowData(3_000_000) } as Response));
     await advance(50); // tallet tæller op over et par frames
-    expect(screen.getByText("30.000 kr.")).toBeInTheDocument();
+    expect(screen.getByText("37.500 kr.")).toBeInTheDocument();
   });
 });

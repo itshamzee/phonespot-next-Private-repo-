@@ -85,9 +85,9 @@ function ownerPayload(series: StatPayload["series"] = defaultSeries()): StatPayl
 
 function defaultSeries(): StatPayload["series"] {
   return [
-    { key: "2026-11-16", label: "16. nov.", webshop: m(1_000_000, 300_000), kasse: m(500_000, 150_000), reparation: m(250_000, 150_000), prevRevenue: 1_500_000, prevProfit: 500_000 },
-    { key: "2026-11-17", label: "17. nov.", webshop: m(1_000_000, 300_000), kasse: m(1_000_000, 300_000), reparation: m(748_500, 300_000), prevRevenue: 2_000_000, prevProfit: 700_000 },
-    { key: "2026-11-18", label: "18. nov.", webshop: zero, kasse: zero, reparation: zero, prevRevenue: 0, prevProfit: 0 },
+    { key: "2026-11-16", label: "16. nov.", webshop: m(1_000_000, 300_000), kasse: m(500_000, 150_000), reparation: m(250_000, 150_000), prevRevenue: 1_500_000, prevRevenueInclVat: 1_500_000, prevProfit: 500_000 },
+    { key: "2026-11-17", label: "17. nov.", webshop: m(1_000_000, 300_000), kasse: m(1_000_000, 300_000), reparation: m(748_500, 300_000), prevRevenue: 2_000_000, prevRevenueInclVat: 2_000_000, prevProfit: 700_000 },
+    { key: "2026-11-18", label: "18. nov.", webshop: zero, kasse: zero, reparation: zero, prevRevenue: 0, prevRevenueInclVat: 0, prevProfit: 0 },
   ];
 }
 
@@ -107,10 +107,10 @@ describe("ChartPanel", () => {
     const rows = tableRows();
     expect(rows).toHaveLength(3);
     expect(within(rows[0]).getByRole("rowheader")).toHaveTextContent("16. nov.");
-    expect(within(rows[0]).getByText("17.500 kr.")).toBeInTheDocument();
-    expect(within(rows[1]).getByText("27.485 kr.")).toBeInTheDocument();
+    expect(within(rows[0]).getByText("21.875 kr.")).toBeInTheDocument();
+    expect(within(rows[1]).getByText("34.356 kr.")).toBeInTheDocument();
     expect(within(rows[1]).getByText("20.000 kr.")).toBeInTheDocument();
-    expect(lastCanvas().rows.map((r) => r.total)).toEqual([1_750_000, 2_748_500, 0]);
+    expect(lastCanvas().rows.map((r) => r.total)).toEqual([2_187_500, 3_435_625, 0]);
   });
 
   it("Reparation slås fra: totalen falder, sammenligning og forrige periode forsvinder", async () => {
@@ -137,7 +137,7 @@ describe("ChartPanel", () => {
     expect(props.hasPrev).toBe(false);
     expect(props.rows.every((r) => r.prev === null)).toBe(true);
     expect(props.series.map((s) => s.key)).toEqual(["webshop", "kasse"]);
-    expect(props.rows[1]).toMatchObject({ reparation: 0, total: 2_000_000, capTop: "kasse" });
+    expect(props.rows[1]).toMatchObject({ reparation: 0, total: 2_500_000, capTop: "kasse" });
 
     fireEvent.click(rep);
     expect(rep).toHaveAttribute("aria-pressed", "true");
@@ -171,7 +171,7 @@ describe("ChartPanel", () => {
     expect(screen.queryByRole("button", { name: "Fortjeneste" })).toBeNull();
     expect(container.textContent).not.toMatch(/fortjeneste|margin/i);
     expect(lastCanvas().rows.every((r) => r.marginPct === undefined)).toBe(true);
-    expect(lastCanvas().rows[0].total).toBe(1_750_000);
+    expect(lastCanvas().rows[0].total).toBe(2_187_500);
   });
 
   it("ejeren skifter til Fortjeneste via URL'en", () => {
@@ -202,12 +202,12 @@ describe("ChartPanel", () => {
 
   it("et interval med negativ omsætning går til grafen og tabellen uden fejl", () => {
     const series = defaultSeries();
-    series[2] = { ...series[2], kasse: m(-300_000, -100_000), prevRevenue: null, prevProfit: null };
+    series[2] = { ...series[2], kasse: m(-300_000, -100_000), prevRevenue: null, prevRevenueInclVat: null, prevProfit: null };
     const { container } = render(<ChartPanel payload={ownerPayload(series)} metric="omsaetning" />);
     const rows = lastCanvas().rows;
-    expect(rows[2]).toMatchObject({ kasse: -300_000, total: -300_000, prev: null, capTop: null, capBottom: "kasse" });
+    expect(rows[2]).toMatchObject({ kasse: -375_000, total: -375_000, prev: null, capTop: null, capBottom: "kasse" });
     expect(rows[1]).toMatchObject({ capTop: "reparation", capBottom: null });
-    expect(within(tableRows()[2]).getAllByText("-3.000 kr.")).toHaveLength(2);
+    expect(within(tableRows()[2]).getAllByText("-3.750 kr.")).toHaveLength(2);
     // Ingen margin på negativ omsætning (som sumLines), og ingen forrige periode.
     expect(rows[2].marginPct).toBeNull();
     expect(within(tableRows()[2]).getAllByText("–")).toHaveLength(2);

@@ -33,7 +33,8 @@ const METRICS: { value: Metric; label: string }[] = [
   { value: "fortjeneste", label: "Fortjeneste" },
 ];
 
-const valueOf = (m: Money, metric: Metric) => (metric === "fortjeneste" ? (m.profit ?? 0) : m.revenue);
+// Omsætning vises inkl. moms (ejerens ønske 2026-12-21); fortjeneste er altid uden moms.
+const valueOf = (m: Money, metric: Metric) => (metric === "fortjeneste" ? (m.profit ?? 0) : m.revenueInclVat);
 
 export function ChartPanel({ payload, metric: requested }: { payload: StatPayload; metric: Metric }) {
   const { total, series, range, notes, viewer } = payload;
@@ -48,7 +49,7 @@ export function ChartPanel({ payload, metric: requested }: { payload: StatPayloa
   const allOn = visible.length === STREAMS.length;
   const delta = metric === "fortjeneste" ? total.profitDeltaPct : total.deltaPct;
   // Forrige periode findes kun som total for alle typer; for et udsnit vises den ikke.
-  const hasPrev = allOn && series.some((s) => (metric === "fortjeneste" ? s.prevProfit : s.prevRevenue) != null);
+  const hasPrev = allOn && series.some((s) => (metric === "fortjeneste" ? s.prevProfit : s.prevRevenueInclVat) != null);
   const empty = series.every((s) => STREAMS.every(({ key }) => s[key].revenue === 0 && (s[key].profit ?? 0) === 0));
 
   const rows: ChartRow[] = series.map((s) => {
@@ -60,7 +61,7 @@ export function ChartPanel({ payload, metric: requested }: { payload: StatPayloa
       kasse: on.kasse ? valueOf(s.kasse, metric) : 0,
       reparation: on.reparation ? valueOf(s.reparation, metric) : 0,
       total: visible.reduce((a, { key }) => a + valueOf(s[key], metric), 0),
-      prev: hasPrev ? ((metric === "fortjeneste" ? s.prevProfit : s.prevRevenue) ?? null) : null,
+      prev: hasPrev ? ((metric === "fortjeneste" ? s.prevProfit : s.prevRevenueInclVat) ?? null) : null,
       capTop: values.filter((x) => x.v > 0).at(-1)?.key ?? null,
       capBottom: values.filter((x) => x.v < 0).at(-1)?.key ?? null,
     };
@@ -74,6 +75,7 @@ export function ChartPanel({ payload, metric: requested }: { payload: StatPayloa
   });
   const shownTotal = rows.reduce((a, r) => a + r.total, 0);
   const shownInclVat = series.reduce((a, s) => a + visible.reduce((x, { key }) => x + s[key].revenueInclVat, 0), 0);
+  const shownExVat = series.reduce((a, s) => a + visible.reduce((x, { key }) => x + s[key].revenue, 0), 0);
   const chartSeries: ChartSeries[] = visible.map((s) => ({ ...s, color: COLORS[s.key] }));
 
   return (
@@ -85,15 +87,15 @@ export function ChartPanel({ payload, metric: requested }: { payload: StatPayloa
             // Begge tal følger de valgte typer, så de altid hører sammen.
             <dl className="m-0 mt-2 flex flex-wrap gap-x-10 gap-y-2">
               <div>
-                <dt className="text-[13px] text-[#5E6A63]">Uden moms</dt>
-                <dd data-testid="chart-total" className="m-0 text-[34px] font-bold leading-tight tracking-[-0.02em] tabular-nums">
-                  <CountUp value={shownTotal} />
-                </dd>
-              </div>
-              <div>
                 <dt className="text-[13px] text-[#5E6A63]">Inkl. moms</dt>
                 <dd data-testid="chart-total-incl" className="m-0 text-[34px] font-bold leading-tight tracking-[-0.02em] tabular-nums">
                   <CountUp value={shownInclVat} />
+                </dd>
+              </div>
+              <div>
+                <dt className="text-[13px] text-[#5E6A63]">Uden moms</dt>
+                <dd data-testid="chart-total" className="m-0 text-[20px] font-semibold leading-tight tracking-[-0.01em] text-[#5E6A63] tabular-nums">
+                  <CountUp value={shownExVat} />
                 </dd>
               </div>
             </dl>

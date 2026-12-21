@@ -26,7 +26,7 @@ function fullPayload(range: StatRange): StatPayload {
       rows: [],
     },
     total: { ...m(2_748_500, 900_000), deltaPct: null, profitDeltaPct: null },
-    series: [{ key: range.from, label: "1", webshop: m(1_000_000, 300_000), kasse: m(1_000_000, 300_000), reparation: m(748_500, 300_000), prevRevenue: null, prevProfit: null }],
+    series: [{ key: range.from, label: "1", webshop: m(1_000_000, 300_000), kasse: m(1_000_000, 300_000), reparation: m(748_500, 300_000), prevRevenue: null, prevRevenueInclVat: null, prevProfit: null }],
     byStore: [],
     payments: [],
     categories: [{ category: "enheder", label: "Enheder", money: m(2_748_500, 900_000) }],

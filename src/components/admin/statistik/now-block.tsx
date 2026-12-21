@@ -71,7 +71,7 @@ export function NowBlock({ initial, isOwner, butik }: { initial: NowData; isOwne
     <div className="grid grid-cols-1 gap-6 min-[980px]:grid-cols-[1.25fr_1fr]">
       <section aria-label="Omsætning i dag" className={cardClass}>
         <div className="flex flex-wrap justify-between gap-2.5">
-          <span className="text-[#5E6A63]">Omsætning i dag, uden moms</span>
+          <span className="text-[#5E6A63]">Omsætning i dag, inkl. moms</span>
           <span className="inline-flex items-center gap-[7px] text-[13px] text-[#5E6A63]">
             <span aria-hidden className="stat-pulse h-2 w-2 rounded-full bg-[#5A8C6F]" />
             Opdateret kl. {clock(data.updatedAt)}
@@ -79,12 +79,12 @@ export function NowBlock({ initial, isOwner, butik }: { initial: NowData; isOwne
           </span>
         </div>
         <div aria-hidden className="mt-2.5 text-[42px] font-bold leading-[1.05] tracking-[-0.03em] tabular-nums min-[980px]:text-[56px]">
-          <CountUp value={today.revenue} />
+          <CountUp value={today.revenueInclVat} />
         </div>
         <span className="sr-only" aria-live="polite">
-          Omsætning i dag {kr(today.revenue)}
+          Omsætning i dag {kr(today.revenueInclVat)}
         </span>
-        <div className="mt-1 text-[13px] text-[#5E6A63] tabular-nums">Inkl. moms {kr(today.revenueInclVat)}</div>
+        <div className="mt-1 text-[13px] text-[#5E6A63] tabular-nums">Uden moms {kr(today.revenue)}</div>
         <div className="mt-2">
           <Delta value={today.deltaPct} /> <span className="text-[#5E6A63]">mod i går på samme tidspunkt</span>
         </div>
@@ -152,7 +152,7 @@ export function NowBlock({ initial, isOwner, butik }: { initial: NowData; isOwne
               </span>
             </span>
             <span className="text-right text-[24px] font-bold tabular-nums">
-              <CountUp value={r.money.revenue} />
+              <CountUp value={r.money.revenueInclVat} />
               {isOwner && r.money.profit !== undefined ? (
                 <small className="block text-[13px] font-medium text-[#5E6A63]">
                   Fortjeneste {kr(r.money.profit)} · {pct(r.money.marginPct)}

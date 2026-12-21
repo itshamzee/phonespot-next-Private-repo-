@@ -118,7 +118,7 @@ function MarginBar({ pctValue, index }: { pctValue: number | null; index: number
 const failed = (payload: StatPayload, sections: StatSection[]) => sections.some((s) => payload.unavailable.includes(s));
 const UNAVAILABLE = "Kunne ikke hentes lige nu";
 
-const metricValue = (m: Money, metric: Metric) => (metric === "fortjeneste" ? (m.profit ?? 0) : m.revenue);
+const metricValue = (m: Money, metric: Metric) => (metric === "fortjeneste" ? (m.profit ?? 0) : m.revenueInclVat);
 
 /* ------------------------------------------------------------------ */
 /*  Butik og betaling                                                  */
@@ -127,14 +127,14 @@ const metricValue = (m: Money, metric: Metric) => (metric === "fortjeneste" ? (m
 export function StoresAndPaymentsPanel({ payload, metric }: { payload: StatPayload; metric: Metric }) {
   return (
     <section aria-label="Fordelt på butik og betalingsform" className={cardClass} style={delay(60)}>
-      <h2 className={h2Class}>{metric === "fortjeneste" ? "Fordelt på butik" : "Fordelt på butik, uden moms"}</h2>
+      <h2 className={h2Class}>{metric === "fortjeneste" ? "Fordelt på butik" : "Fordelt på butik, inkl. moms"}</h2>
       <BarList
         rows={payload.byStore.map((s) => ({
           label: s.label,
           value: metricValue(s.money, metric),
-          ...(metric === "fortjeneste" ? {} : { sub: s.money.revenueInclVat }),
+          ...(metric === "fortjeneste" ? {} : { sub: s.money.revenue }),
         }))}
-        subLabel="Inkl. moms"
+        subLabel="Uden moms"
         empty="Ingen salg."
       />
       <h2 className={`${h2Class} mt-[34px]`}>Betalingsform, inkl. moms</h2>
@@ -164,7 +164,7 @@ export function ProfitPanel({ payload }: { payload: StatPayload }) {
             label={
               <>
                 {c.label}
-                <small className="block text-[13px] text-[#5E6A63] tabular-nums">Omsætning {kr(c.money.revenue)}</small>
+                <small className="block text-[13px] text-[#5E6A63] tabular-nums">Omsætning inkl. moms {kr(c.money.revenueInclVat)}</small>
               </>
             }
           >
@@ -224,7 +224,7 @@ export function StaffPanel({ payload }: { payload: StatPayload }) {
                   </td>
                   <td className={td}>{int(s.sales)}</td>
                   <td className={td}>{int(s.repairs)}</td>
-                  <td className={td}>{kr(s.money.revenue)}</td>
+                  <td className={td}>{kr(s.money.revenueInclVat)}</td>
                   <td className={td}>
                     <b>{kr(s.money.profit)}</b>
                   </td>
@@ -264,8 +264,8 @@ export function RepairsPanel({ payload }: { payload: StatPayload }) {
         <KvItem label="Betalte sager">
           <CountUp value={repairs.paidCases} format="int" />
         </KvItem>
-        <KvItem label="Omsætning">
-          <CountUp value={repairs.money.revenue} />
+        <KvItem label="Omsætning inkl. moms">
+          <CountUp value={repairs.money.revenueInclVat} />
         </KvItem>
         {payload.viewer.isOwner && repairs.money.profit !== undefined ? (
           <KvItem label="Fortjeneste">

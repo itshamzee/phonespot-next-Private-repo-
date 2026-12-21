@@ -46,7 +46,7 @@ export function TopList({ items, isOwner }: { items: StatPayload["top"]; isOwner
               </small>
             </span>
             <span className="shrink-0 text-right">
-              <b className="tabular-nums">{kr(t.money.revenue)}</b>
+              <b className="tabular-nums">{kr(t.money.revenueInclVat)}</b>
               {isOwner && t.money.profit !== undefined ? (
                 <small className="block text-[13px] text-[#5E6A63] tabular-nums">
                   Fortjeneste {kr(t.money.profit)} · {pct(t.money.marginPct)}
