@@ -16,8 +16,10 @@ const accessories = [
 
 /** Butiksfotos på forsiden. Løversysselvej har ikke sit eget foto endnu. */
 const storeSlides: StoreSlide[] = [
+  { slug: "esbjerg", place: "Esbjerg Storcenter", src: "/images/store/esbjerg/facade.webp", alt: "PhoneSpots butik i Esbjerg Storcenter set fra centergangen" },
   { slug: "vejle-gaagade", place: "Vejle Gågade", src: "/images/store/vejle-gaagade/butik-overblik.webp", alt: "Inde i PhoneSpots butik på gågaden i Vejle" },
   { slug: "esbjerg", place: "Esbjerg Storcenter", src: "/images/store/esbjerg/butik-overblik.webp", alt: "Inde i PhoneSpots butik i Esbjerg Storcenter" },
+  { slug: "vejle-gaagade", place: "Vejle Gågade", src: "/images/store/vejle-gaagade/facade.webp", alt: "PhoneSpots butik på Torvegade 1C set fra gågaden i Vejle", position: "50% 85%" },
   { slug: "slagelse", place: "Slagelse", src: "/images/store/butik-indvendig.jpg", alt: "Inde i PhoneSpots butik i Slagelse" },
 ];
 

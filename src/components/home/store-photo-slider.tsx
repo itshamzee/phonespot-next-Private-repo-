@@ -11,6 +11,8 @@ export interface StoreSlide {
   place: string;
   src: string;
   alt: string;
+  /** Udsnit, når billedet beskæres: CSS object-position. */
+  position?: string;
 }
 
 const INTERVAL_MS = 5000;
@@ -44,10 +46,11 @@ export function StorePhotoSlider({ slides }: { slides: StoreSlide[] }) {
       {slides.map((slide, i) => (
         // eslint-disable-next-line @next/next/no-img-element
         <img
-          key={slide.slug}
+          key={slide.src}
           className={`${slider.slide} ${i === index ? slider.active : ""}`}
           src={slide.src}
           alt={slide.alt}
+          style={slide.position ? { objectPosition: slide.position } : undefined}
           aria-hidden={i !== index}
           loading="lazy"
           decoding="async"
@@ -58,10 +61,10 @@ export function StorePhotoSlider({ slides }: { slides: StoreSlide[] }) {
         <div className={slider.dots} role="group" aria-label="Vælg butik">
           {slides.map((slide, i) => (
             <button
-              key={slide.slug}
+              key={slide.src}
               type="button"
               className={i === index ? slider.current : undefined}
-              aria-label={`Vis ${slide.place}`}
+              aria-label={`Vis billede ${i + 1} af ${slides.length}: ${slide.place}`}
               aria-pressed={i === index}
               onClick={() => setIndex(i)}
             />
