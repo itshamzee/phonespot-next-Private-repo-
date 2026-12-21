@@ -103,7 +103,7 @@ export const AABNING_ESBJERG: OpeningCampaign = {
   hoursLine: "Esbjerg Storcenter · Gl. Vardevej 230, 6715 Esbjerg N",
   mapsUrl: "https://maps.google.com/?q=Esbjerg+Storcenter,+Gl.+Vardevej+230,+6715+Esbjerg+N",
   href: "/butik/esbjerg",
-  visitHref: "/butik/esbjerg",
+  visitHref: "/besoeg-esbjerg",
   photo: "/images/store/esbjerg/facade.webp",
   photoAlt: "PhoneSpots butik i Esbjerg Storcenter set fra centergangen",
   opensAt: Date.parse("2026-12-21T00:00:00+01:00"),

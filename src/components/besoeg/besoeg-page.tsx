@@ -7,9 +7,9 @@ import {
   openingHoursJsonLd,
   type StoreLocationConfig,
 } from "@/lib/store-config";
-import { AABNING_TORVEGADE, TORVEGADE_SALES_OFFERS, isTorvegadeOpeningCampaign } from "@/lib/campaign/aabning-torvegade";
+import { isOpeningOpen, openingForStore, salesOffers } from "@/lib/campaign/aabning-torvegade";
 
-type BesoegSlug = "vejle" | "slagelse" | "vejle-gaagade";
+type BesoegSlug = "vejle" | "slagelse" | "vejle-gaagade" | "esbjerg";
 
 /** Åbningstider som rækker: fredag står for sig, når den afviger. */
 function hourRows(hours: StoreLocationConfig["hours"]): [string, string][] {
@@ -23,7 +23,8 @@ const PARKING: Record<BesoegSlug, string> = {
   slagelse:
     "Gratis parkering ved VestsjællandsCentret, adgang fra Løvegade og Parkvej.",
   "vejle-gaagade":
-    "Butikken ligger på gågaden midt i Vejle. Parkér i centrum, og gå det sidste stykke.",
+    "Butikken ligger på gågaden midt i Vejle. Der er 2 timers gratis parkering i Bryggen, få minutters gang fra butikken.",
+  esbjerg: "Butikken ligger i Esbjerg Storcenter. Parkér ved centret, og gå ind ad hovedindgangen.",
 };
 
 const LEAD: Record<BesoegSlug, string> = {
@@ -31,6 +32,8 @@ const LEAD: Record<BesoegSlug, string> = {
   slagelse: "Brugte iPhones, iPads og bærbare med 36 måneders garanti. Se dem, prøv dem og tag dem med hjem.",
   "vejle-gaagade":
     "Ny butik midt på gågaden. Brugte iPhones, iPads og bærbare med 36 måneders garanti, covers og beskyttelsesglas.",
+  esbjerg:
+    "Ny butik i Esbjerg Storcenter. Brugte iPhones, iPads og bærbare med 36 måneders garanti, covers og beskyttelsesglas.",
 };
 
 const STOCK_LINKS = [
@@ -79,7 +82,8 @@ function getFaqs(store: StoreLocationConfig, slug: BesoegSlug) {
 
 export function BesoegPage({ slug, now }: { slug: BesoegSlug; now?: number }) {
   const store = STORES[slug];
-  const openingOffers = slug === "vejle-gaagade" && isTorvegadeOpeningCampaign(now) ? TORVEGADE_SALES_OFFERS : [];
+  const opening = openingForStore(slug, now);
+  const openingOffers = opening && isOpeningOpen(opening, now) ? salesOffers(opening) : [];
   const url = `https://phonespot.dk/besoeg-${slug}`;
   const faqs = getFaqs(store, slug);
   const tel = store.phone.replace(/\s/g, "");
@@ -179,7 +183,7 @@ export function BesoegPage({ slug, now }: { slug: BesoegSlug; now?: number }) {
         <section aria-labelledby="aabningstilbud" className="mx-auto max-w-6xl px-4 pb-12 md:px-8">
           <div className="rounded-2xl bg-[#1a3d2e] p-7 text-white md:p-10">
             <h2 id="aabningstilbud" className="text-2xl font-bold tracking-[-0.03em] md:text-3xl">
-              Åbningstilbud til og med {AABNING_TORVEGADE.untilLabel}
+              Åbningstilbud til og med {opening?.untilLabel}
             </h2>
             <dl className="mt-6 grid gap-x-12 gap-y-6 md:grid-cols-2">
               {openingOffers.map((o) => (
@@ -207,8 +211,18 @@ export function BesoegPage({ slug, now }: { slug: BesoegSlug; now?: number }) {
         />
         {slug === "vejle-gaagade" && (
           <Image
-            src={AABNING_TORVEGADE.photo}
+            src="/images/store/torvegade-1c.webp"
             alt="PhoneSpot på Torvegade 1C i Vejle"
+            width={1000}
+            height={650}
+            sizes="(max-width: 1024px) 100vw, 400px"
+            className="h-72 w-full rounded-2xl object-cover lg:h-full"
+          />
+        )}
+        {slug === "esbjerg" && (
+          <Image
+            src="/images/store/esbjerg/facade.webp"
+            alt="PhoneSpots butik i Esbjerg Storcenter set fra centergangen"
             width={1000}
             height={650}
             sizes="(max-width: 1024px) 100vw, 400px"
