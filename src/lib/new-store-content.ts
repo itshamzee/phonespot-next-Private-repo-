@@ -47,7 +47,7 @@ export const NEW_STORE_CONTENT: Record<string, NewStoreContent> = {
     placeLine: "midt i Vejle",
     findWay: [
       "Butikken ligger på Torvegade 1C i gågaden i Vejle. Har du et ærinde i byen, kan du aflevere telefonen på vejen og hente den, når du er færdig.",
-      "Kommer du i bil og vil helt til døren, har vores anden butik på Løversysselvej 3B gratis parkering. Den ligger ca. 1 km fra centrum og har også åbent om søndagen.",
+      "Kommer du i bil, er der 2 timers gratis parkering i Bryggen, få minutters gang fra butikken. Vi reparerer på vores eget værksted her i butikken.",
     ],
     links: {
       repair: "/reparation-vejle",
