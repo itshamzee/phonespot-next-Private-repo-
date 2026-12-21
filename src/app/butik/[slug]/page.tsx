@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { REPAIR_WARRANTY_ANSWER } from "@/lib/repairs/warranty-copy";
 import Link from "next/link";
 import Image from "next/image";
+import { StoreHeroPhoto, storeHeroClass } from "@/components/store/store-hero-photo";
 import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/seo/json-ld";
 import { FaqAccordion } from "@/components/ui/faq-accordion";
@@ -216,7 +217,7 @@ function StorePage({ store }: { store: StoreLocationConfig }) {
       <JsonLd data={{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqs.map((faq) => ({ "@type": "Question", name: faq.question, acceptedAnswer: { "@type": "Answer", text: faq.answer } })) }} />
       <div className={styles.container}>
         <nav aria-label="Brødkrumme" className={styles.breadcrumb}><Link href="/">Forside</Link> / <Link href="/butik">Butikker</Link> / {store.city}</nav>
-        <header className={`${styles.header} hero-rise`}><span className={styles.eyebrow}>Din lokale PhoneSpot</span><h1>{store.name}</h1><p className={styles.intro}>Køb en enhed, få den repareret eller sælg din brugte elektronik. Vi hjælper dig {store.mall ? `i ${store.mall}` : `på ${store.street}`}.</p></header>
+        <header className={`${styles.header} hero-rise ${storeHeroClass(store.slug)}`}><span className={styles.eyebrow}>Din lokale PhoneSpot</span><h1>{store.name}</h1><p className={styles.intro}>Køb en enhed, få den repareret eller sælg din brugte elektronik. Vi hjælper dig {store.mall ? `i ${store.mall}` : `på ${store.street}`}.</p><StoreHeroPhoto slug={store.slug} /></header>
         <section className={styles.section} aria-label="Planlæg dit besøg">
           <div className={styles.grid}>
             <div className={styles.panel}>

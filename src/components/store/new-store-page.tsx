@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { StoreHeroPhoto, storeHeroClass } from "@/components/store/store-hero-photo";
 import Link from "next/link";
 import { JsonLd } from "@/components/seo/json-ld";
 import { FaqAccordion } from "@/components/ui/faq-accordion";
@@ -129,7 +130,7 @@ export function NewStorePage({
         <nav aria-label="Brødkrumme" className={styles.breadcrumb}>
           <Link href="/">Forside</Link> / <Link href="/butik">Butikker</Link> / {store.label}
         </nav>
-        <header className={`${styles.header} hero-rise`}>
+        <header className={`${styles.header} hero-rise ${storeHeroClass(store.slug)}`}>
           <span className={styles.eyebrow}>{open ? "Din lokale PhoneSpot" : `Åbner ${when}`}</span>
           <h1>{store.name}</h1>
           <p className={styles.intro}>
@@ -144,6 +145,7 @@ export function NewStorePage({
             )}
             <a className={styles.secondary} href={store.googleMapsUrl} target="_blank" rel="noopener noreferrer">Find vej</a>
           </div>
+          <StoreHeroPhoto slug={store.slug} />
         </header>
 
         {opening && <TorvegadeOpeningOffers campaign={opening} />}
