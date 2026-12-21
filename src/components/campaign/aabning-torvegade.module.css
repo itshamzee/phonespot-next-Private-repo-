@@ -96,5 +96,17 @@
 .half:hover .halfCta { background: #f4f2ec; }
 .half:focus-visible { outline: 2px solid #1a3d2e; outline-offset: 3px; }
 @media (max-width: 900px) { .dual { grid-template-columns: 1fr; } .half { min-height: 190px; } }
-@media (max-width: 640px) { .halfCopy { padding: 18px 16px; max-width: 70%; } .halfPhoto { inset: 0 0 0 54%; } }
+.halfLine { display: none; }
+/* Telefon: to lave, rolige rækker uden mærkater og knap. */
+@media (max-width: 640px) {
+  .dual { gap: 8px; margin-bottom: 14px; }
+  .half { min-height: 0; border-radius: 12px; }
+  .halfCopy { padding: 14px 16px; max-width: 72%; gap: 4px; }
+  .halfCopy .kk { font-size: 12px; font-weight: 600; gap: 7px; opacity: .9; }
+  .halfCopy .kk::before { width: 7px; height: 7px; }
+  .halfH { font-size: 19px; letter-spacing: -.03em; line-height: 1.1; }
+  .halfChips, .halfCta { display: none; }
+  .halfLine { display: block; font-size: 13px; line-height: 1.35; color: rgba(255, 255, 255, .88); }
+  .halfPhoto { inset: 0 0 0 62%; }
+}
 @media (prefers-reduced-motion: reduce) { .halfPhoto img { transition: none; } .half:hover .halfPhoto img { transform: none; } }

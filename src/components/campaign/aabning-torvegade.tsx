@@ -114,6 +114,7 @@ export function DualOpeningBanner({ campaigns }: { campaigns: readonly OpeningCa
                   <span key={o.key} className={`${styles.chip} ${styles[`chip_${o.key}`]}`}><b>{o.figure}</b> {o.title.replace(/\.$/, "")}</span>
                 ))}
               </span>
+              <span className={styles.halfLine}>{A.offers.filter((o) => o.key !== "gaver").map((o) => `${o.figure} ${o.title.replace(/\.$/, "")}`).join(" · ")}</span>
               <span className={styles.halfCta}>Se tilbud <span aria-hidden="true">→</span></span>
             </span>
           </Link>
