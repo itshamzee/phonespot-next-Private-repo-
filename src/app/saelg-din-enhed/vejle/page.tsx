@@ -104,7 +104,7 @@ export default function SellInVejlePage() {
         crumbs={[{ name: "Sælg i Vejle", label: "Vejle" }]}
         readMoreLinks={[
           { href: "/butik/vejle", label: "PhoneSpot Vejle: adresse og åbningstider" },
-          { href: "/butik/vejle-gaagade", label: "PhoneSpot Vejle Gågade: Torvegade 1C" },
+          { href: "/butik/vejle-gaagade", label: "PhoneSpot Vejle C (Gågade): Torvegade 1C" },
           { href: "/reparation-vejle", label: "Reparation i Vejle" },
           { href: "/saelg-din-enhed/kolding", label: "Sælg i Kolding" },
           { href: "/saelg-din-enhed/horsens", label: "Sælg i Horsens" },

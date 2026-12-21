@@ -56,7 +56,7 @@ export async function generateMetadata({
 
   if (slug === "vejle") {
     return {
-      title: "PhoneSpot Vejle – mobilbutik, reparation og brugt elektronik",
+      title: "PhoneSpot Vejle N (Bredballe) – mobilbutik og reparation",
       description:
         "PhoneSpot Vejle på Løversysselvej 3B: brugte iPhones, iPads og bærbare, reparation mens du venter og opkøb af din gamle telefon. Gratis parkering ved døren.",
       alternates: {

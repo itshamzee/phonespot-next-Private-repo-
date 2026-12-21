@@ -78,3 +78,20 @@
 .banner:hover .bannerCta { background: #f4f2ec; }
 @media (max-width: 1100px) { .banner { flex-wrap: wrap; } .chips { margin-left: 0; justify-content: flex-start; width: 100%; order: 3; } .bannerCta { margin-left: auto; } }
 @media (max-width: 640px) { .banner { padding: 16px; gap: 14px; } .bannerCta { display: none; } .chip { font-size: 13px; padding: 7px 12px; } }
+
+/* Forsidens banner for to nye butikker: halv og halv, butiksfotoet fader ind i det grønne */
+.dual { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0 0 20px; }
+.half { position: relative; display: block; overflow: hidden; min-height: 208px; border-radius: 14px; background: #5a8c6f; color: #fff !important; text-decoration: none; isolation: isolate; }
+.halfPhoto { position: absolute; inset: 0 0 0 38%; z-index: -1; -webkit-mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, .55) 38%, #000 78%); mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, .55) 38%, #000 78%); }
+.halfPhoto img { transition: transform .6s cubic-bezier(.2, .7, .2, 1); }
+.half:hover .halfPhoto img { transform: scale(1.03); }
+.halfCopy { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; height: 100%; padding: 24px 26px; max-width: 64%; }
+.halfH { font-size: clamp(24px, 2.3vw, 32px); line-height: 1; font-weight: 800; letter-spacing: -.04em; }
+.halfChips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+.halfChips .chip { font-size: 13px; padding: 6px 12px; }
+.halfCta { margin-top: auto; font-weight: 700; font-size: 14px; padding: 10px 16px; border-radius: 999px; background: #fff; color: #1a3d2e; }
+.half:hover .halfCta { background: #f4f2ec; }
+.half:focus-visible { outline: 2px solid #1a3d2e; outline-offset: 3px; }
+@media (max-width: 900px) { .dual { grid-template-columns: 1fr; } .half { min-height: 190px; } }
+@media (max-width: 640px) { .halfCopy { padding: 18px 16px; max-width: 74%; } .halfPhoto { inset: 0 0 0 46%; } }
+@media (prefers-reduced-motion: reduce) { .halfPhoto img { transition: none; } .half:hover .halfPhoto img { transform: none; } }

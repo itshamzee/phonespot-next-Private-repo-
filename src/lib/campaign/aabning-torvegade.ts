@@ -146,6 +146,11 @@ export function currentOpening(now: number = Date.now()): OpeningCampaign | null
   return [AABNING_ESBJERG, AABNING_TORVEGADE].find((c) => now < c.endsAt) ?? null;
 }
 
+/** Alle åbninger, hvis butik er åbnet og hvis tilbud stadig kører. Vejle først (ejerprioritet). */
+export function activeOpenings(now: number = Date.now()): OpeningCampaign[] {
+  return [AABNING_TORVEGADE, AABNING_ESBJERG].filter((c) => now >= c.opensAt && now < c.endsAt);
+}
+
 /** Åbningen for en butik, hvis dens tilbud stadig kører. */
 export function openingForStore(slug: string, now: number = Date.now()): OpeningCampaign | null {
   return [AABNING_ESBJERG, AABNING_TORVEGADE].find((c) => c.storeSlug === slug && now < c.endsAt) ?? null;

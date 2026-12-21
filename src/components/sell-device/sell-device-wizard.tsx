@@ -2084,7 +2084,7 @@ export function SellDeviceWizard({
                   </option>
                   {isStoreOpened(STORES["vejle-gaagade"]) && (
                     <option value="Vejle Gågade">
-                      PhoneSpot Vejle Gågade — {STORES["vejle-gaagade"].street}
+                      PhoneSpot Vejle C (Gågade) — {STORES["vejle-gaagade"].street}
                     </option>
                   )}
                   <option value="Slagelse">

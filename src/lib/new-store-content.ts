@@ -41,7 +41,7 @@ const commonFaqs = (town: string, open: boolean) => [
 
 export const NEW_STORE_CONTENT: Record<string, NewStoreContent> = {
   "vejle-gaagade": {
-    metaTitle: "PhoneSpot Vejle Gågade – Torvegade 1C | Reparation og mobil",
+    metaTitle: "PhoneSpot Vejle C (Gågade) – Torvegade 1C | Reparation",
     metaDescription:
       "PhoneSpot på Torvegade 1C midt i Vejle: skærmskift mens du venter, brugte iPhones med 36 mdr. garanti og opkøb af din gamle telefon. Se åbningstider.",
     placeLine: "midt i Vejle",
