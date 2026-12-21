@@ -265,6 +265,8 @@ export function openingOfferActive(slug: string, now: Date = new Date()): boolea
 export const GOOGLE_REVIEW_URLS: Record<string, string> = {
   vejle: "https://g.page/r/CTgFSwlcffcGEAE/review",
   slagelse: "https://g.page/r/Cbc4IBW5zl20EAE/review",
+  "vejle-gaagade": "https://g.page/r/CccUd4IK3FYDEBM/review",
+  esbjerg: "https://g.page/r/CQCdgWKK_pZdEBM/review",
 };
 
 /** En annonceret butik uden fast åbningsdato. Adressen er offentlig. */
