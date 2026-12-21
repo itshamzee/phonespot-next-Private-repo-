@@ -2,7 +2,8 @@ import { STORE_IDS } from "@/lib/stores";
 import Link from "next/link";
 import { StorefrontIcon } from "@/components/ui/storefront-icon";
 import { JsonLd } from "@/components/seo/json-ld";
-import { STORES } from "@/lib/store-config";
+import { STORES, storeTowns } from "@/lib/store-config";
+import { StorePhotoSlider, type StoreSlide } from "./store-photo-slider";
 import { PHONESPOT_ONE_LINER, PHONESPOT_PROMISES } from "@/lib/promises";
 import styles from "./storefront.module.css";
 import editorial from "./home-editorial.module.css";
@@ -11,6 +12,13 @@ const accessories = [
   { title: "Covers", href: "/tilbehoer/covers", image: "cover-product" },
   { title: "Beskyttelsesglas", href: "/beskyttelsesglas", image: "glass-product" },
   { title: "Kabler og opladere", href: "/tilbehoer/opladere", image: "charger-product" },
+];
+
+/** Butiksfotos på forsiden. Løversysselvej har ikke sit eget foto endnu. */
+const storeSlides: StoreSlide[] = [
+  { slug: "vejle-gaagade", place: "Vejle Gågade", src: "/images/store/vejle-gaagade/butik-overblik.webp", alt: "Inde i PhoneSpots butik på gågaden i Vejle" },
+  { slug: "esbjerg", place: "Esbjerg Storcenter", src: "/images/store/esbjerg/butik-overblik.webp", alt: "Inde i PhoneSpots butik i Esbjerg Storcenter" },
+  { slug: "slagelse", place: "Slagelse", src: "/images/store/butik-indvendig.jpg", alt: "Inde i PhoneSpots butik i Slagelse" },
 ];
 
 const questions = [
@@ -53,15 +61,11 @@ export function StorefrontSections() {
       </nav>
     </section>
     <section className={styles.store} aria-label="Besøg vores butikker">
-      <div className={styles["store-photo"]}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/images/store/butik-indvendig.jpg" alt="Indenfor i PhoneSpots butik" loading="lazy" />
-        <span><StorefrontIcon kind="pin" />PhoneSpot · Også tæt på dig</span>
-      </div>
+      <StorePhotoSlider slides={storeSlides} />
       <div className={styles["store-copy"]}>
-        <span className={styles.eyebrow}>Vejle og Slagelse</span>
+        <span className={styles.eyebrow}>{storeTowns()}</span>
         <h2>Se den.<br />Prøv den.<br />Tag den med.</h2>
-        <p>Kom forbi, se standen med egne øjne, og få hjælp til at vælge. Du kan også få din telefon repareret, mens du venter, ved <Link href="/reparation-vejle">mobilreparation i Vejle</Link> og <Link href="/reparation-slagelse">mobilreparation i Slagelse</Link>, eller få en vurdering af din gamle enhed. Vi tager os også af computer- og pc-reparation i <Link href="/reparation-vejle/computer">Vejle</Link> og <Link href="/reparation-slagelse/computer">Slagelse</Link> og af <Link href="/reparation/playstation/playstation-5">PS5-reparation</Link> med rens og ny køling.</p>
+        <p>Kom forbi, se standen med egne øjne, og få hjælp til at vælge. Du kan også få din telefon repareret, mens du venter, ved <Link href="/reparation-vejle">mobilreparation i Vejle</Link>, <Link href="/reparation-esbjerg">mobilreparation i Esbjerg</Link> og <Link href="/reparation-slagelse">mobilreparation i Slagelse</Link>, eller få en vurdering af din gamle enhed. Vi tager os også af computer- og pc-reparation i <Link href="/reparation-vejle/computer">Vejle</Link>, <Link href="/reparation-esbjerg/computer">Esbjerg</Link> og <Link href="/reparation-slagelse/computer">Slagelse</Link> og af <Link href="/reparation/playstation/playstation-5">PS5-reparation</Link> med rens og ny køling.</p>
         <div className={styles["store-links"]}>
           {STORE_IDS.map(id => STORES[id]).map(store => <Link key={store.slug} href={`/butik/${store.slug}`}><span><strong>{store.label}</strong><small>{store.street}</small><small>Find vej og åbningstider</small></span><StorefrontIcon kind="arrow" /></Link>)}
         </div>

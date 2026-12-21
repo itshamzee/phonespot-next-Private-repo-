@@ -1,0 +1,11 @@
+.slide{opacity:0;transition:opacity .7s cubic-bezier(.4,0,.2,1)}
+.slide.active{opacity:1}
+.dots{position:absolute;right:20px;bottom:20px;display:flex;gap:2px;z-index:1}
+/* Knappen er 28 x 28 px at ramme; stregen indeni er det synlige. */
+.dots button{width:28px;height:28px;padding:0;border:0;background:none;cursor:pointer;display:grid;place-items:center}
+.dots button::before{content:"";width:22px;height:3px;border-radius:2px;background:rgba(255,255,255,.55);transition:background-color .2s ease,width .2s ease}
+.dots button:hover::before{background:rgba(255,255,255,.85)}
+.dots button.current::before{background:#fff;width:28px}
+.dots button:focus-visible{outline:2px solid #fff;outline-offset:-4px;border-radius:4px}
+@media(max-width:760px){.dots{right:10px;bottom:10px}}
+@media(prefers-reduced-motion:reduce){.slide,.dots button::before{transition:none}}
