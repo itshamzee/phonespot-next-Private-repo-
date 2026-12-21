@@ -191,7 +191,7 @@ describe("repair service selection", () => {
     expect(
       screen.getByRole("button", { name: "Betal i butikken" }),
     ).toBeDisabled();
-    fireEvent.click(screen.getByRole("button", { name: /^Vejle/ }));
+    fireEvent.click(screen.getByRole("button", { name: /^Vejle N/ }));
     const dateGroup = screen.getByRole("group", {
       name: "Hvornår vil du aflevere? *",
     });

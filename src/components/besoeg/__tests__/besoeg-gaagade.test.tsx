@@ -11,7 +11,7 @@ const AFTER = Date.parse("2027-01-03T12:00:00+01:00");
 describe("Besøgssiden for Vejle Gågade (annoncernes landingsside)", () => {
   it("viser adresse, fredagens åbningstid og købstilbuddet, men intet om reparation eller gratis glas", () => {
     const { container } = render(<BesoegPage slug="vejle-gaagade" now={DURING} />);
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("PhoneSpot Vejle Gågade");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("PhoneSpot Vejle C (Gågade)");
     expect(screen.getAllByText(/Torvegade 1C/).length).toBeGreaterThan(0);
     expect(screen.getByText("Fredag")).toBeInTheDocument();
     expect(screen.queryByText(/første 100 kunder/)).toBeNull();

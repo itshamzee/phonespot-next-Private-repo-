@@ -43,8 +43,8 @@ describe("/reparation/priser", () => {
     const org = blocks.find((b) => b["@type"] === "Organization");
     expect(org.sameAs).toContain("https://dk.trustpilot.com/review/phonespot.dk");
     expect(org.department.map((d: { name: string }) => d.name)).toEqual([
-      "PhoneSpot Vejle",
-      "PhoneSpot Vejle Gågade",
+      "PhoneSpot Vejle N (Bredballe)",
+      "PhoneSpot Vejle C (Gågade)",
       "PhoneSpot Esbjerg",
       "PhoneSpot Slagelse",
     ]);

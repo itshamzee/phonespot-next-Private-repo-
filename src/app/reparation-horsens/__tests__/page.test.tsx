@@ -47,7 +47,7 @@ describe("local repair town pages", () => {
     expect(faq.mainEntity.length).toBeGreaterThanOrEqual(4);
     expect(faq.mainEntity.length).toBeLessThanOrEqual(6);
     const business = blocks.find((b) => b["@type"] === "ElectronicsRepair");
-    expect(business.name).toBe("PhoneSpot Vejle");
+    expect(business.name).toBe("PhoneSpot Vejle N (Bredballe)");
     expect(business.areaServed).toMatchObject({ name: "Horsens" });
   });
 
@@ -87,7 +87,7 @@ describe("local repair town pages", () => {
     const { container } = render(await HedenstedPage());
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Mobilreparation til dig i Hedensted");
     const business = jsonLd(container).find((b) => b["@type"] === "ElectronicsRepair");
-    expect(business.name).toBe("PhoneSpot Vejle");
+    expect(business.name).toBe("PhoneSpot Vejle N (Bredballe)");
     expect(business.areaServed).toMatchObject({ name: "Hedensted" });
   });
 

@@ -8,7 +8,7 @@ describe("Footer", () => {
     for (const name of ["Visa", "Mastercard", "MobilePay", "Apple Pay", "Klarna"]) {
       expect(screen.getByRole("img", { name })).toBeVisible();
     }
-    expect(screen.getByRole("link", { name: "Vejle" })).toHaveAttribute("href", "/butik/vejle");
+    expect(screen.getByRole("link", { name: "Vejle N (Bredballe)" })).toHaveAttribute("href", "/butik/vejle");
     expect(screen.getByRole("link", { name: "Slagelse" })).toHaveAttribute("href", "/butik/slagelse");
   });
   it("states the device guarantee and links to Trustpilot without a score", () => {

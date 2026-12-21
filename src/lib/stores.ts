@@ -17,10 +17,15 @@ export function isStoreId(v: unknown): v is StoreId {
 /**
  * Normaliserer vilkårligt input til et gyldigt store-slug eller null.
  * "Vejle" / " vejle " -> "vejle"; "Vejle Gågade" -> "vejle-gaagade" (aldrig "vejle"); alt andet (ukendt streng, tal, null, …) -> null.
+ * Kender også navnene, kunderne ser fra 2026-12-21: "Vejle C (Gågade)" og "Vejle N (Bredballe)".
  */
 export function normalizeStoreId(v: unknown): StoreId | null {
   if (typeof v !== "string") return null;
-  const slug = v.trim().toLowerCase().replace(/^vejle (gågade|gaagade)$/, "vejle-gaagade");
+  const slug = v
+    .trim()
+    .toLowerCase()
+    .replace(/^vejle (gågade|gaagade|c \((gågade|gaagade)\))$/, "vejle-gaagade")
+    .replace(/^vejle n \(bredballe\)$/, "vejle");
   return isStoreId(slug) ? slug : null;
 }
 

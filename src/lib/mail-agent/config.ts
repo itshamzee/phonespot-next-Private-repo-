@@ -36,6 +36,8 @@ export function storeIdFor(address: string): "slagelse" | "vejle" | null {
 /** "PhoneSpot Slagelse" for a store mailbox, plain "PhoneSpot" for the rest. */
 export function displayNameFor(address: string): string {
   const storeId = storeIdFor(address);
+  // vejle@ dækker begge butikker i Vejle, så afsendernavnet nævner ikke en bydel.
+  if (storeId === "vejle") return "PhoneSpot Vejle";
   return storeId ? STORES[storeId].name : "PhoneSpot";
 }
 

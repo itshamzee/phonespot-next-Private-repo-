@@ -132,7 +132,7 @@ describe("repair model availability", () => {
       "href",
       "/reparation-slagelse",
     );
-    expect(screen.getByRole("link", { name: "Vejle" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Vejle N (Bredballe)" })).toHaveAttribute(
       "href",
       "/reparation-vejle",
     );

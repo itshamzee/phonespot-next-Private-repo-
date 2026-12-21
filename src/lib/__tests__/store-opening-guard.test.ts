@@ -19,8 +19,8 @@ describe("notOpenYetError", () => {
 
 describe("pickupLabel", () => {
   it("viser butikkens navn og aldrig den rå metode", () => {
-    expect(pickupLabel("pickup_vejle-gaagade")).toBe("Afhentning i PhoneSpot Vejle Gågade");
-    expect(pickupLabel("pickup_vejle")).toBe("Afhentning i PhoneSpot Vejle");
+    expect(pickupLabel("pickup_vejle-gaagade")).toBe("Afhentning i PhoneSpot Vejle C (Gågade)");
+    expect(pickupLabel("pickup_vejle")).toBe("Afhentning i PhoneSpot Vejle N (Bredballe)");
     expect(pickupLabel("gls_home")).toBeNull();
   });
 });

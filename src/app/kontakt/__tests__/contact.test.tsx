@@ -6,14 +6,14 @@ const request = vi.fn();
 beforeEach(() => vi.stubGlobal("fetch", request));
 afterEach(() => { cleanup(); request.mockReset(); vi.unstubAllGlobals(); });
 
-function fillForm(store = "Vejle") {
+function fillForm(store = "Vejle N (Bredballe)") {
   fireEvent.change(screen.getByLabelText(/Navn/), { target: { value: "Anna Hansen" } });
   fireEvent.change(screen.getByLabelText(/E-mail/), { target: { value: "anna@example.com" } });
   fireEvent.change(screen.getByLabelText(/Butik/), { target: { value: store } });
   fireEvent.change(screen.getByLabelText(/Besked/), { target: { value: "Jeg har et spørgsmål til min enhed." } });
 }
 
-it.each([["Vejle", "vejle"], ["Slagelse", "slagelse"]])("sends the existing payload with normalized %s and resets after success", async (store, storeId) => {
+it.each([["Vejle N (Bredballe)", "vejle"], ["Vejle C (Gågade)", "vejle-gaagade"], ["Slagelse", "slagelse"]])("sends the existing payload with normalized %s and resets after success", async (store, storeId) => {
   request.mockResolvedValue({ ok: true });
   render(<ContactPage />);
   fillForm(store);
@@ -34,7 +34,7 @@ it.each(["network", "http"])("keeps all inputs and allows retry after a %s error
   expect(await screen.findByRole("alert")).toHaveTextContent("Beskeden kunne ikke sendes");
   expect(screen.getByLabelText(/Navn/)).toHaveValue("Anna Hansen");
   expect(screen.getByLabelText(/E-mail/)).toHaveValue("anna@example.com");
-  expect(screen.getByLabelText(/Butik/)).toHaveValue("Vejle");
+  expect(screen.getByLabelText(/Butik/)).toHaveValue("Vejle N (Bredballe)");
   expect(screen.getByLabelText(/Besked/)).toHaveValue("Jeg har et spørgsmål til min enhed.");
   fireEvent.click(screen.getByRole("button", { name: "Send besked" }));
   expect(await screen.findByRole("status")).toHaveTextContent("Tak for din besked");

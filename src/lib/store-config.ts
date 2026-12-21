@@ -75,8 +75,8 @@ export const STORES: Record<string, StoreLocationConfig> = {
   },
   vejle: {
     slug: "vejle",
-    name: "PhoneSpot Vejle",
-    label: "Vejle",
+    name: "PhoneSpot Vejle N (Bredballe)",
+    label: "Vejle N (Bredballe)",
     company: LEGAL_ENTITY.name,
     mall: null,
     street: "Løversysselvej 3B",
@@ -100,8 +100,8 @@ export const STORES: Record<string, StoreLocationConfig> = {
   },
   "vejle-gaagade": {
     slug: "vejle-gaagade",
-    name: "PhoneSpot Vejle Gågade",
-    label: "Vejle Gågade",
+    name: "PhoneSpot Vejle C (Gågade)",
+    label: "Vejle C (Gågade)",
     company: LEGAL_ENTITY.name,
     mall: null,
     street: "Torvegade 1C",
