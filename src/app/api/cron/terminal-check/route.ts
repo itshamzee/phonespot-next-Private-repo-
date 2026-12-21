@@ -21,7 +21,10 @@ export async function GET(request: NextRequest) {
   const client = new FlatpayClient(config);
   try {
     const connected = await client.isConnected(terminalId);
-    const report = await client.report("x", terminalId, params.get("object_type") ?? undefined);
+    if (params.get("report") === "0") return NextResponse.json({ connected });
+    const report = await client
+      .report("x", terminalId, params.get("object_type") ?? undefined)
+      .catch((err) => ({ error: err instanceof FlatpayError ? { status: err.status, message: err.message } : { message: "Uventet fejl" } }));
     return NextResponse.json({ connected, report });
   } catch (err) {
     const e = err instanceof FlatpayError ? { status: err.status, message: err.message, code: err.developerCode } : { message: "Uventet fejl" };
