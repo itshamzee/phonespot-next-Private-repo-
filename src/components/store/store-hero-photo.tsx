@@ -3,8 +3,8 @@ import styles from "./store-hero-photo.module.css";
 
 /** Foto og udsnit pr. butik. Butikker uden eget foto får ingen. */
 const HERO_PHOTOS: Record<string, { src: string; position: string }> = {
-  "vejle-gaagade": { src: "/images/store/vejle-gaagade/facade.webp", position: "50% 70%" },
-  esbjerg: { src: "/images/store/esbjerg/facade.webp", position: "50% 42%" },
+  "vejle-gaagade": { src: "/images/store/vejle-gaagade/facade.webp", position: "50% 38%" },
+  esbjerg: { src: "/images/store/esbjerg/facade.webp", position: "50% 16%" },
   slagelse: { src: "/images/store/butik-indvendig.jpg", position: "50% 55%" },
 };
 
