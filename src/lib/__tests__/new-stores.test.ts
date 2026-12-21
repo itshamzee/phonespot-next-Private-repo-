@@ -73,7 +73,7 @@ describe("Vejle Gågade", () => {
       expect(storeForPickupMethod("pickup_vejle-gaagade")?.street).toBe("Torvegade 1C");
       expect(storeForPickupMethod("pickup_vejle")?.street).toBe("Løversysselvej 3B");
       expect(storeForPickupMethod("click_collect_slagelse")?.slug).toBe("slagelse");
-      expect(storeForPickupMethod("pickup_esbjerg")).toBeNull();
+      expect(storeForPickupMethod("pickup_esbjerg")?.street).toBe("Gl. Vardevej 230");
       expect(storeForPickupMethod("pickup_constructor")).toBeNull();
       expect(storeForPickupMethod("pakkeshop")).toBeNull();
     });
@@ -86,6 +86,8 @@ describe("Vejle Gågade", () => {
       vi.setSystemTime(new Date("2026-12-18T12:00:00Z"));
       expect(getShippingPrice("pickup_vejle-gaagade")).toBe(0);
       expect(getShippingPrice("pickup_esbjerg")).toBeUndefined();
+      vi.setSystemTime(new Date("2026-12-21T12:00:00Z"));
+      expect(getShippingPrice("pickup_esbjerg")).toBe(0);
     });
 
     it("tæller omsætningen hos den rigtige butik", () => {
@@ -113,8 +115,31 @@ describe("åbningstilbud", () => {
 });
 
 describe("Esbjerg", () => {
-  it("har offentlig adresse, men er ikke åben", () => {
-    expect(UPCOMING_STORES.esbjerg).toMatchObject({ mall: "Esbjerg Storcenter", street: "Gl. Vardevej 230", zip: "6715", opens: "uge 52" });
-    expect(normalizeStoreId("esbjerg")).toBeNull();
+  it("er en åben butik fra 21. december 2026, dansk tid", () => {
+    expect(STORES.esbjerg).toMatchObject({ mall: "Esbjerg Storcenter", street: "Gl. Vardevej 230", zip: "6715", opensOn: "2026-12-21" });
+    expect(UPCOMING_STORES.esbjerg).toBeUndefined();
+    expect(normalizeStoreId("esbjerg")).toBe("esbjerg");
+    expect(normalizeStoreId(" Esbjerg ")).toBe("esbjerg");
+    expect(storeLabel("esbjerg")).toBe("Esbjerg");
+    expect(isStoreOpened(STORES.esbjerg, new Date("2026-12-20T22:59:00Z"))).toBe(false);
+    expect(isStoreOpened(STORES.esbjerg, new Date("2026-12-20T23:00:00Z"))).toBe(true);
+    expect(openedStoreIds(new Date("2026-12-20T12:00:00Z"))).toEqual(["vejle", "vejle-gaagade", "slagelse"]);
+    expect(openedStoreIds(new Date("2026-12-21T12:00:00Z"))).toEqual(["vejle", "vejle-gaagade", "esbjerg", "slagelse"]);
+  });
+
+  it("har sin egen postkasse", () => {
+    expect(getStaffRecipients("esbjerg").to).toBe("esbjerg@phonespot.dk");
+  });
+
+  it("har åbningstilbud til og med 3. januar 2027, dansk tid", () => {
+    const at = (iso: string) => openingOfferActive("esbjerg", new Date(iso));
+    expect(at("2026-12-20T12:00:00Z")).toBe(false);
+    expect(at("2026-12-21T09:00:00Z")).toBe(true);
+    expect(at("2027-01-03T22:59:00Z")).toBe(true);
+    expect(at("2027-01-03T23:00:00Z")).toBe(false);
+  });
+
+  it("tæller afhentninger hos Esbjerg", () => {
+    expect(pickupStoreSlug("pickup_esbjerg")).toBe("esbjerg");
   });
 });

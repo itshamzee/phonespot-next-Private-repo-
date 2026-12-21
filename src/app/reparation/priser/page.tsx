@@ -17,9 +17,9 @@ const TRUSTPILOT_URL = "https://dk.trustpilot.com/review/phonespot.dk";
 const SAME_AS = [TRUSTPILOT_URL, "https://www.facebook.com/phonespot.dk/"];
 
 export const metadata: Metadata = {
-  title: `Reparationspriser og fakta | PhoneSpot ${storeTowns()}`,
+  title: storeTowns().length > 25 ? "Reparationspriser og fakta | PhoneSpot" : `Reparationspriser og fakta | PhoneSpot ${storeTowns()}`,
   description:
-    `Priser på skærm- og batteriskift, garanti, ventetid, adresser og åbningstider for PhoneSpot i ${storeTowns()}. Samlet på én side og opdateret løbende.`,
+    `Priser på skærm- og batteriskift, garanti, ventetid, adresser og åbningstider for PhoneSpot i ${storeTowns()}. Samlet på én side.`,
   alternates: { canonical: PAGE_URL },
   openGraph: {
     title: "Reparationspriser og fakta | PhoneSpot",
@@ -207,7 +207,8 @@ export default async function RepairFactsPage() {
           </h1>
           <p className="mt-6 text-lg leading-relaxed text-[#444449]">
             PhoneSpot reparerer telefoner og tablets på Løversysselvej 3B
-            {isStoreOpened(STORES["vejle-gaagade"]) && " og Torvegade 1C"} i Vejle og i
+            {isStoreOpened(STORES["vejle-gaagade"]) && " og Torvegade 1C"} i Vejle,
+            {isStoreOpened(STORES.esbjerg) && " i Esbjerg Storcenter"} og i
             VestsjællandsCentret i Slagelse. Du kan komme ind uden tidsbestilling, 90 % af skærm- og
             batteriskift er klar på 30 minutter, og der er livstidsgaranti på arbejde og dele.
             {screenRange && ` Skærmskift koster fra ${screenRange}`}

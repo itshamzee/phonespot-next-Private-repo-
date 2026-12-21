@@ -12,7 +12,7 @@ import { CookieConsent } from "@/components/ui/cookie-consent";
 import { FiksChat } from "@/components/fiks/fiks-chat";
 import { BlackNovemberBar } from "@/components/campaign/black-november";
 import { TorvegadeOpeningBar } from "@/components/campaign/aabning-torvegade";
-import { isSalesLandingPath, isTorvegadeOpen, isTorvegadeOpeningCampaign } from "@/lib/campaign/aabning-torvegade";
+import { AABNING_ESBJERG, AABNING_TORVEGADE, currentOpening, isOpeningOpen, isSalesLandingPath } from "@/lib/campaign/aabning-torvegade";
 import { CheckoutHeader, CheckoutFooter } from "@/components/checkout/checkout-chrome";
 import { usePageTransition } from "@/components/layout/page-transition";
 
@@ -22,13 +22,13 @@ export function LayoutShell({
   children,
   menu = null,
   campaignActive = false,
-  openingActive = false,
+  openingSlug = null,
   openingOpen = false,
 }: {
   children: React.ReactNode;
   menu?: MegaMenu | null;
   campaignActive?: boolean;
-  openingActive?: boolean;
+  openingSlug?: string | null;
   openingOpen?: boolean;
 }) {
   const pathname = usePathname();
@@ -36,8 +36,10 @@ export function LayoutShell({
   // Minut-spand, så snapshottet er stabilt mellem renders; serveren giver null.
   const minute = useSyncExternalStore(noSubscribe, () => Math.floor(Date.now() / 60_000), () => null);
   const now = minute === null ? null : minute * 60_000;
-  const showOpening = now === null ? openingActive : isTorvegadeOpeningCampaign(now);
-  const opened = now === null ? openingOpen : isTorvegadeOpen(now);
+  const opening = now === null
+    ? [AABNING_ESBJERG, AABNING_TORVEGADE].find((c) => c.storeSlug === openingSlug) ?? null
+    : currentOpening(now);
+  const opened = now === null ? Boolean(openingOpen) : opening ? isOpeningOpen(opening, now) : false;
   // Hooks før de tidlige returns; ref'en hæftes kun på den offentlige <main>.
   const mainRef = usePageTransition<HTMLElement>();
 
@@ -61,7 +63,7 @@ export function LayoutShell({
   return (
     <CartProvider>
       <BlackNovemberBar serverActive={campaignActive} />
-      {showOpening && !campaignActive && <TorvegadeOpeningBar open={opened} sales={isSalesLandingPath(pathname)} />}
+      {opening && !campaignActive && <TorvegadeOpeningBar campaign={opening} open={opened} sales={isSalesLandingPath(pathname)} />}
       <Header menu={menu} campaignActive={campaignActive} />
       <main ref={mainRef} id="indhold" tabIndex={-1} className="overflow-x-clip">{children}</main>
       <Footer />

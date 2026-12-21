@@ -11,7 +11,7 @@ export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "Besøg PhoneSpot – butikker i Vejle, Slagelse og Esbjerg",
-  description: "Find adresse og åbningstider for PhoneSpot: to butikker i Vejle, én i Slagelse og snart én i Esbjerg Storcenter. Besøg os for reparation, refurbished enheder og vurdering af din brugte elektronik.",
+  description: "Find adresse og åbningstider for PhoneSpot: to butikker i Vejle, én i Esbjerg Storcenter og én i Slagelse. Besøg os for reparation, refurbished enheder og vurdering af din brugte elektronik.",
   alternates: { canonical: "https://phonespot.dk/butik" },
   openGraph: { title: "Besøg PhoneSpot – butikker i Vejle, Slagelse og Esbjerg", description: "Reparation, refurbished enheder og personlig rådgivning i butikken.", url: "https://phonespot.dk/butik", type: "website" },
 };

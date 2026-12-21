@@ -5,10 +5,10 @@
  * NULL betyder generel/ukendt henvendelse uden butiks-tilhør.
  */
 
-export type StoreId = "slagelse" | "vejle" | "vejle-gaagade";
+export type StoreId = "slagelse" | "vejle" | "vejle-gaagade" | "esbjerg";
 
 /** Rækkefølgen er den, kunderne ser: Vejle først (ejerprioritet 2026-11-10). */
-export const STORE_IDS: StoreId[] = ["vejle", "vejle-gaagade", "slagelse"];
+export const STORE_IDS: StoreId[] = ["vejle", "vejle-gaagade", "esbjerg", "slagelse"];
 
 export function isStoreId(v: unknown): v is StoreId {
   return typeof v === "string" && (STORE_IDS as string[]).includes(v);
@@ -33,6 +33,8 @@ export function storeLabel(v: StoreId | null): string {
       return "Vejle";
     case "vejle-gaagade":
       return "Vejle Gågade";
+    case "esbjerg":
+      return "Esbjerg";
     default:
       return "Generel";
   }

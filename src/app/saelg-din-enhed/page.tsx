@@ -52,7 +52,7 @@ const questions = [
   {
     question: "Hvordan afleverer eller sender jeg enheden?",
     answer:
-      "Vælg din foretrukne løsning i formularen. Når der er en aftale, får du oplysninger om aflevering i Vejle eller Slagelse eller om indsendelse med en forsendelseslabel. Snart kan du også aflevere i vores nye butik i Esbjerg.",
+      "Vælg din foretrukne løsning i formularen. Når der er en aftale, får du oplysninger om aflevering i Vejle, Esbjerg eller Slagelse eller om indsendelse med en forsendelseslabel. Snart kan du også aflevere i vores nye butik i Esbjerg.",
   },
   {
     question: "Hvordan gør jeg min enhed klar til salg?",

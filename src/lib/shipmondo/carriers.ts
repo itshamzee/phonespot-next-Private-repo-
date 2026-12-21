@@ -80,6 +80,7 @@ export const SENDER_ADDRESSES = {
   slagelse: senderFor("slagelse"),
   vejle: senderFor("vejle"),
   "vejle-gaagade": senderFor("vejle-gaagade"),
+  esbjerg: senderFor("esbjerg"),
 } as const;
 
 /**

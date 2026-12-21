@@ -297,6 +297,7 @@ describe("lager på reservedel", () => {
     expect(body.stores).toEqual([
       { slug: "vejle", name: "Vejle", quantity: 0, reserved: 0, can_edit: true },
       { slug: "vejle-gaagade", name: "Vejle Gågade", quantity: 0, reserved: 0, can_edit: false },
+      { slug: "esbjerg", name: "Esbjerg", quantity: 0, reserved: 0, can_edit: false },
       { slug: "slagelse", name: "Slagelse", quantity: 6, reserved: 1, can_edit: false },
     ]);
   });

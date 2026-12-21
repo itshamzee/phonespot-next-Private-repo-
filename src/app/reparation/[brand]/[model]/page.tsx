@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 
 import { JsonLd } from "@/components/seo/json-ld";
-import { STORES, notYetOpenStores, openedStoreIds, repairPagePath, storeTowns } from "@/lib/store-config";
+import { STORES, notYetOpenStores, openedStoreIds, repairPagePath, storeTown, storeTowns } from "@/lib/store-config";
 import { DeviceImage } from "@/components/repair/device-image";
 import { RepairCart } from "@/components/repair/repair-cart";
 import { RepairPriceTable } from "@/components/repair/repair-price-table";
@@ -191,7 +191,7 @@ export default async function ModelPricePage({ params }: Props) {
   ].filter(Boolean) as { title: string; text: string; href?: string }[];
 
   const openStores = openedStoreIds().map((id) => STORES[id]);
-  const storeCities = [...new Set(openStores.map((store) => store.city))];
+  const storeCities = [...new Set(openStores.map((store) => storeTown(store)))];
   // Svar-først og FAQ pr. model ud fra prislisten (konsoller har egen tekst).
   const modelAnswer = consolePage
     ? null

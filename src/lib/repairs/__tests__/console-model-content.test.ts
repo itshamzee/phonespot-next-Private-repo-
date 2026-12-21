@@ -97,7 +97,10 @@ describe("konsollernes modelsider", () => {
     const page = getConsoleModelPage("playstation-5-digital", noClean)!;
     expect(text(page)).not.toContain("899 kr.");
     expect(page.faqs.some((f) => f.question.includes("rense"))).toBe(false);
-    expect(page.title).toBe("PS5 Digital reparation i Vejle og Slagelse | PhoneSpot");
+    // Med Esbjerg åben bliver "PS5 Digital reparation i Vejle, Esbjerg og Slagelse | PhoneSpot"
+    // 63 tegn, over grænsen på 60, så fitTitle falder tilbage til den korte titel.
+    expect("PS5 Digital reparation i Vejle, Esbjerg og Slagelse | PhoneSpot".length).toBeGreaterThan(60);
+    expect(page.title).toBe("PS5 Digital reparation | PhoneSpot");
   });
 
   it("bruger ikke forbudte ord eller forkerte garantier", () => {

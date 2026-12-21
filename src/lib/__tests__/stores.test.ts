@@ -3,7 +3,7 @@ import { STORE_IDS, isStoreId, normalizeStoreId, storeLabel } from "../stores";
 
 describe("STORE_IDS", () => {
   it("indeholder præcis de åbne butikker, Vejle først", () => {
-    expect(STORE_IDS).toEqual(["vejle", "vejle-gaagade", "slagelse"]);
+    expect(STORE_IDS).toEqual(["vejle", "vejle-gaagade", "esbjerg", "slagelse"]);
   });
 });
 
@@ -11,6 +11,7 @@ describe("isStoreId", () => {
   it("accepterer gyldige slugs", () => {
     expect(isStoreId("slagelse")).toBe(true);
     expect(isStoreId("vejle")).toBe(true);
+    expect(isStoreId("esbjerg")).toBe(true);
   });
 
   it("afviser store bogstaver og whitespace (ingen normalisering)", () => {
@@ -63,6 +64,7 @@ describe("storeLabel", () => {
   it("giver bynavne for gyldige slugs", () => {
     expect(storeLabel("vejle")).toBe("Vejle");
     expect(storeLabel("slagelse")).toBe("Slagelse");
+    expect(storeLabel("esbjerg")).toBe("Esbjerg");
   });
 
   it("giver Generel for null", () => {

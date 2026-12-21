@@ -14,7 +14,7 @@ import {
 } from "@/lib/store-config";
 import { NEW_STORE_CONTENT } from "@/lib/new-store-content";
 import { TorvegadeOpeningOffers } from "@/components/campaign/aabning-torvegade";
-import { AABNING_TORVEGADE, isTorvegadeOpeningCampaign } from "@/lib/campaign/aabning-torvegade";
+import { openingForStore } from "@/lib/campaign/aabning-torvegade";
 import type { RepairPriceSummary } from "@/lib/supabase/repairs";
 
 const BASE = "https://phonespot.dk";
@@ -29,6 +29,30 @@ const GAAGADE_PHOTOS = [
   { file: "vaerksted", alt: "Tekniker reparerer en telefon ved værkstedsbordet" },
   { file: "disk", alt: "Bilholdere udstillet i disken" },
 ];
+
+/** Ejerens egne fotos fra åbningen i Esbjerg Storcenter 21/12-2026. */
+const ESBJERG_PHOTOS = [
+  { file: "facade", alt: "PhoneSpots butik i Esbjerg Storcenter set fra centergangen" },
+  { file: "baerbare-vaeg", alt: "Brugte bærbare på et bord foran væggen med covers" },
+  { file: "disk", alt: "Bord med bærbare og væg med covers til iPhone og Samsung" },
+  { file: "baerbare", alt: "MacBooks og ThinkPads udstillet på bordet" },
+  { file: "disk-lys", alt: "To borde med lys under foran væggen med tilbehør" },
+];
+
+const STORE_PHOTOS: Record<string, { dir: string; hero: string; heroAlt: string; photos: { file: string; alt: string }[] }> = {
+  "vejle-gaagade": {
+    dir: "vejle-gaagade",
+    hero: "butik-overblik",
+    heroAlt: "Butikken på Torvegade 1C set indefra med bærbare, montrer og disk",
+    photos: GAAGADE_PHOTOS,
+  },
+  esbjerg: {
+    dir: "esbjerg",
+    hero: "butik-overblik",
+    heroAlt: "Butikken i Esbjerg Storcenter set indefra med to borde og væg med tilbehør",
+    photos: ESBJERG_PHOTOS,
+  },
+};
 
 export function NewStorePage({
   store,
@@ -47,8 +71,9 @@ export function NewStorePage({
   const url = `${BASE}/butik/${store.slug}`;
   const tel = `tel:${store.phone.replace(/\s/g, "")}`;
   const offer = openingOfferActive(store.slug) ? OPENING_OFFERS[store.slug] : null;
-  // Torvegade viser alle tre åbningstilbud, også dagen før åbning.
-  const torvegadeOffers = store.slug === AABNING_TORVEGADE.storeSlug && isTorvegadeOpeningCampaign();
+  // Nye butikker viser alle åbningstilbud som kort, også dagen før åbning.
+  const opening = openingForStore(store.slug);
+  const torvegadeOffers = opening !== null;
 
   return (
     <div className={styles.shell}>
@@ -121,7 +146,7 @@ export function NewStorePage({
           </div>
         </header>
 
-        {torvegadeOffers && <TorvegadeOpeningOffers />}
+        {opening && <TorvegadeOpeningOffers campaign={opening} />}
         {offer && !torvegadeOffers && (
           <section className={styles.notice} aria-label="Åbningstilbud">
             <h2>Åbningstilbud: {offer.text}</h2>
@@ -204,22 +229,22 @@ export function NewStorePage({
           </section>
         )}
 
-        {store.slug === "vejle-gaagade" ? (
+        {STORE_PHOTOS[store.slug] ? (
           <section aria-labelledby="butikken-indefra" className={styles.section}>
             <h2 id="butikken-indefra">Et kig ind i butikken</h2>
             <Image
-              src="/images/store/vejle-gaagade/butik-overblik.webp"
-              alt="Butikken på Torvegade 1C set indefra med bærbare, montrer og disk"
+              src={`/images/store/${STORE_PHOTOS[store.slug].dir}/${STORE_PHOTOS[store.slug].hero}.webp`}
+              alt={STORE_PHOTOS[store.slug].heroAlt}
               width={1600}
               height={1200}
               sizes="(max-width: 700px) 100vw, 1248px"
               className="mt-6 aspect-[16/9] w-full rounded-2xl object-cover"
             />
             <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-3">
-              {GAAGADE_PHOTOS.map((photo) => (
+              {STORE_PHOTOS[store.slug].photos.map((photo) => (
                 <Image
                   key={photo.file}
-                  src={`/images/store/vejle-gaagade/${photo.file}.webp`}
+                  src={`/images/store/${STORE_PHOTOS[store.slug].dir}/${photo.file}.webp`}
                   alt={photo.alt}
                   width={800}
                   height={600}

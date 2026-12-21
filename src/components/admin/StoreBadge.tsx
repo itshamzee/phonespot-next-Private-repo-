@@ -10,12 +10,14 @@ const STORE_BADGE: Record<StoreId, string> = {
   slagelse: "bg-cyan-500/10 text-cyan-600",
   vejle: "bg-fuchsia-500/10 text-fuchsia-600",
   "vejle-gaagade": "bg-lime-500/15 text-lime-700",
+  esbjerg: "bg-sky-500/10 text-sky-700",
 };
 
 export const STORE_DOT: Record<StoreId | "generel", string> = {
   slagelse: "bg-cyan-500",
   vejle: "bg-fuchsia-500",
   "vejle-gaagade": "bg-lime-500",
+  esbjerg: "bg-sky-500",
   generel: "bg-charcoal/20",
 };
 

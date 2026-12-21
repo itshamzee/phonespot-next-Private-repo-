@@ -202,6 +202,7 @@ export default function AdminHenvendelserPage() {
     slagelse: 0,
     vejle: 0,
     "vejle-gaagade": 0,
+    esbjerg: 0,
     generel: 0,
   };
   for (const inq of preFiltered) {

@@ -14,7 +14,7 @@ import { whenFbqReady } from "./fbq";
 
 type Params = Record<string, unknown>;
 
-export type TrackStore = "vejle" | "vejle-gaagade" | "slagelse" | "webshop" | "indsend";
+export type TrackStore = "vejle" | "vejle-gaagade" | "esbjerg" | "slagelse" | "webshop" | "indsend";
 
 declare global {
   interface Window {
@@ -101,6 +101,7 @@ export function storeFromPath(path: string): TrackStore {
   if (p.includes("vejle-gaagade")) return "vejle-gaagade";
   if (p.includes("vejle")) return "vejle";
   if (p.includes("slagelse")) return "slagelse";
+  if (p.includes("esbjerg")) return "esbjerg";
   return "webshop";
 }
 
@@ -110,6 +111,7 @@ export function normalizeTrackStore(value: string | null | undefined, fallback: 
   if (/vejle[ -](gågade|gaagade)/.test(v)) return "vejle-gaagade";
   if (v.includes("vejle")) return "vejle";
   if (v.includes("slagelse")) return "slagelse";
+  if (v.includes("esbjerg")) return "esbjerg";
   if (v.includes("send") || v.includes("indsend")) return "indsend";
   return fallback;
 }

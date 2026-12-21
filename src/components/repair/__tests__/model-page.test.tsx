@@ -126,7 +126,7 @@ describe("repair model availability", () => {
     expect(screen.getByText("På de fleste reparationer")).toBeInTheDocument();
     expect(screen.getByText("30–45 min.")).toBeInTheDocument();
   });
-  it("lists the stores, mail-in and upcoming stores", async () => {
+  it("lists the stores (Esbjerg open since 2026-12-21) and mail-in", async () => {
     render(await ModelPage({ params }));
     expect(screen.getByRole("link", { name: "Slagelse" })).toHaveAttribute(
       "href",
@@ -140,6 +140,10 @@ describe("repair model availability", () => {
       "href",
       "/reparation/indsend",
     );
-    expect(screen.getByText(/Esbjerg Storcenter · Åbner uge 52/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Esbjerg" })).toHaveAttribute(
+      "href",
+      "/reparation-esbjerg",
+    );
+    expect(screen.queryByText(/Åbner uge 52/)).toBeNull();
   });
 });

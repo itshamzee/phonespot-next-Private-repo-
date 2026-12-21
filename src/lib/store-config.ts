@@ -125,6 +125,33 @@ export const STORES: Record<string, StoreLocationConfig> = {
     googleMapsEmbed: "https://www.google.com/maps/embed?origin=mfe&pb=!1m2!2m1!1sTorvegade+1C,+7100+Vejle",
     coordinates: { lat: 55.708321, lng: 9.532943 },
   },
+  esbjerg: {
+    slug: "esbjerg",
+    name: "PhoneSpot Esbjerg",
+    label: "Esbjerg",
+    company: LEGAL_ENTITY.name,
+    // Adressen er frigivet af ejeren 2026-12-16.
+    mall: "Esbjerg Storcenter",
+    street: "Gl. Vardevej 230",
+    city: "Esbjerg N",
+    zip: "6715",
+    country: "Danmark",
+    countryCode: "DK",
+    phone: "+45 61 10 00 48",
+    email: "esbjerg@phonespot.dk",
+    shopifyLocationId: null,
+    // Storcentrets åbningstider; ikke bekræftet af ejeren (2026-12-21).
+    hours: {
+      weekdays: "10:00 – 19:00",
+      saturday: "10:00 – 16:00",
+      sunday: "10:00 – 16:00",
+    },
+    googleMapsUrl: "https://maps.google.com/?q=Esbjerg+Storcenter,+Gl.+Vardevej+230,+6715+Esbjerg+N",
+    googleMapsEmbed: "https://www.google.com/maps/embed?origin=mfe&pb=!1m2!2m1!1sEsbjerg+Storcenter,+Gl.+Vardevej+230,+6715+Esbjerg+N",
+    googleProfileUrl: "https://www.google.com/search?kgmid=/g/11p7fq60jz",
+    opensOn: "2026-12-21",
+    coordinates: { lat: 55.508717, lng: 8.447385 },
+  },
 };
 
 /** Dagens dato i Danmark som YYYY-MM-DD. */
@@ -219,6 +246,7 @@ export function notOpenYetError(storeId: unknown, now: Date = new Date()): strin
 /** Åbningstilbud i nye butikker. `until` er sidste dag, inklusive. */
 export const OPENING_OFFERS: Record<string, { text: string; until: string; untilLabel: string }> = {
   "vejle-gaagade": { text: "15 % på reparation", until: "2027-01-01", untilLabel: "1. januar 2027" },
+  esbjerg: { text: "15 % på reparation", until: "2027-01-03", untilLabel: "3. januar 2027" },
 };
 
 export function openingOfferActive(slug: string, now: Date = new Date()): boolean {
@@ -253,33 +281,6 @@ export interface UpcomingStoreConfig extends StoreLocationConfig {
  * into STORES and add it to StoreId in src/lib/stores.ts.
  */
 export const UPCOMING_STORES: Record<string, UpcomingStoreConfig> = {
-  esbjerg: {
-    slug: "esbjerg",
-    name: "PhoneSpot Esbjerg",
-    label: "Esbjerg",
-    company: LEGAL_ENTITY.name,
-    // Adressen er frigivet af ejeren 2026-12-16.
-    mall: "Esbjerg Storcenter",
-    street: "Gl. Vardevej 230",
-    city: "Esbjerg N",
-    zip: "6715",
-    country: "Danmark",
-    countryCode: "DK",
-    phone: "+45 61 10 00 48",
-    email: COMPANY_EMAIL_ADDRESS,
-    shopifyLocationId: null,
-    // Expected hours; confirmed when the store opens.
-    hours: {
-      weekdays: "10:00 – 19:00",
-      saturday: "10:00 – 16:00",
-      sunday: "10:00 – 16:00",
-    },
-    googleMapsUrl: "https://maps.google.com/?q=Esbjerg+Storcenter,+Gl.+Vardevej+230,+6715+Esbjerg+N",
-    googleMapsEmbed: "https://www.google.com/maps/embed?origin=mfe&pb=!1m2!2m1!1sEsbjerg+Storcenter,+Gl.+Vardevej+230,+6715+Esbjerg+N",
-    googleProfileUrl: "https://www.google.com/search?kgmid=/g/11p7fq60jz",
-    coordinates: { lat: 55.508717, lng: 8.447385 },
-    opens: "uge 52",
-  },
 };
 
 // Backwards compatibility

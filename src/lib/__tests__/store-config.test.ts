@@ -39,7 +39,11 @@ describe("store config", () => {
       expect(STORES[slug]).toBeUndefined();
       expect(STORE_IDS as readonly string[]).not.toContain(slug);
     }
-    // Adressen er frigivet af ejeren 2026-12-16.
-    expect(UPCOMING_STORES.esbjerg).toMatchObject({ city: "Esbjerg N", street: "Gl. Vardevej 230", zip: "6715" });
+  });
+
+  it("Esbjerg has moved from UPCOMING_STORES into STORES now that it has opened (2026-12-21)", () => {
+    expect(UPCOMING_STORES.esbjerg).toBeUndefined();
+    expect(STORES.esbjerg).toMatchObject({ city: "Esbjerg N", street: "Gl. Vardevej 230", zip: "6715", opensOn: "2026-12-21" });
+    expect(STORE_IDS as readonly string[]).toContain("esbjerg");
   });
 });

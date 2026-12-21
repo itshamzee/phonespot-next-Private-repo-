@@ -22,6 +22,7 @@ const STORE_OPTIONS: { value: StoreFilter; label: string }[] = [
   { value: "alle", label: "Alle" },
   { value: "vejle", label: "Vejle" },
   { value: "vejle-gaagade", label: "Gågade" },
+  { value: "esbjerg", label: "Esbjerg" },
   { value: "slagelse", label: "Slagelse" },
 ];
 

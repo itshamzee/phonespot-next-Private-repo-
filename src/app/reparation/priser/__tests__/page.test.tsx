@@ -19,10 +19,10 @@ const jsonLd = (container: HTMLElement) =>
   );
 
 describe("/reparation/priser", () => {
-  it("states prices, warranty, wait time and both stores", async () => {
+  it("states prices, warranty, wait time and every open store", async () => {
     const { container } = render(await FactsPage());
     const text = container.textContent ?? "";
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Vejle og Slagelse");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Vejle, Esbjerg og Slagelse");
     expect(text).toContain("699 kr. til 999 kr.");
     expect(text).toContain("livstidsgaranti på arbejde og dele");
     expect(text).toContain("3 måneders garanti");
@@ -42,7 +42,12 @@ describe("/reparation/priser", () => {
     for (const q of faq.mainEntity) expect(container.textContent).toContain(q.acceptedAnswer.text);
     const org = blocks.find((b) => b["@type"] === "Organization");
     expect(org.sameAs).toContain("https://dk.trustpilot.com/review/phonespot.dk");
-    expect(org.department).toHaveLength(2);
+    expect(org.department.map((d: { name: string }) => d.name)).toEqual([
+      "PhoneSpot Vejle",
+      "PhoneSpot Vejle Gågade",
+      "PhoneSpot Esbjerg",
+      "PhoneSpot Slagelse",
+    ]);
   });
 
   it("has a canonical and length-safe metadata", () => {

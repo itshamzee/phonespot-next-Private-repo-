@@ -199,10 +199,10 @@ describe("nye butikker (Vejle Gågade, Esbjerg)", () => {
     expect(deriveLocationSlug({ id: "y", name: "Esbjerg", slug: null })).toBe("esbjerg");
   });
 
-  it("has a label and never yields a customer-facing store id for new records", () => {
+  it("has a label, and Esbjerg (open since 2026-12-21) files new records in its own customer-facing store", () => {
     expect(SCOPE_LABELS["vejle-gaagade"]).toBe("Vejle Gågade");
     expect(SCOPE_LABELS.esbjerg).toBe("Esbjerg");
-    expect(storeForNewRecord({ role: "employee", location_slug: "esbjerg" }, "esbjerg")).toBeNull();
+    expect(storeForNewRecord({ role: "employee", location_slug: "esbjerg" }, "esbjerg")).toBe("esbjerg");
   });
 });
 
@@ -214,7 +214,7 @@ describe("Vejle Kontor (disken i Vejle-butikken)", () => {
     expect(physicalStoreFor("vejle-kontor")).toBe("vejle");
     expect(physicalStoreFor("vejle")).toBe("vejle");
     expect(physicalStoreFor("slagelse")).toBe("slagelse");
-    expect(physicalStoreFor("esbjerg")).toBeNull();
+    expect(physicalStoreFor("esbjerg")).toBe("esbjerg");
     expect(physicalStoreFor("alle")).toBeNull();
     expect(physicalStoreFor(null)).toBeNull();
   });
@@ -247,7 +247,7 @@ describe("Vejle Kontor (disken i Vejle-butikken)", () => {
   it("creates new cases in the customer-facing Vejle store", () => {
     expect(storeForNewRecord(kontor, "vejle-kontor")).toBe("vejle");
     expect(storeForNewRecord(kontor, "vejle-kontor", "slagelse")).toBe("vejle");
-    expect(storeForNewRecord(esbjerg, "esbjerg")).toBeNull();
+    expect(storeForNewRecord(esbjerg, "esbjerg")).toBe("esbjerg");
     expect(storeForNewRecord(owner, "vejle-kontor")).toBe("vejle");
     expect(storeForNewRecord(owner, "alle", "slagelse")).toBe("slagelse");
     expect(storeForNewRecord(owner, "alle")).toBeNull();

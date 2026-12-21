@@ -33,6 +33,7 @@
 .card { display: flex; flex-direction: column; border-radius: 14px; padding: 26px 26px 22px; min-height: 230px; }
 .card_glas { background: #a9d3b9; color: #141c18; }
 .card_reparation { background: #f4f2ec; color: #141c18; }
+.card_gaver { background: #a9d3b9; color: #141c18; }
 .card_brugt { background: #1a3d2e; color: #fff; }
 .figure { font-size: clamp(44px, 4.4vw, 64px); line-height: .9; font-weight: 800; letter-spacing: -.06em; }
 .card_brugt .figure { color: #a9d3b9; }
@@ -70,6 +71,7 @@
 .chip b { font-weight: 800; letter-spacing: -.02em; }
 .chip_glas { background: #a9d3b9; color: #141c18; }
 .chip_reparation { background: #f4f2ec; color: #141c18; }
+.chip_gaver { background: #a9d3b9; color: #141c18; }
 .chip_brugt { background: #1a3d2e; color: #fff; }
 .chip_brugt b { color: #a9d3b9; }
 .bannerCta { flex-shrink: 0; font-weight: 700; font-size: 15px; padding: 11px 18px; border-radius: 999px; background: #fff; color: #1a3d2e; }

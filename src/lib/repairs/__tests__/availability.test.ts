@@ -38,19 +38,27 @@ describe("shapeStock", () => {
     const s = shapeStock({ alwaysInStock: false, rows, location: "vejle", locationIdBySlug: LOC, inTransit: 3 });
     expect(s.tracked).toBe(true);
     expect(s.available).toBe(3);
-    expect(s.other_locations).toEqual([{ slug: "vejle-gaagade", available: 0 }, { slug: "slagelse", available: 2 }]);
+    expect(s.other_locations).toEqual([
+      { slug: "vejle-gaagade", available: 0 },
+      { slug: "esbjerg", available: 0 },
+      { slug: "slagelse", available: 2 },
+    ]);
     expect(s.in_transit).toBe(3);
   });
   it("zero available means order it, a missing row counts as 0", () => {
     const s = shapeStock({ alwaysInStock: false, rows: [], location: "slagelse", locationIdBySlug: LOC });
     expect(s.available).toBe(0);
     expect(inStockHere(s)).toBe(false);
-    expect(s.other_locations).toEqual([{ slug: "vejle", available: 0 }, { slug: "vejle-gaagade", available: 0 }]);
+    expect(s.other_locations).toEqual([
+      { slug: "vejle", available: 0 },
+      { slug: "vejle-gaagade", available: 0 },
+      { slug: "esbjerg", available: 0 },
+    ]);
   });
   it("without a location all stores are listed and available is null", () => {
     const s = shapeStock({ alwaysInStock: false, rows, location: null, locationIdBySlug: LOC });
     expect(s.available).toBeNull();
-    expect(s.other_locations.map((o) => o.slug)).toEqual(["vejle", "vejle-gaagade", "slagelse"]);
+    expect(s.other_locations.map((o) => o.slug)).toEqual(["vejle", "vejle-gaagade", "esbjerg", "slagelse"]);
   });
   it("parses the location param", () => {
     expect(parseLocationParam("Vejle")).toBe("vejle");
