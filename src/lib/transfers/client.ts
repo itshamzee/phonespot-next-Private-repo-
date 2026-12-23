@@ -24,3 +24,10 @@ export function maskImei(imei: string | null | undefined): string {
   if (digits.length <= 6) return digits;
   return `${digits.slice(0, 2)} ••••••• ${digits.slice(-4)}`;
 }
+
+/** Menu-tal, klokke og beskeder hentes igen med det samme (layoutet lytter). */
+export const COUNTS_REFRESH_EVENT = "admin:counts-refresh";
+
+export function refreshCounts() {
+  if (typeof window !== "undefined") window.dispatchEvent(new Event(COUNTS_REFRESH_EVENT));
+}

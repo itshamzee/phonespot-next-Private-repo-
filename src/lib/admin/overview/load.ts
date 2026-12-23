@@ -1,3 +1,4 @@
+import { STOCK_LABELS } from "@/lib/stock/rules";
 import { createServerClient } from "@/lib/supabase/client";
 import { fetchInChunks } from "@/lib/supabase/in-chunks";
 import {
@@ -581,7 +582,7 @@ export function transferTitle(lines: { description: string | null; qty: number |
 }
 
 export function transferLines(rows: TransferRow[], scope: ScopeSlug): TransferLine[] {
-  const label = (s: ScopeSlug | null) => (s ? SCOPE_LABELS[s] : "ukendt butik");
+  const label = (s: ScopeSlug | null) => (s ? STOCK_LABELS[s] : "ukendt butik");
   return rows.map<TransferLine>((r) => {
     if (r.status === "sent") {
       return r.to === scope

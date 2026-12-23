@@ -216,7 +216,7 @@ describe("listTransfers visibility", () => {
   it("hydrates lines with scan codes, names and the viewer's permissions", async () => {
     const { db } = setup("sent");
     const [t] = await listTransfers(SLAGELSE, "slagelse", db);
-    expect(t.from.name).toBe("Vejle");
+    expect(t.from.name).toBe("Vejle (gammel)");
     expect(t.to.name).toBe("Slagelse");
     expect(t.requestedByName).toBe("Sara");
     expect(t.lines[0].codes).toEqual(["5700000000017"]);

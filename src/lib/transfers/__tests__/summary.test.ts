@@ -42,7 +42,7 @@ describe("getPendingTransfers", () => {
     const v = await getPendingTransfers(L.vejle);
     expect(v.incoming.count).toBe(1);
     expect(v.incoming.toReceive).toBe(1);
-    expect(v.incoming.items[0]).toMatchObject({ id: "t2", fromName: "Slagelse", toName: "Vejle", status: "sent" });
+    expect(v.incoming.items[0]).toMatchObject({ id: "t2", fromName: "Slagelse", toName: "Vejle (gammel)", status: "sent" });
     expect(v.outgoing.count).toBe(1);
     expect(v.outgoing.toSend).toBe(1);
     expect(v.outgoing.items[0]).toMatchObject({ id: "t1", summary: "2× USB-C kabel 1 m", status: "requested" });

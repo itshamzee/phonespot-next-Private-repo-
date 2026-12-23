@@ -1,6 +1,7 @@
 import { createServerClient } from "@/lib/supabase/client";
-import { SCOPE_LABELS, slugForLocationId } from "@/lib/auth/store-scope";
+import { slugForLocationId } from "@/lib/auth/store-scope";
 import { loadLocationIndex } from "@/lib/auth/store-scope-server";
+import { STOCK_LABELS } from "@/lib/stock/rules";
 import { summarizeLines } from "./format";
 
 export type PendingTransferItem = {
@@ -88,7 +89,7 @@ export async function getPendingTransfers(
   const index = await loadLocationIndex();
   const name = (id: string) => {
     const slug = slugForLocationId(index, id);
-    return slug ? SCOPE_LABELS[slug] : "Ukendt butik";
+    return slug ? STOCK_LABELS[slug] : "Ukendt butik";
   };
   const toItem = (h: Header): PendingTransferItem => ({
     id: h.id,

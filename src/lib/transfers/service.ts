@@ -1,13 +1,13 @@
 import { createServerClient } from "@/lib/supabase/client";
 import type { StaffIdentity } from "@/lib/auth/require-staff";
 import {
-  SCOPE_LABELS,
   type LocationIndex,
   type ScopeSlug,
   type StoreScope,
   locationIdForSlug,
   slugForLocationId,
 } from "@/lib/auth/store-scope";
+import { STOCK_LABELS } from "@/lib/stock/rules";
 import { loadLocationIndex } from "@/lib/auth/store-scope-server";
 import { TransferError, transferError } from "./errors";
 import {
@@ -37,6 +37,8 @@ type HeaderRow = {
   received_by: string | null;
   received_at: string | null;
   cancelled_at: string | null;
+  cancelled_by?: string | null;
+  cancel_reason?: string | null;
   closed_short: boolean | null;
 };
 
@@ -56,7 +58,7 @@ type LineRow = {
 };
 
 const HEADER_COLUMNS =
-  "id, number, status, from_location_id, to_location_id, note, requested_by, requested_at, sent_by, sent_at, received_by, received_at, cancelled_at, closed_short";
+  "id, number, status, from_location_id, to_location_id, note, requested_by, requested_at, sent_by, sent_at, received_by, received_at, cancelled_at, cancelled_by, cancel_reason, closed_short";
 const LINE_COLUMNS =
   "id, transfer_id, sku_product_id, device_id, template_id, storage, grade, description, qty, sent_qty, received_qty, returned_qty";
 
@@ -66,7 +68,7 @@ const CLOSED_LIMIT = 40;
 
 function location(index: LocationIndex, id: string): TransferLocation {
   const slug = slugForLocationId(index, id);
-  return { id, slug, name: slug ? SCOPE_LABELS[slug] : "Ukendt butik" };
+  return { id, slug, name: slug ? STOCK_LABELS[slug] : "Ukendt butik" };
 }
 
 /* ---------------------- læsning ---------------------- */
@@ -81,7 +83,7 @@ async function hydrate(db: Db, staff: StaffIdentity, headers: HeaderRow[], index
   const deviceIds = [...new Set(lines.map((l) => l.device_id).filter((x): x is string => !!x))];
   const skuIds = [...new Set(lines.map((l) => l.sku_product_id).filter((x): x is string => !!x))];
   const staffIds = [
-    ...new Set(headers.flatMap((h) => [h.requested_by, h.sent_by, h.received_by]).filter((x): x is string => !!x)),
+    ...new Set(headers.flatMap((h) => [h.requested_by, h.sent_by, h.received_by, h.cancelled_by]).filter((x): x is string => !!x)),
   ];
 
   const [devices, skus, staffRows] = await Promise.all([
@@ -91,7 +93,7 @@ async function hydrate(db: Db, staff: StaffIdentity, headers: HeaderRow[], index
     skuIds.length
       ? db.from("sku_products").select("id, ean, product_number").in("id", skuIds)
       : Promise.resolve({ data: [] as unknown[] }),
-    staffIds.length ? db.from("staff").select("id, name").in("id", staffIds) : Promise.resolve({ data: [] as unknown[] }),
+    staffIds.length ? db.from("staff").select("id, name, location_id").in("id", staffIds) : Promise.resolve({ data: [] as unknown[] }),
   ]);
 
   const deviceById = new Map(
@@ -102,7 +104,10 @@ async function hydrate(db: Db, staff: StaffIdentity, headers: HeaderRow[], index
   const skuById = new Map(
     ((skus.data ?? []) as { id: string; ean: string | null; product_number: string | null }[]).map((s) => [s.id, s]),
   );
-  const nameById = new Map(((staffRows.data ?? []) as { id: string; name: string | null }[]).map((s) => [s.id, s.name]));
+  const people = (staffRows.data ?? []) as { id: string; name: string | null; location_id: string | null }[];
+  const nameById = new Map(people.map((s) => [s.id, s.name]));
+  const storeById = new Map(people.map((s) => [s.id, s.location_id]));
+  const senderStock = await loadSenderStock(db, headers, lines);
 
   const toLine = (l: LineRow): TransferLine => {
     const d = l.device_id ? deviceById.get(l.device_id) : undefined;
@@ -122,6 +127,7 @@ async function hydrate(db: Db, staff: StaffIdentity, headers: HeaderRow[], index
       returnedQty: l.returned_qty,
       codes,
       imei: d?.imei ?? null,
+      senderQty: senderStock.get(l.id) ?? null,
     };
   };
 
@@ -143,6 +149,8 @@ async function hydrate(db: Db, staff: StaffIdentity, headers: HeaderRow[], index
       receivedAt: h.received_at,
       receivedByName: h.received_by ? (nameById.get(h.received_by) ?? null) : null,
       cancelledAt: h.cancelled_at,
+      cancelReason: h.cancel_reason ?? null,
+      cancelledByRequester: !!h.cancelled_by && storeById.get(h.cancelled_by) === h.to_location_id,
       closedShort: !!h.closed_short,
       lines: mine,
       can: transferPermissions(staff, {
@@ -153,6 +161,51 @@ async function hydrate(db: Db, staff: StaffIdentity, headers: HeaderRow[], index
       }),
     };
   });
+}
+
+/**
+ * "I har: 4" på afsenderens kort: lagerstatus hos afsenderen for linjer på åbne anmodninger.
+ * Kun til visning; transfer_send tjekker selv lageret, når der sendes.
+ */
+async function loadSenderStock(db: Db, headers: HeaderRow[], lines: LineRow[]): Promise<Map<string, number>> {
+  const from = new Map(headers.filter((h) => h.status === "requested").map((h) => [h.id, h.from_location_id]));
+  const open = lines.filter((l) => from.has(l.transfer_id));
+  const skuIds = [...new Set(open.map((l) => l.sku_product_id).filter((x): x is string => !!x))];
+  const templateIds = [...new Set(open.map((l) => l.template_id).filter((x): x is string => !!x))];
+  const [stock, devices] = await Promise.all([
+    skuIds.length
+      ? db.from("sku_stock").select("product_id, location_id, quantity").in("product_id", skuIds)
+      : Promise.resolve({ data: [] as unknown[], error: null }),
+    templateIds.length
+      ? db
+          .from("devices")
+          .select("template_id, storage, grade, location_id, source")
+          .eq("status", "listed")
+          .in("template_id", templateIds)
+      : Promise.resolve({ data: [] as unknown[], error: null }),
+  ]);
+  type Stock = { product_id: string; location_id: string; quantity: number };
+  type Device = { template_id: string; storage: string | null; grade: string; location_id: string; source: string | null };
+
+  const out = new Map<string, number>();
+  for (const l of open) {
+    const at = from.get(l.transfer_id);
+    if (l.sku_product_id && !stock.error) {
+      const row = ((stock.data ?? []) as Stock[]).find((s) => s.product_id === l.sku_product_id && s.location_id === at);
+      out.set(l.id, row?.quantity ?? 0);
+    } else if (l.template_id && !devices.error) {
+      const match = ((devices.data ?? []) as Device[]).filter(
+        (d) =>
+          d.template_id === l.template_id &&
+          d.location_id === at &&
+          d.grade === l.grade &&
+          (d.storage ?? null) === (l.storage ?? null) &&
+          d.source !== "foxway",
+      );
+      out.set(l.id, match.length);
+    }
+  }
+  return out;
 }
 
 /**
