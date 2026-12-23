@@ -171,11 +171,12 @@ type ProductRow = {
   repair_only: boolean | null;
   is_active: boolean | null;
   status: string | null;
+  attributes?: { needs_review?: boolean } | null;
   cost_price?: number | null;
 };
 
 const PRODUCT_COLUMNS =
-  "id, title, ean, barcode, product_number, images, category, subcategory, repair_only, is_active, status";
+  "id, title, ean, barcode, product_number, images, category, subcategory, repair_only, is_active, status, attributes";
 
 const CODE_COLUMNS = ["ean", "barcode", "product_number"] as const;
 
@@ -193,9 +194,13 @@ function isPart(p: ProductRow): boolean {
   return p.repair_only === true || p.subcategory === "spare-part" || p.category === "spare-part";
 }
 
-/** Reservedele er inaktive med vilje og tælles med; inaktivt tilbehør er arkiveret. */
+/**
+ * Reservedele er inaktive med vilje og tælles med; inaktivt tilbehør er arkiveret.
+ * Undtagelsen er kladder oprettet under optælling (needs_review): de er inaktive, så de
+ * hverken kan sælges i kassen eller på webshoppen, før ejeren har sat pris på dem.
+ */
 function isCountable(p: ProductRow): boolean {
-  return isPart(p) || (p.is_active !== false && p.status !== "archived");
+  return isPart(p) || p.attributes?.needs_review === true || (p.is_active !== false && p.status !== "archived");
 }
 
 async function findByCode(db: Db, columns: string, code: string): Promise<ProductRow[]> {
@@ -218,7 +223,7 @@ async function findByTitle(db: Db, columns: string, raw: string): Promise<Produc
   let query = db
     .from("sku_products")
     .select(columns)
-    .or("is_active.eq.true,repair_only.eq.true,category.eq.spare-part,subcategory.eq.spare-part")
+    .or("is_active.eq.true,repair_only.eq.true,category.eq.spare-part,subcategory.eq.spare-part,attributes->>needs_review.eq.true")
     .order("title", { ascending: true })
     .limit(LOOKUP_LIMIT + 1);
   for (const t of tokens) query = query.ilike("title", `%${t}%`);
@@ -473,8 +478,8 @@ const DRAFT_SUBCATEGORY: Record<Exclude<DraftKind, "skaerm" | "batteri">, string
 };
 
 /**
- * Opret en vare, der ikke fandtes, og tæl den op i samme hug. Varen bliver en KLADDE:
- * ikke udgivet på webshoppen, ingen pris, ikke lagersalg. Skærme og batterier oprettes som
+ * Opret en vare, der ikke fandtes, og tæl den op i samme hug. Varen bliver en INAKTIV KLADDE:
+ * ikke udgivet på webshoppen, ikke i kassen, ingen pris, ikke lagersalg. Skærme og batterier oprettes som
  * reservedele til reparation (samme form som de øvrige dele). Mærket attributes.needs_review,
  * så ejeren kan finde dem og sætte pris og kostpris bagefter.
  */
@@ -500,8 +505,9 @@ export async function createDraftForCount(
     category: part ? "spare-part" : "accessory",
     subcategory: part ? "spare-part" : DRAFT_SUBCATEGORY[input.kind as keyof typeof DRAFT_SUBCATEGORY],
     repair_only: part,
-    is_active: !part,
-    attributes: { created_from: "optaelling", needs_review: true, kind: input.kind, created_by: staff.id },
+    // Inaktiv, til ejeren har sat pris: en kladde til 0 kr. må ikke kunne sælges nogen steder.
+    is_active: false,
+    attributes: { created_from: "optaelling", needs_review: true, kind: input.kind },
   };
   const { data, error } = await db.from("sku_products").insert(row).select("id, title").single();
   if (error || !data) {
