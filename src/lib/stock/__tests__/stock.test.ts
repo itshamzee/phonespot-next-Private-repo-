@@ -45,6 +45,9 @@ function row(over: Partial<OverviewRow> = {}): OverviewRow {
     qty: qtys(14, 1, 40),
     min: mins(5, 5, null),
     inTransit: 0,
+    ean: null,
+    barcode: null,
+    image: null,
     ...over,
   };
 }
@@ -68,8 +71,10 @@ describe("Anmod", () => {
     expect(canRequestRow(device, "vejle")).toBe(true);
     expect(requestSources(device, "vejle")).toEqual(["slagelse", "webshop"]);
   });
-  it("is not offered when my store has stock, nobody else has, or I have no store", () => {
-    expect(canRequestRow(row(), "vejle")).toBe(false);
+  it("is offered even when my store already has stock", () => {
+    expect(canRequestRow(row(), "vejle")).toBe(true);
+  });
+  it("is not offered when nobody else has stock or I have no store", () => {
     expect(canRequestRow(row({ qty: qtys(0, 0, 0) }), "vejle")).toBe(false);
     expect(canRequestRow(device, null)).toBe(false);
   });
@@ -119,7 +124,7 @@ describe("mapOverviewRow", () => {
       in_transit: 1,
     });
     expect(r).toMatchObject({ kind: "device", vatScheme: "brugtmoms", costPrice: 310000, inTransit: 1 });
-    expect(r.qty).toEqual({ vejle: 0, slagelse: 2, webshop: 1 });
+    expect(r.qty).toEqual({ vejle: 0, slagelse: 2, webshop: 1, "vejle-gaagade": 0, esbjerg: 0, "vejle-kontor": 0 });
     expect(r.min.vejle).toBeNull();
   });
 });
@@ -153,14 +158,16 @@ describe("queryOverview cost privacy", () => {
   });
 });
 
-describe("stores without stock_overview columns", () => {
-  it("mapOverviewRow only has keys for the stores in the view", () => {
-    const r = mapOverviewRow({ row_key: "k", name: "x" });
+describe("all locations in stock_overview", () => {
+  it("maps hyphenated slugs to underscore columns", () => {
+    const r = mapOverviewRow({ row_key: "k", name: "x", qty_vejle_gaagade: 3, min_vejle_kontor: 2, image: "u" });
     expect(Object.keys(r.qty).sort()).toEqual([...STOCK_VIEW_SLUGS].sort());
-    expect(Object.keys(r.min).sort()).toEqual([...STOCK_VIEW_SLUGS].sort());
+    expect(r.qty["vejle-gaagade"]).toBe(3);
+    expect(r.min["vejle-kontor"]).toBe(2);
+    expect(r.image).toBe("u");
   });
 
-  it("queryOverview for vejle-gaagade returns [] and never references an invalid column", async () => {
+  it("queryOverview filters on the underscore columns and never references a hyphenated one", async () => {
     const used: string[] = [];
     const q: Record<string, unknown> = {};
     for (const m of ["order", "range", "ilike", "or", "select"]) {
@@ -171,11 +178,8 @@ describe("stores without stock_overview columns", () => {
     }
     q.then = (resolve: (v: unknown) => void) => resolve({ data: [], error: null, count: 0 });
     const db = { from: () => q } as never;
-    for (const slug of ["vejle-gaagade", "esbjerg"] as const) {
-      const res = await queryOverview({ role: "employee" }, { onlyStore: slug }, db);
-      expect(res.rows).toEqual([]);
-      expect(res.total).toBe(0);
-    }
-    expect(used.filter((u) => u.includes("-"))).toEqual([]);
+    await queryOverview({ role: "employee" }, { onlyStore: "vejle-gaagade" }, db);
+    expect(used).toContain("qty_vejle_gaagade.gt.0,min_vejle_gaagade.gt.0");
+    expect(used.filter((u) => /_vejle-|esbjerg-/.test(u))).toEqual([]);
   });
 });

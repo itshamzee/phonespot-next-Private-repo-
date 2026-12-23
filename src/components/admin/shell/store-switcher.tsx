@@ -1,13 +1,14 @@
 "use client";
 
 import { SCOPE_LABELS, SCOPE_SLUGS, parseRequestedScope } from "@/lib/auth/store-scope";
+import { STOCK_LABELS, STOCK_VIEW_SLUGS } from "@/lib/stock/rules";
 import { useStoreScope } from "./store-scope-context";
 
-/** Rækkefølge jf. ejerens ønske: Alle, Vejle, Slagelse, Webshop. */
-const OWNER_OPTIONS = ["alle", "vejle", "slagelse", "webshop"] as const;
+/** Alle, de fire butikslagre, den gamle Vejle-profil og webshoppen. */
+const OWNER_OPTIONS = ["alle", ...STOCK_VIEW_SLUGS] as const;
 
 /**
- * Butikken i topbjælken. Ejeren vælger mellem Alle / Vejle / Slagelse / Webshop;
+ * Butikken i topbjælken. Ejeren vælger mellem Alle og de enkelte butikker;
  * alle andre ser blot deres egen butik som en fast etiket (ingen valg — serveren
  * ignorerer alligevel ønsker om andre butikker).
  *
@@ -44,7 +45,7 @@ export function StoreSwitcher({ className = "" }: { className?: string }) {
         >
           {OWNER_OPTIONS.map((slug) => (
             <option key={slug} value={slug} className="text-[#15211B]">
-              {slug === "alle" ? "Alle butikker" : SCOPE_LABELS[slug]}
+              {slug === "alle" ? "Alle butikker" : STOCK_LABELS[slug]}
             </option>
           ))}
         </select>

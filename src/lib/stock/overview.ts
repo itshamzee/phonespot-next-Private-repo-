@@ -1,6 +1,6 @@
 import { createServerClient } from "@/lib/supabase/client";
 import { type ScopeSlug, type ScopedStaff } from "@/lib/auth/store-scope";
-import { STOCK_VIEW_SLUGS, canSeeCost, searchTokens, type ItemType, type OverviewResult, type OverviewRow } from "./rules";
+import { STOCK_VIEW_SLUGS, canSeeCost, searchTokens, stockColumn, type ItemType, type OverviewResult, type OverviewRow } from "./rules";
 
 export * from "./rules";
 
@@ -16,8 +16,8 @@ export function mapOverviewRow(r: Raw): OverviewRow {
   const qty = {} as Record<ScopeSlug, number>;
   const min = {} as Record<ScopeSlug, number | null>;
   for (const slug of STOCK_VIEW_SLUGS) {
-    qty[slug] = num(r[`qty_${slug}`]) ?? 0;
-    min[slug] = num(r[`min_${slug}`]);
+    qty[slug] = num(r[stockColumn("qty", slug)]) ?? 0;
+    min[slug] = num(r[stockColumn("min", slug)]);
   }
   return {
     rowKey: String(r.row_key),
@@ -36,11 +36,17 @@ export function mapOverviewRow(r: Raw): OverviewRow {
     qty,
     min,
     inTransit: num(r.in_transit) ?? 0,
+    ean: (r.ean as string | null) ?? null,
+    barcode: (r.barcode as string | null) ?? null,
+    image: (r.image as string | null) ?? null,
   };
 }
 
-const BASE_COLUMNS =
-  "row_key, kind, sku_product_id, template_id, storage, grade, name, item_type, vat_scheme, price, price_max, always_in_stock, qty_vejle, qty_slagelse, qty_webshop, min_vejle, min_slagelse, min_webshop, in_transit";
+const BASE_COLUMNS = [
+  "row_key, kind, sku_product_id, template_id, storage, grade, name, item_type, vat_scheme",
+  "price, price_max, always_in_stock, in_transit, ean, barcode, image",
+  ...STOCK_VIEW_SLUGS.flatMap((s) => [stockColumn("qty", s), stockColumn("min", s)]),
+].join(", ");
 
 /**
  * Side af varelisten (server-side søgning, filter og sideinddeling mod viewet
@@ -55,11 +61,6 @@ export async function queryOverview(
   const perPage = Math.min(100, Math.max(1, opts.perPage ?? OVERVIEW_PER_PAGE));
   const page = Math.max(1, Math.floor(opts.page ?? 1));
 
-  // Butikker uden kolonner i viewet (Vejle Gågade, Esbjerg) har endnu ingen lagerliste.
-  if (opts.onlyStore && !STOCK_VIEW_SLUGS.includes(opts.onlyStore)) {
-    return { rows: [], total: 0, page, perPage, canSeeCost: cost };
-  }
-
   let query = db
     .from("stock_overview")
     .select(cost ? `${BASE_COLUMNS}, cost_price` : BASE_COLUMNS, { count: "exact" })
@@ -68,7 +69,7 @@ export async function queryOverview(
     .range((page - 1) * perPage, page * perPage - 1);
 
   for (const token of searchTokens(opts.q)) query = query.ilike("search_text", `%${token}%`);
-  if (opts.onlyStore) query = query.or(`qty_${opts.onlyStore}.gt.0,min_${opts.onlyStore}.gt.0`);
+  if (opts.onlyStore) query = query.or(`${stockColumn("qty", opts.onlyStore)}.gt.0,${stockColumn("min", opts.onlyStore)}.gt.0`);
 
   const { data, error, count } = await query;
   if (error) throw new Error(`stock overview failed: ${error.message}`);

@@ -27,11 +27,27 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("StoreSwitcher", () => {
-  it("owner gets Alle / Vejle / Slagelse / Webshop in that order", () => {
+  it("owner gets every location, the four counting stores first", () => {
     renderWith(owner);
     const select = screen.getByLabelText("Vælg butik") as HTMLSelectElement;
-    expect(Array.from(select.options).map((o) => o.value)).toEqual(["alle", "vejle", "slagelse", "webshop"]);
-    expect(Array.from(select.options).map((o) => o.textContent)).toEqual(["Alle butikker", "Vejle", "Slagelse", "Webshop"]);
+    expect(Array.from(select.options).map((o) => o.value)).toEqual([
+      "alle",
+      "vejle-kontor",
+      "vejle-gaagade",
+      "esbjerg",
+      "slagelse",
+      "vejle",
+      "webshop",
+    ]);
+    expect(Array.from(select.options).map((o) => o.textContent)).toEqual([
+      "Alle butikker",
+      "Vejle Kontor",
+      "Vejle Gågade",
+      "Esbjerg",
+      "Slagelse",
+      "Vejle (gammel)",
+      "Webshop",
+    ]);
     expect(select.value).toBe("alle");
   });
 

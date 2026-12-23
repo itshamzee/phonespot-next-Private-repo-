@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { StoreAccessError } from "@/lib/auth/store-scope";
+import { SCOPE_SLUGS, StoreAccessError, type ScopeSlug } from "@/lib/auth/store-scope";
 import { TransferError } from "./errors";
 
 const uuid = z.string().uuid();
-const slug = z.enum(["vejle", "slagelse", "webshop"]);
+const slug = z.enum(SCOPE_SLUGS as unknown as [ScopeSlug, ...ScopeSlug[]]);
 
 export const requestSchema = z.object({
   fromSlug: slug,

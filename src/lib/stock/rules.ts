@@ -1,11 +1,33 @@
-import { isOwner, normalizeScopeSlug, type ScopeSlug, type ScopedStaff, type StoreScope } from "@/lib/auth/store-scope";
+import { SCOPE_LABELS, isOwner, normalizeScopeSlug, type ScopeSlug, type ScopedStaff, type StoreScope } from "@/lib/auth/store-scope";
 
 /**
- * Butikker der har kolonner (qty_<slug>, min_<slug>) i viewet stock_overview.
- * Vejle Gågade og Esbjerg kommer først med i lagerprojektet; indtil da må ingen
- * lagerkode bygge kolonner eller mål for dem.
+ * Butikker der har kolonner (qty_<slug>, min_<slug>) i viewet stock_overview
+ * (20261223100000_stock_counts.sql), i visningsrækkefølge.
  */
-export const STOCK_VIEW_SLUGS: readonly ScopeSlug[] = ["vejle", "slagelse", "webshop"];
+export const STOCK_VIEW_SLUGS: readonly ScopeSlug[] = [
+  "vejle-kontor",
+  "vejle-gaagade",
+  "esbjerg",
+  "slagelse",
+  "vejle",
+  "webshop",
+];
+
+/** De fysiske lagre der tælles op. "vejle" (gammel butiksprofil) og webshoppen tælles ikke. */
+export const COUNT_STORE_SLUGS = ["vejle-kontor", "vejle-gaagade", "esbjerg", "slagelse"] as const satisfies readonly ScopeSlug[];
+export type CountStoreSlug = (typeof COUNT_STORE_SLUGS)[number];
+
+export function isCountStore(v: unknown): v is CountStoreSlug {
+  return (COUNT_STORE_SLUGS as readonly unknown[]).includes(v);
+}
+
+/** Butiksnavne i lagersammenhæng: som topbjælken, men den gamle Vejle-profil er markeret. */
+export const STOCK_LABELS: Record<ScopeSlug, string> = { ...SCOPE_LABELS, vejle: "Vejle (gammel)" };
+
+/** Kolonnenavnet i viewet: qty_vejle_gaagade, min_vejle_kontor osv. */
+export function stockColumn(prefix: "qty" | "min", slug: ScopeSlug): string {
+  return `${prefix}_${slug.replaceAll("-", "_")}`;
+}
 
 export type ItemType = "serievare" | "reservedel" | "tilbehoer";
 
@@ -27,6 +49,10 @@ export type OverviewRow = {
   qty: Record<ScopeSlug, number>;
   min: Record<ScopeSlug, number | null>;
   inTransit: number;
+  /** Kun tilbehør/reservedele; altid null for enhedsgrupper. */
+  ean: string | null;
+  barcode: string | null;
+  image: string | null;
 };
 
 export type OverviewResult = { rows: OverviewRow[]; total: number; page: number; perPage: number; canSeeCost: boolean };
@@ -73,8 +99,8 @@ export function requestSources(row: Pick<OverviewRow, "qty" | "alwaysInStock">, 
   return STOCK_VIEW_SLUGS.filter((s) => s !== mine && row.qty[s] > 0);
 }
 
-/** Vis Anmod-knappen når min butik står på 0 og en anden butik har lager. */
+/** Vis Anmod-knappen når en anden butik har lager — også selv om min butik har noget i forvejen. */
 export function canRequestRow(row: Pick<OverviewRow, "qty" | "alwaysInStock">, mine: ScopeSlug | null): boolean {
-  if (!mine || row.qty[mine] > 0) return false;
+  if (!mine) return false;
   return requestSources(row, mine).length > 0;
 }
