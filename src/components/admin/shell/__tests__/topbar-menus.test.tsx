@@ -10,7 +10,7 @@ import { NotificationsButton } from "../notifications";
 import type { NavCounts } from "../sidebar";
 
 const owner: AdminMe = { id: "o", name: "Ejer Hansen", email: "o@phonespot.dk", role: "owner", isOwner: true, ownSlug: null, scope: "alle" };
-const counts: NavCounts = { orders: 2, repairs: 0, newRepairs: 0, webBookings: 1, inquiries: 0, buyback: 0 };
+const counts: NavCounts = { orders: 2, repairs: 0, newRepairs: 0, webBookings: 1, inquiries: 0, buyback: 0, transfers: 0 };
 
 afterEach(cleanup);
 

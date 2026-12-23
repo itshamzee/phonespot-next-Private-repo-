@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import Link from "next/link";
 import GlobalSearch from "@/components/admin/global-search";
-import { NotificationsButton } from "./notifications";
+import { NotificationsButton, type TransferBell } from "./notifications";
 import { useSaveBarState } from "./save-bar";
 import type { NavCounts } from "./sidebar";
 import { useStoreScope } from "./store-scope-context";
@@ -27,11 +27,13 @@ export function initialsOf(name: string | null | undefined, email: string | null
 export function Topbar({
   email,
   counts,
+  transfers,
   onMenu,
   onLogout,
 }: {
   email: string | null;
   counts: NavCounts;
+  transfers?: TransferBell | null;
   onMenu: () => void;
   onLogout: () => void;
 }) {
@@ -125,7 +127,7 @@ export function Topbar({
       )}
 
       <div className={`flex shrink-0 items-center gap-2 sm:ml-auto sm:gap-3 ${unsaved ? "hidden sm:flex" : ""}`}>
-        <NotificationsButton counts={counts} />
+        <NotificationsButton counts={counts} transfers={transfers} />
         <div ref={menuWrapRef} className="relative shrink-0">
           <button
             ref={menuTriggerRef}

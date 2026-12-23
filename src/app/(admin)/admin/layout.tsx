@@ -10,6 +10,10 @@ import { SaveBarProvider } from "@/components/admin/shell/save-bar";
 import NewOrdersWatcher from "@/components/admin/new-orders-watcher";
 import { StoreScopeProvider, useStoreScope } from "@/components/admin/shell/store-scope-context";
 import { NewBookingToast, type LatestWebBooking } from "@/components/admin/shell/new-booking-toast";
+import { TransferToast } from "@/components/admin/shell/transfer-toast";
+import { PopupStack } from "@/components/admin/shell/admin-popup";
+import { COUNTS_REFRESH_EVENT } from "@/lib/transfers/client";
+import type { TransferNotices } from "@/lib/transfers/notices";
 import { INTERN_HOME, INTERN_ROLE, internMayOpenPage } from "@/lib/auth/intern-access";
 import { PageSkeleton } from "@/components/admin/ui/skeleton";
 import { ToastProvider } from "@/components/admin/ui/toast";
@@ -17,7 +21,7 @@ import { WhatsNew } from "@/components/admin/shell/whats-new";
 import { NavPendingBar, NavPendingProvider } from "@/components/admin/shell/nav-pending";
 import "@/app/admin-motion.css";
 
-const EMPTY_COUNTS: NavCounts = { orders: 0, repairs: 0, newRepairs: 0, webBookings: 0, inquiries: 0, buyback: 0 };
+const EMPTY_COUNTS: NavCounts = { orders: 0, repairs: 0, newRepairs: 0, webBookings: 0, inquiries: 0, buyback: 0, transfers: 0 };
 /** Menu-tallene hentes igen så ofte, mens fanen er synlig, så en ny booking dukker op uden at skifte side. */
 const COUNTS_POLL_MS = 60_000;
 
@@ -201,6 +205,7 @@ function AuthedShell({
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [navCounts, setNavCounts] = useState<NavCounts>(EMPTY_COUNTS);
   const [latestBooking, setLatestBooking] = useState<LatestWebBooking | null | undefined>(undefined);
+  const [transferNotices, setTransferNotices] = useState<TransferNotices | undefined>(undefined);
 
   useEffect(() => {
     // Lukker menuen når man navigerer (mobil).
@@ -227,9 +232,10 @@ function AuthedShell({
       if (document.visibilityState === "hidden") return;
       fetch("/api/admin/nav-counts")
         .then((r) => (r.ok ? r.json() : null))
-        .then((res: (NavCounts & { latestWebBooking?: LatestWebBooking | null }) | null) => {
+        .then((res: (NavCounts & { latestWebBooking?: LatestWebBooking | null; transferNotices?: TransferNotices }) | null) => {
           if (cancelled || !res) return;
-          const { latestWebBooking, ...counts } = res;
+          const { latestWebBooking, transferNotices, ...counts } = res;
+          setTransferNotices(transferNotices);
           setNavCounts({ ...EMPTY_COUNTS, ...counts });
           setLatestBooking(latestWebBooking ?? null);
         })
@@ -240,11 +246,13 @@ function AuthedShell({
     const onVisible = () => document.visibilityState === "visible" && load();
     document.addEventListener("visibilitychange", onVisible);
     window.addEventListener("focus", load);
+    window.addEventListener(COUNTS_REFRESH_EVENT, load);
     return () => {
       cancelled = true;
       clearInterval(timer);
       document.removeEventListener("visibilitychange", onVisible);
       window.removeEventListener("focus", load);
+      window.removeEventListener(COUNTS_REFRESH_EVENT, load);
     };
   }, [pathname, scope, scopeLoading, isIntern]);
 
@@ -267,7 +275,7 @@ function AuthedShell({
       <NavPendingProvider>
         <div className="flex h-dvh flex-col overflow-hidden bg-[#F5F6F4] font-body text-[#15211B]">
           <ToastProvider>
-            <Topbar email={email} counts={navCounts} onMenu={() => setSidebarOpen((v) => !v)} onLogout={onLogout} />
+            <Topbar email={email} counts={navCounts} transfers={transferNotices} onMenu={() => setSidebarOpen((v) => !v)} onLogout={onLogout} />
 
             <div className="relative flex min-h-0 flex-1">
               {/* Navigation i gang: 2 px streg øverst i indholdskolonnen, absolut placeret.
@@ -294,7 +302,10 @@ function AuthedShell({
 
             {/* Real-time new-order toast watcher */}
             <NewOrdersWatcher />
-            <NewBookingToast latest={latestBooking} />
+            <PopupStack>
+              <TransferToast latest={transferNotices ? transferNotices.latest : undefined} />
+              <NewBookingToast latest={latestBooking} />
+            </PopupStack>
             <WhatsNew />
           </ToastProvider>
         </div>

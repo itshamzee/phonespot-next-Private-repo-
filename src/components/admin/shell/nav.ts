@@ -12,10 +12,11 @@
 /**
  * repairs = åbne sager i butikken; newRepairs = ikke-modtagne, til notifikationer;
  * webBookings = nye reparationsanmodninger fra hjemmesiden (Sagsstyrings menu-tal).
+ * transfers = overførsler, butikken skal sende eller modtage.
  */
 import type { Permission } from "@/lib/auth/permissions";
 
-export type CountKey = "orders" | "repairs" | "newRepairs" | "webBookings" | "inquiries" | "buyback";
+export type CountKey = "orders" | "repairs" | "newRepairs" | "webBookings" | "inquiries" | "buyback" | "transfers";
 
 export interface NavChild {
   href: string;
@@ -23,9 +24,19 @@ export interface NavChild {
   /** Ekstra sti-præfikser, der hører til dette punkt. */
   match?: string[];
   countKey?: CountKey;
+  countSuffix?: string;
   /** Kun ejeren ser punktet (siden og API'et håndhæver det også). */
   ownerOnly?: boolean;
+  /** Kun ejer og manager (siden kan ikke bruges af andre). */
+  managerUp?: boolean;
+  /** Skjules for praktikanter. */
+  noIntern?: boolean;
+  /** Foldes sammen under "Mere" eller "Ejerværktøjer", så det daglige står øverst. */
+  group?: NavGroup;
 }
+
+export type NavGroup = "mere" | "ejer";
+export const NAV_GROUP_LABELS: Record<NavGroup, string> = { mere: "Mere", ejer: "Ejerværktøjer" };
 
 export interface NavArea {
   key: string;
@@ -107,21 +118,25 @@ export const NAV: NavArea[] = [
     label: "Varer",
     href: "/admin/varer",
     match: ["/admin/produkter", "/admin/reservedele"],
+    countSuffix: "venter",
     icon: ["M4 5v14M7 5v14M11 5v14M14 5v14M17 5v14M20 5v14"],
     children: [
       { href: "/admin/varer", label: "Lager" },
-      { href: "/admin/varer/overforsler", label: "Overførsler" },
-      { href: "/admin/platform/products", label: "Produkter", match: ["/admin/platform/sku"] },
-      { href: "/admin/tilbehoer", label: "Tilbehør", match: ["/admin/spot"] },
-      { href: "/admin/produkter/hurtig-cover", label: "Hurtig tilbehørsoptagelse", match: ["/admin/tilfoej-cover"] },
-      { href: "/admin/varer/reparationer", label: "Reparationer" },
+      { href: "/admin/varer/optaelling", label: "Optælling", noIntern: true },
+      { href: "/admin/varer/overforsler", label: "Overførsler", countKey: "transfers", countSuffix: "venter" },
+      { href: "/admin/varer/modtag", label: "Modtag varer", managerUp: true },
       { href: "/admin/platform/stock", label: "Enheder på lager" },
       { href: "/admin/platform/intake", label: "Registrér enhed" },
-      { href: "/admin/prisskilte", label: "Prisskilte" },
-      { href: "/admin/produkter/importer", label: "Importér fra leverandør" },
-      { href: "/admin/platform/kategorier", label: "Kategorier" },
-      { href: "/admin/foneday", label: "Foneday" },
-      { href: "/admin/foxway-import", label: "Foxway-import" },
+      { href: "/admin/produkter/hurtig-cover", label: "Hurtig tilbehørsoptagelse", match: ["/admin/tilfoej-cover"] },
+      { href: "/admin/platform/products", label: "Produkter", match: ["/admin/platform/sku"], group: "mere" },
+      { href: "/admin/tilbehoer", label: "Tilbehør", match: ["/admin/spot"], group: "mere" },
+      { href: "/admin/varer/reparationer", label: "Reparationer", managerUp: true, group: "mere" },
+      { href: "/admin/prisskilte", label: "Prisskilte", group: "mere" },
+      { href: "/admin/varer/flyt", label: "Flyt lager", ownerOnly: true, group: "ejer" },
+      { href: "/admin/produkter/importer", label: "Importér fra leverandør", ownerOnly: true, group: "ejer" },
+      { href: "/admin/platform/kategorier", label: "Kategorier", ownerOnly: true, group: "ejer" },
+      { href: "/admin/foneday", label: "Foneday", ownerOnly: true, group: "ejer" },
+      { href: "/admin/foxway-import", label: "Foxway-import", ownerOnly: true, group: "ejer" },
     ],
   },
   {
@@ -179,13 +194,21 @@ export const NAV: NavArea[] = [
 
 /**
  * Menuen som den ser ud for en rolle: ejer-områder og -punkter skjules for alle andre,
- * og områder med `permission` kræver at tilladelsen findes i `permissions`.
+ * områder med `permission` kræver at tilladelsen findes i `permissions`, og `role`
+ * styrer punkter, der er for managere eller ikke for praktikanter. Kun navigation:
+ * siderne og API'erne håndhæver selv adgangen.
  */
-export function visibleNav(isOwner: boolean, nav: NavArea[] = NAV, permissions: readonly string[] = []): NavArea[] {
+export function visibleNav(
+  isOwner: boolean,
+  nav: NavArea[] = NAV,
+  permissions: readonly string[] = [],
+  role: string = "employee",
+): NavArea[] {
   if (isOwner) return nav;
+  const allowed = (c: NavChild) => !c.ownerOnly && (!c.managerUp || role === "manager") && (!c.noIntern || role !== "intern");
   return nav
     .filter((area) => !area.ownerOnly && (!area.permission || permissions.includes(area.permission)))
-    .map((area) => (area.children ? { ...area, children: area.children.filter((c) => !c.ownerOnly) } : area));
+    .map((area) => (area.children ? { ...area, children: area.children.filter(allowed) } : area));
 }
 
 export interface ActiveNav {

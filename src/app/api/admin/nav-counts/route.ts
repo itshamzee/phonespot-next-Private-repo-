@@ -9,18 +9,20 @@ import {
   requireStaffScope,
   unauthorizedResponse,
 } from "@/lib/auth/store-scope-server";
+import { EMPTY_NOTICES, getTransferNotices } from "@/lib/transfers/notices";
 
 /**
  * GET /api/admin/nav-counts — tallene i sidemenuen og notifikationerne, afgrænset til
  * personalets butik. `orders` er betalte online-ordrer, der venter på at blive pakket/afhentet
  * (ikke afbrudte checkouts). `repairs` er åbne sager; `newRepairs` er sager, der ikke er modtaget endnu;
  * `webBookings` er de af dem, der kom fra hjemmesidens booking. `latestWebBooking` er den nyeste
- * af dem, så admin kan vise en besked, når en ny lander.
+ * af dem, så admin kan vise en besked, når en ny lander. `transfers` er overførsler, der venter på
+ * butikken (skal sendes + skal modtages), med detaljer i `transferNotices`.
  */
 export async function GET(request: Request) {
   const ctx = await requireStaffScope(request);
   if (!ctx) return unauthorizedResponse();
-  const { scope } = ctx;
+  const { staff, scope } = ctx;
 
   const supabase = createServerClient();
   const index = await loadLocationIndex();
@@ -29,7 +31,7 @@ export async function GET(request: Request) {
   const cutoff = staleCutoff(copenhagenDateString());
   const recent = `booking_details->>preferred_date.gte.${cutoff},and(booking_details->>preferred_date.is.null,created_at.gte.${cutoff})`;
 
-  const [orders, repairs, newRepairs, webBookings, latest, inquiries, buyback] = await Promise.all([
+  const [orders, repairs, newRepairs, webBookings, latest, inquiries, buyback, transfers] = await Promise.all([
     applyLocationScope(supabase
         .from("orders")
         .select("id", head)
@@ -74,6 +76,11 @@ export async function GET(request: Request) {
       supabase.from("contact_inquiries").select("id", head).eq("status", "ny").eq("source", "saelg-enhed"),
       scope,
     ),
+    // Overførsler må aldrig vælte de andre tal.
+    getTransferNotices(staff, scope, supabase).catch((err) => {
+      console.error("[nav-counts] transfers", err);
+      return EMPTY_NOTICES;
+    }),
   ]);
 
   return NextResponse.json(
@@ -94,6 +101,8 @@ export async function GET(request: Request) {
         : null,
       inquiries: inquiries.count ?? 0,
       buyback: buyback.count ?? 0,
+      transfers: transfers.toSend + transfers.toReceive,
+      transferNotices: transfers,
     },
     { headers: { "Cache-Control": "no-store" } },
   );

@@ -1,7 +1,8 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
-import { resolveActive, visibleNav, type CountKey, type NavArea } from "./nav";
+import { NAV_GROUP_LABELS, resolveActive, visibleNav, type CountKey, type NavArea, type NavChild, type NavGroup } from "./nav";
 import { NavPendingSignal } from "./nav-pending";
 import { useStoreScope } from "./store-scope-context";
 
@@ -56,10 +57,58 @@ export function Sidebar({
   onNavigate: () => void;
 }) {
   const { isOwner, me } = useStoreScope();
-  const nav = visibleNav(isOwner, undefined, me?.permissions ?? []);
+  const nav = visibleNav(isOwner, undefined, me?.permissions ?? [], me?.role);
+  const [openGroups, setOpenGroups] = useState<Partial<Record<NavGroup, boolean>>>({});
   const active = resolveActive(pathname, nav);
   const main = nav.filter((a) => !a.pinned);
   const pinned = nav.filter((a) => a.pinned);
+
+  const childClass = `m-press m-tap flex h-11 w-full items-center rounded-lg pl-[42px] pr-3 text-[13px] transition-colors lg:h-8 ${navFocus}`;
+
+  const renderChild = (area: NavArea, child: NavChild) => {
+    const current = active.child?.href === child.href;
+    return (
+      <li key={child.href}>
+        <Link
+          href={child.href}
+          onClick={onNavigate}
+          aria-current={current ? "page" : undefined}
+          className={`${childClass} ${current ? "font-semibold text-[#1A3D2E]" : "text-[#5E6A63] hover:text-[#15211B]"}`}
+        >
+          {child.label}
+          <Count
+            value={child.countKey ? counts[child.countKey] : child.href === area.href && area.countKey ? counts[area.countKey] : 0}
+            suffix={child.countSuffix}
+            muted
+          />
+          <NavPendingSignal />
+        </Link>
+      </li>
+    );
+  };
+
+  /** "Mere" og "Ejerværktøjer": foldet sammen, medmindre man står på en af siderne. */
+  const renderGroup = (area: NavArea, group: NavGroup) => {
+    const children = area.children!.filter((c) => c.group === group);
+    if (children.length === 0) return null;
+    const open = openGroups[group] ?? children.some((c) => c.href === active.child?.href);
+    return (
+      <li key={group}>
+        <button
+          type="button"
+          aria-expanded={open}
+          onClick={() => setOpenGroups((g) => ({ ...g, [group]: !open }))}
+          className={`${childClass} justify-between text-[#5E6A63] hover:text-[#15211B]`}
+        >
+          {NAV_GROUP_LABELS[group]}
+          <svg className={`h-3.5 w-3.5 ${open ? "rotate-180" : ""}`} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>
+            <path d="M4 6l4 4 4-4" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </button>
+        {open && <ul className="flex flex-col">{children.map((c) => renderChild(area, c))}</ul>}
+      </li>
+    );
+  };
 
   const renderArea = (area: NavArea, quiet = false) => {
     const isActive = active.area?.key === area.key;
@@ -87,25 +136,8 @@ export function Sidebar({
         </Link>
         {expanded && (
           <ul className="mb-1 mt-0.5 flex flex-col">
-            {area.children!.map((child) => {
-              const current = active.child?.href === child.href;
-              return (
-                <li key={child.href}>
-                  <Link
-                    href={child.href}
-                    onClick={onNavigate}
-                    aria-current={current ? "page" : undefined}
-                    className={`m-press m-tap flex h-8 items-center rounded-lg pl-[42px] pr-3 text-[13px] transition-colors ${navFocus} ${
-                      current ? "font-semibold text-[#1A3D2E]" : "text-[#5E6A63] hover:text-[#15211B]"
-                    }`}
-                  >
-                    {child.label}
-                    <Count value={child.countKey ? counts[child.countKey] : child.href === area.href && area.countKey ? counts[area.countKey] : 0} muted />
-                    <NavPendingSignal />
-                  </Link>
-                </li>
-              );
-            })}
+            {area.children!.filter((c) => !c.group).map((c) => renderChild(area, c))}
+            {(["mere", "ejer"] as const).map((group) => renderGroup(area, group))}
           </ul>
         )}
       </li>

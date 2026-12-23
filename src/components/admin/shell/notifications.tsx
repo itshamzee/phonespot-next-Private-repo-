@@ -2,6 +2,7 @@
 
 import { useRef } from "react";
 import Link from "next/link";
+import type { TransferNotices } from "@/lib/transfers/notices";
 import type { NavCounts } from "./sidebar";
 import { NavPendingSignal } from "./nav-pending";
 import { menuItemClass, usePopoverMenu } from "./use-popover-menu";
@@ -9,9 +10,17 @@ import { menuItemClass, usePopoverMenu } from "./use-popover-menu";
 /** Det der venter på personalet, som links. Tal kommer fra /api/admin/nav-counts (afgrænset til butikken). */
 type NotificationItem = { key: string; text: string; href: string; count: number };
 
-export function notificationItems(counts: NavCounts): NotificationItem[] {
+export type TransferBell = Pick<TransferNotices, "requestFrom" | "incomingFrom">;
+
+export function notificationItems(counts: NavCounts, transfers?: TransferBell | null): NotificationItem[] {
   const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
   const items: NotificationItem[] = [];
+  // Overførsler står øverst: en anden butik venter på os.
+  const board = "/admin/varer/overforsler";
+  for (const s of transfers?.requestFrom ?? [])
+    items.push({ key: `transfer-request-${s.name}`, text: `${s.name} beder om varer`, href: board, count: s.count });
+  for (const s of transfers?.incomingFrom ?? [])
+    items.push({ key: `transfer-incoming-${s.name}`, text: `Varer på vej fra ${s.name}`, href: board, count: s.count });
   if (counts.orders > 0) items.push({ key: "orders", text: `${plural(counts.orders, "ny webshop-ordre", "nye webshop-ordrer")}`, href: "/admin/platform/orders", count: counts.orders });
   if (counts.webBookings > 0)
     items.push({
@@ -26,12 +35,12 @@ export function notificationItems(counts: NavCounts): NotificationItem[] {
   return items;
 }
 
-export function NotificationsButton({ counts }: { counts: NavCounts }) {
+export function NotificationsButton({ counts, transfers }: { counts: NavCounts; transfers?: TransferBell | null }) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const menu = usePopoverMenu({ wrapRef, triggerRef, panelRef });
-  const items = notificationItems(counts);
+  const items = notificationItems(counts, transfers);
   const total = items.reduce((n, i) => n + i.count, 0);
 
   return (

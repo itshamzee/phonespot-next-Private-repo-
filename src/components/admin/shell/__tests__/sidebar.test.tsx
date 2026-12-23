@@ -10,7 +10,7 @@ const vejle: AdminMe = { id: "v", name: "Mikkel", email: "v@phonespot.dk", role:
 
 const vejleStat: AdminMe = { ...vejle, permissions: ["se_statistik"] };
 
-const counts: NavCounts = { orders: 2, repairs: 3, newRepairs: 5, webBookings: 2, inquiries: 4, buyback: 0 };
+const counts: NavCounts = { orders: 2, repairs: 3, newRepairs: 5, webBookings: 2, inquiries: 4, buyback: 0, transfers: 0 };
 
 function renderSidebar(me: AdminMe, pathname = "/admin") {
   return render(
@@ -95,6 +95,6 @@ describe("topbar-hjælpere", () => {
   it("notifikationer viser kun det, der venter", () => {
     expect(notificationItems(counts).map((i) => i.key)).toEqual(["orders", "webBookings", "inquiries"]);
     expect(notificationItems(counts)[1]).toMatchObject({ text: "2 nye reparationsanmodninger", href: "/admin/reparationer?fane=web", count: 2 });
-    expect(notificationItems({ orders: 0, repairs: 9, newRepairs: 3, webBookings: 0, inquiries: 0, buyback: 0 })).toEqual([]);
+    expect(notificationItems({ orders: 0, repairs: 9, newRepairs: 3, webBookings: 0, inquiries: 0, buyback: 0, transfers: 0 })).toEqual([]);
   });
 });
