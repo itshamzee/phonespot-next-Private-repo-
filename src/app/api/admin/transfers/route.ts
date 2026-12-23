@@ -4,6 +4,7 @@ import { requireStaffScope, unauthorizedResponse } from "@/lib/auth/store-scope-
 import { listTransfers, requestTransfer } from "@/lib/transfers/service";
 import { badRequest, readJson, requestSchema, transferErrorResponse } from "@/lib/transfers/route-helpers";
 import { TransferError } from "@/lib/transfers/errors";
+import { notifyTransferRequested } from "@/lib/email/transfer-request";
 
 /** GET /api/admin/transfers — overførsler synlige for medarbejderen (afgrænset på serveren). */
 export async function GET(request: Request) {
@@ -43,6 +44,8 @@ export async function POST(request: Request) {
       lines: parsed.data.lines,
       note: parsed.data.note ?? null,
     });
+    // Kaster aldrig; anmodningen er oprettet uanset om mailen kommer frem.
+    await notifyTransferRequested(result.id);
     return NextResponse.json(result, { status: 201 });
   } catch (err) {
     return transferErrorResponse(err, "Anmodningen kunne ikke oprettes");

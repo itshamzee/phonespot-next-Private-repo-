@@ -9,6 +9,9 @@ const state = vi.hoisted(() => ({
 vi.mock("@/lib/auth/require-staff", () => ({ requireStaff: vi.fn(async () => state.staff) }));
 vi.mock("@/lib/supabase/client", () => ({ createServerClient: () => state.client }));
 
+const notify = vi.hoisted(() => vi.fn(async () => {}));
+vi.mock("@/lib/email/transfer-request", () => ({ notifyTransferRequested: notify }));
+
 import { createFakeDb } from "@/test/fake-supabase";
 import { resetLocationCache } from "@/lib/auth/store-scope-server";
 import { GET, POST } from "../route";
@@ -59,6 +62,12 @@ describe("POST /api/admin/transfers", () => {
     const res = await post({ fromSlug: "slagelse", toSlug: "slagelse", lines: [{ skuProductId: SKU, qty: 2 }] });
     expect(res.status).toBe(201);
     expect(rpc).toHaveBeenCalledWith("transfer_request", expect.objectContaining({ p_from: L.slagelse, p_to: L.vejle, p_staff_id: "v" }));
+  });
+
+  it("mails the sending store after a request", async () => {
+    state.staff = VEJLE;
+    await post({ fromSlug: "slagelse", lines: [{ skuProductId: SKU, qty: 2 }] });
+    expect(notify).toHaveBeenCalledWith(TID);
   });
 
   it("cannot request from your own store", async () => {
