@@ -6,7 +6,7 @@ import { Sidebar, type NavCounts } from "../sidebar";
 import { notificationItems } from "../notifications";
 
 const DAILY = ["Lager", "Optælling", "Overførsler", "Enheder på lager", "Registrér enhed", "Hurtig tilbehørsoptagelse"];
-const MANAGER_DAILY = ["Lager", "Optælling", "Overførsler", "Modtag varer", "Enheder på lager", "Registrér enhed", "Hurtig tilbehørsoptagelse"];
+const MANAGER_DAILY = ["Lager", "Optælling", "Overførsler", "Modtag varer", "Lagerværdi", "Enheder på lager", "Registrér enhed", "Hurtig tilbehørsoptagelse"];
 const OWNER_TOOLS = ["Flyt lager", "Importér fra leverandør", "Kategorier", "Foneday", "Foxway-import"];
 
 const varer = (isOwner: boolean, role: string, group?: "mere" | "ejer") =>

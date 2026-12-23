@@ -125,6 +125,7 @@ export const NAV: NavArea[] = [
       { href: "/admin/varer/optaelling", label: "Optælling", noIntern: true },
       { href: "/admin/varer/overforsler", label: "Overførsler", countKey: "transfers", countSuffix: "venter" },
       { href: "/admin/varer/modtag", label: "Modtag varer", managerUp: true },
+      { href: "/admin/varer/vaerdi", label: "Lagerværdi", managerUp: true },
       { href: "/admin/platform/stock", label: "Enheder på lager" },
       { href: "/admin/platform/intake", label: "Registrér enhed" },
       { href: "/admin/produkter/hurtig-cover", label: "Hurtig tilbehørsoptagelse", match: ["/admin/tilfoej-cover"] },
