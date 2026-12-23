@@ -299,6 +299,17 @@ export function useCountSession(store: CountStoreSlug) {
     setView({ kind: "idle" });
   }, [clearPrompts, setView]);
 
+  /** En ny vare er oprettet og talt: vis kvittering med Fortryd, og gør klar til næste scan. */
+  const created = useCallback(
+    (result: { countId: string; countedQty: number; title: string }) => {
+      vibrate(40);
+      reset();
+      showToast(`Gemt: ${result.countedQty} stk. ${result.title}`, result.countId);
+      void loadProgress();
+    },
+    [loadProgress, reset, showToast],
+  );
+
   const undo = useCallback(
     (countId: string) => {
       void enqueue(async () => {
@@ -347,6 +358,7 @@ export function useCountSession(store: CountStoreSlug) {
     skip,
     setScanMode,
     startCreate,
+    created,
     reset,
     undo,
     dismissToast,

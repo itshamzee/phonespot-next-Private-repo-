@@ -62,6 +62,9 @@ beforeEach(() => {
         if (next) return json(next.body, next.status);
         return json({ countId: "c1", previousQty: 0, countedQty: body.counted, delta: body.counted, location }, 201);
       }
+      if (url.pathname.endsWith("/create")) {
+        return json({ countId: "c7", previousQty: 0, countedQty: body.counted, delta: body.counted, location, productId: "p7", title: body.title }, 201);
+      }
       if (url.pathname.endsWith("/barcode")) return json({ productId: body.productId, ean: body.code });
       return json({ countId: "c1", previousQty: 0, countedQty: 0, delta: 0 });
     }),
@@ -256,15 +259,23 @@ describe("Optælling", () => {
     await waitFor(() => expect(field()).toHaveFocus());
   });
 
-  it("opretter ikke en ny vare endnu, men siger det", async () => {
+  it("opretter en ukendt vare som kladde og tæller den op", async () => {
     setup();
     scan("999999");
     fireEvent.click(await screen.findByRole("button", { name: "Opret ny vare" }));
     fireEvent.click(screen.getByRole("button", { name: "Cover" }));
-    fireEvent.change(screen.getByLabelText("Navn"), { target: { value: "Sort cover" } });
-    fireEvent.change(screen.getByLabelText("Antal"), { target: { value: "2" } });
-    fireEvent.click(screen.getByRole("button", { name: "Gem" }));
-    expect(screen.getByText(/Oprettelse af nye varer kommer i næste trin/)).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Navn, som det står på pakken"), { target: { value: "Sort cover" } });
+    fireEvent.change(screen.getByLabelText("Hvor mange har du talt?"), { target: { value: "2" } });
+    fireEvent.click(screen.getByRole("button", { name: "Gem 2" }));
+    expect(await screen.findByText("Gemt: 2 stk. Sort cover")).toBeInTheDocument();
+    expect(api.calls.find((c) => c.url.endsWith("/create"))?.body).toEqual({
+      kind: "cover",
+      title: "Sort cover",
+      code: "999999",
+      counted: 2,
+      locationSlug: "vejle-gaagade",
+    });
     expect(api.calls.some((c) => c.url === "/api/admin/products")).toBe(false);
+    await waitFor(() => expect(field()).toHaveFocus());
   });
 });

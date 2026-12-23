@@ -75,6 +75,8 @@ TO service_role;
 -- Medarbejdere i admin: kun læsning, og kun det browseren faktisk henter.
 GRANT SELECT ON public.repair_tickets, public.app_settings TO authenticated;
 
+-- Ældre miljøer kan have en åben politik fra før; i prod fandtes ingen (tjekket 23/12).
+DROP POLICY IF EXISTS "Allow all for authenticated users" ON public.repair_tickets;
 DROP POLICY IF EXISTS "staff read repair_tickets" ON public.repair_tickets;
 CREATE POLICY "staff read repair_tickets" ON public.repair_tickets
   FOR SELECT TO authenticated

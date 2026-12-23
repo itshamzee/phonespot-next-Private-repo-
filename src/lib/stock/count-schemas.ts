@@ -24,3 +24,18 @@ export const attachBarcodeSchema = z.object({
     .trim()
     .regex(/^[A-Za-z0-9._/-]{4,64}$/, "Koden kan ikke læses"),
 });
+
+export const DRAFT_KINDS = ["cover", "glas", "oplader", "kabel", "skaerm", "batteri", "andet"] as const;
+export type DraftKind = (typeof DRAFT_KINDS)[number];
+
+export const createDraftSchema = z.object({
+  kind: z.enum(DRAFT_KINDS),
+  title: z.string().trim().min(3, "Skriv et navn på varen").max(160),
+  code: z
+    .string()
+    .trim()
+    .regex(/^[A-Za-z0-9._/-]{4,64}$/, "Koden kan ikke læses")
+    .nullish(),
+  counted: z.number().int().min(0).max(100_000),
+  locationSlug: z.string().max(40).optional(),
+});

@@ -4,6 +4,7 @@ import { isOwner, locationIdForSlug, normalizeScopeSlug, staffStoreSlug } from "
 import { loadLocationIndex } from "@/lib/auth/store-scope-server";
 import { copenhagenDateString, copenhagenDayBounds } from "@/lib/pos/copenhagen";
 import { TransferError } from "@/lib/transfers/errors";
+import type { DraftKind } from "./count-schemas";
 import { COUNT_STORE_SLUGS, STOCK_LABELS, canSeeCost, isCountStore, searchTokens, type CountStoreSlug } from "./rules";
 
 /**
@@ -457,4 +458,62 @@ export async function countProgress(
       undoneAt: r.undone_at,
     })),
   };
+}
+
+/* ------------------------------ ny vare under optælling ------------------------------ */
+
+export type CreateDraftResult = SetCountResult & { productId: string; title: string };
+
+const DRAFT_SUBCATEGORY: Record<Exclude<DraftKind, "skaerm" | "batteri">, string> = {
+  cover: "cover",
+  glas: "screen_protector",
+  oplader: "charger",
+  kabel: "cable",
+  andet: "other",
+};
+
+/**
+ * Opret en vare, der ikke fandtes, og tæl den op i samme hug. Varen bliver en KLADDE:
+ * ikke udgivet på webshoppen, ingen pris, ikke lagersalg. Skærme og batterier oprettes som
+ * reservedele til reparation (samme form som de øvrige dele). Mærket attributes.needs_review,
+ * så ejeren kan finde dem og sætte pris og kostpris bagefter.
+ */
+export async function createDraftForCount(
+  staff: Pick<StaffIdentity, "id">,
+  input: { kind: DraftKind; title: string; code?: string | null; counted: number; locationSlug: CountStoreSlug },
+  db: Db = createServerClient(),
+): Promise<CreateDraftResult> {
+  const code = input.code?.trim() || null;
+  if (code) {
+    const taken = (await findByCode(db, "id, title", code))[0];
+    if (taken) throw new TransferError("code_in_use", `Koden bruges allerede af: ${taken.title ?? "en anden vare"}`, 409);
+  }
+  const part = input.kind === "skaerm" || input.kind === "batteri";
+  const isGtin = code !== null && /^\d{8,14}$/.test(code);
+  const row = {
+    title: input.title.trim(),
+    ean: isGtin ? code : null,
+    barcode: code !== null && !isGtin ? code : null,
+    selling_price: 0,
+    status: "draft",
+    always_in_stock: false,
+    category: part ? "spare-part" : "accessory",
+    subcategory: part ? "spare-part" : DRAFT_SUBCATEGORY[input.kind as keyof typeof DRAFT_SUBCATEGORY],
+    repair_only: part,
+    is_active: !part,
+    attributes: { created_from: "optaelling", needs_review: true, kind: input.kind, created_by: staff.id },
+  };
+  const { data, error } = await db.from("sku_products").insert(row).select("id, title").single();
+  if (error || !data) {
+    console.error("[stock-count] draft create failed", error);
+    throw new TransferError("internal", "Varen kunne ikke oprettes", 500);
+  }
+  try {
+    const change = await setCount(staff, { productId: data.id as string, locationSlug: input.locationSlug, counted: input.counted }, db);
+    return { ...change, productId: data.id as string, title: data.title as string };
+  } catch (err) {
+    // Uden optælling er kladden bare støj: fjern den igen, så et nyt forsøg ikke giver dubletter.
+    await db.from("sku_products").delete().eq("id", data.id);
+    throw err;
+  }
 }

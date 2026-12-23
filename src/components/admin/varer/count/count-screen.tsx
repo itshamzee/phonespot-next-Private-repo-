@@ -182,7 +182,7 @@ export function CountScreen({ location, canSwitch }: { location: CountLocation; 
             />
           )}
 
-          {view.kind === "create" && <CreateDraft code={view.code} onClose={s.reset} />}
+          {view.kind === "create" && <CreateDraft code={view.code} store={store} onClose={s.reset} onCreated={s.created} />}
         </>
       )}
 

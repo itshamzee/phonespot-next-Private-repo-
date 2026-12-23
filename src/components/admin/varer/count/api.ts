@@ -1,4 +1,5 @@
-import type { AttachBarcodeResult, CountChange, CountProgress, LookupResult, SetCountResult } from "@/lib/stock/count";
+import type { AttachBarcodeResult, CountChange, CountProgress, CreateDraftResult, LookupResult, SetCountResult } from "@/lib/stock/count";
+import type { DraftKind } from "@/lib/stock/count-schemas";
 import type { CountStoreSlug } from "@/lib/stock/rules";
 
 /** Kald til /api/admin/stock/count/*. `status` 0 betyder, at serveren ikke kunne nås. */
@@ -47,4 +48,8 @@ export function attachBarcode(productId: string, code: string) {
 
 export function fetchProgress(store: CountStoreSlug) {
   return call<CountProgress>(`${BASE}/progress?locationSlug=${store}`);
+}
+
+export function createDraft(input: { kind: DraftKind; title: string; code: string; counted: number }, store: CountStoreSlug) {
+  return call<CreateDraftResult>(`${BASE}/create`, { ...input, locationSlug: store });
 }
