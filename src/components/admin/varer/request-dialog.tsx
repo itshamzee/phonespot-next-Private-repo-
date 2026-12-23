@@ -3,12 +3,17 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { SCOPE_LABELS, type ScopeSlug } from "@/lib/auth/store-scope";
-import { requestSources, type OverviewRow } from "@/lib/stock/rules";
-import { postJson } from "@/lib/transfers/client";
+import type { ScopeSlug } from "@/lib/auth/store-scope";
+import { STOCK_LABELS, requestSources, type OverviewRow } from "@/lib/stock/rules";
+import { postJson, refreshCounts } from "@/lib/transfers/client";
+import { Button } from "@/components/admin/ui/button";
+import { Chip } from "@/components/admin/ui/chip";
+import { Input, Textarea } from "@/components/admin/ui/input";
 import { Modal } from "./modal";
 
-/** Anmod om en vare fra en anden butik. Lager flytter først når modtageren scanner varen ind. */
+const QUICK_QTY = [1, 2, 3, 5];
+
+/** Anmod om en vare fra en anden butik. Lager flytter først når modtageren har modtaget den. */
 export function RequestDialog({
   row,
   mine,
@@ -19,17 +24,18 @@ export function RequestDialog({
   onClose: () => void;
 }) {
   const router = useRouter();
-  const sources = useMemo(() => requestSources(row, mine), [row, mine]);
-  const [from, setFrom] = useState<ScopeSlug | "">(
-    () => [...sources].sort((a, b) => row.qty[b] - row.qty[a])[0] ?? "",
-  );
-  const [qty, setQty] = useState(1);
+  // Butikken med flest står først og er valgt på forhånd.
+  const sources = useMemo(() => [...requestSources(row, mine)].sort((a, b) => row.qty[b] - row.qty[a]), [row, mine]);
+  const [from, setFrom] = useState<ScopeSlug | "">(() => sources[0] ?? "");
+  const [qtyText, setQtyText] = useState("1");
   const [note, setNote] = useState("");
+  const [showNote, setShowNote] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
 
   const max = from ? Math.max(1, row.qty[from]) : 1;
+  const qty = Math.max(1, Math.min(max, Math.floor(Number(qtyText) || 1)));
 
   async function submit() {
     if (!from) return;
@@ -39,13 +45,14 @@ export function RequestDialog({
       row.kind === "sku"
         ? { skuProductId: row.skuProductId, qty }
         : { templateId: row.templateId, storage: row.storage, grade: row.grade, qty };
-    const res = await postJson("/api/admin/transfers", { fromSlug: from, toSlug: mine, note: note || null, lines: [line] });
+    const res = await postJson("/api/admin/transfers", { fromSlug: from, toSlug: mine, note: note.trim() || null, lines: [line] });
     setBusy(false);
     if (!res.ok) {
       setError(res.error);
       return;
     }
     setDone(true);
+    refreshCounts();
     router.refresh();
   }
 
@@ -60,80 +67,79 @@ export function RequestDialog({
           <>
             <Link
               href="/admin/varer/overforsler"
-              className="flex h-10 items-center rounded-lg border border-[#C9D0C7] px-4 text-[14px] font-semibold text-[#15211B] hover:bg-[#F5F6F4]"
+              className="flex min-h-11 items-center rounded-lg border border-sand px-4 text-[14px] font-semibold text-charcoal hover:bg-cream"
             >
               Se overførsler
             </Link>
-            <button type="button" onClick={onClose} className="h-10 rounded-lg bg-[#1A3D2E] px-4 text-[14px] font-semibold text-white">
+            <Button variant="primary" className="min-h-11" onClick={onClose}>
               Luk
-            </button>
+            </Button>
           </>
         ) : (
           <>
-            <button type="button" onClick={onClose} className="h-10 rounded-lg px-4 text-[14px] text-[#3D4842] hover:bg-[#F5F6F4]">
+            <Button variant="quiet" className="min-h-11" onClick={onClose}>
               Annuller
-            </button>
-            <button
-              type="button"
-              onClick={submit}
-              disabled={busy || !from}
-              className="h-10 rounded-lg bg-[#1A3D2E] px-4 text-[14px] font-semibold text-white disabled:opacity-50"
-            >
-              {busy ? "Sender anmodning" : "Send anmodning"}
-            </button>
+            </Button>
+            <Button variant="primary" className="min-h-11" loading={busy} disabled={!from} onClick={submit}>
+              Send anmodning
+            </Button>
           </>
         )
       }
     >
       {done ? (
-        <p className="text-[15px]">
-          Anmodningen er sendt til {from ? SCOPE_LABELS[from] : "afsenderen"}. Varen står som &quot;På vej&quot;, når de har pakket den, og
-          lægges på lager hos jer, når I scanner den ind.
-        </p>
+        <p className="text-[15px]">Sendt til {from ? STOCK_LABELS[from] : "afsenderen"}. I får besked, når den er på vej.</p>
       ) : (
         <div className="flex flex-col gap-4 text-[14px]">
           <div>
-            <p className="font-semibold">{row.name}</p>
-            <p className="text-[#5E6A63]">Til {SCOPE_LABELS[mine]}</p>
+            <p className="text-[16px] font-semibold">{row.name}</p>
+            <p className="text-[#5E6A63]">Til {STOCK_LABELS[mine]}</p>
           </div>
-          <label className="flex flex-col gap-1.5">
-            <span className="font-medium">Fra butik</span>
-            <select
-              value={from}
-              onChange={(e) => {
-                setFrom(e.target.value as ScopeSlug);
-                setQty(1);
-              }}
-              className="h-10 rounded-lg border border-[#C9D0C7] bg-white px-3"
-            >
+          <div role="group" aria-label="Fra" className="flex flex-col gap-1.5">
+            <span className="font-medium">Fra</span>
+            <div className="flex flex-wrap gap-2">
               {sources.map((s) => (
-                <option key={s} value={s}>
-                  {SCOPE_LABELS[s]} ({row.qty[s]} på lager)
-                </option>
+                <Chip key={s} size="lg" selected={from === s} onToggle={() => setFrom(s)}>
+                  {STOCK_LABELS[s]} · {row.qty[s]}
+                </Chip>
               ))}
-            </select>
-          </label>
-          <label className="flex flex-col gap-1.5">
-            <span className="font-medium">Antal</span>
-            <input
-              type="number"
-              min={1}
-              max={max}
-              value={qty}
-              onChange={(e) => setQty(Math.max(1, Math.min(max, Math.floor(Number(e.target.value) || 1))))}
-              className="h-10 w-28 rounded-lg border border-[#C9D0C7] px-3"
-            />
-          </label>
-          <label className="flex flex-col gap-1.5">
-            <span className="font-medium">Besked (valgfri)</span>
-            <textarea
-              value={note}
-              onChange={(e) => setNote(e.target.value)}
-              rows={2}
-              maxLength={500}
-              className="rounded-lg border border-[#C9D0C7] px-3 py-2"
-            />
-          </label>
+            </div>
+          </div>
+          <div role="group" aria-label="Hvor mange?" className="flex flex-col gap-1.5">
+            <span className="font-medium">Hvor mange?</span>
+            <div className="flex flex-wrap items-center gap-2">
+              {QUICK_QTY.filter((n) => n <= max).map((n) => (
+                <Chip key={n} size="lg" selected={qty === n} onToggle={() => setQtyText(String(n))}>
+                  {n}
+                </Chip>
+              ))}
+              <div className="w-24">
+                <Input
+                  aria-label="Antal"
+                  inputMode="numeric"
+                  value={qtyText}
+                  onFocus={(e) => e.target.select()}
+                  onChange={(e) => setQtyText(e.target.value.replace(/\D/g, ""))}
+                  onBlur={() => setQtyText(String(qty))}
+                  className="min-h-11"
+                />
+              </div>
+            </div>
+          </div>
+          {showNote ? (
+            <label className="flex flex-col gap-1.5">
+              <span className="font-medium">Besked</span>
+              <Textarea autoFocus value={note} onChange={(e) => setNote(e.target.value)} rows={2} maxLength={500} />
+            </label>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setShowNote(true)}
+              className="min-h-11 self-start text-[14px] text-[#1A3D2E] underline underline-offset-2"
+            >
+              Tilføj besked
+            </button>
+          )}
           {error && (
             <p role="alert" className="rounded-lg bg-[#FDECEC] px-3 py-2 text-[#B42318]">
               {error}

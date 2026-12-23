@@ -10,7 +10,8 @@ export function Chip({
   selected: boolean;
   onToggle: () => void;
   children: React.ReactNode;
-  size?: "md" | "sm";
+  /** "lg" er til telefonen: mindst 44 px høj. */
+  size?: "lg" | "md" | "sm";
 }) {
   return (
     <button
@@ -18,7 +19,7 @@ export function Chip({
       aria-pressed={selected}
       onClick={onToggle}
       className={`rounded-full border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-light ${
-        size === "sm" ? "px-2.5 py-0.5 text-[12px]" : "px-3 py-1 text-[13px]"
+        size === "sm" ? "px-2.5 py-0.5 text-[12px]" : size === "lg" ? "min-h-11 min-w-11 px-4 text-[14px]" : "px-3 py-1 text-[13px]"
       } ${
         selected
           ? "border-green-eco bg-green-eco text-white"

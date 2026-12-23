@@ -9,7 +9,9 @@ import { Modal } from "./modal";
 /** Pak og send. Afsenderen kan sende mindre end anmodet; enheder vælges automatisk (ældste først). */
 export function SendDialog({ transfer, onClose }: { transfer: Transfer; onClose: () => void }) {
   const router = useRouter();
-  const [qty, setQty] = useState<Record<string, number>>(() => Object.fromEntries(transfer.lines.map((l) => [l.id, l.qty])));
+  const [qty, setQty] = useState<Record<string, number>>(() =>
+    Object.fromEntries(transfer.lines.map((l) => [l.id, Math.min(l.qty, l.senderQty ?? l.qty)])),
+  );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
@@ -38,19 +40,19 @@ export function SendDialog({ transfer, onClose }: { transfer: Transfer; onClose:
       width={520}
       footer={
         done ? (
-          <button type="button" onClick={onClose} className="h-10 rounded-lg bg-[#1A3D2E] px-4 text-[14px] font-semibold text-white">
+          <button type="button" onClick={onClose} className="h-11 rounded-lg bg-[#1A3D2E] px-4 text-[14px] font-semibold text-white">
             Luk
           </button>
         ) : (
           <>
-            <button type="button" onClick={onClose} className="h-10 rounded-lg px-4 text-[14px] text-[#3D4842] hover:bg-[#F5F6F4]">
+            <button type="button" onClick={onClose} className="h-11 rounded-lg px-4 text-[14px] text-[#3D4842] hover:bg-[#F5F6F4]">
               Annuller
             </button>
             <button
               type="button"
               disabled={busy || total === 0}
               onClick={submit}
-              className="h-10 rounded-lg bg-[#1A3D2E] px-4 text-[14px] font-semibold text-white disabled:opacity-50"
+              className="h-11 rounded-lg bg-[#1A3D2E] px-4 text-[14px] font-semibold text-white disabled:opacity-50"
             >
               {busy ? "Sender" : "Marker som sendt"}
             </button>
@@ -77,13 +79,15 @@ export function SendDialog({ transfer, onClose }: { transfer: Transfer; onClose:
                     <span className="sr-only">Antal {l.description}</span>
                     <input
                       type="number"
+                      inputMode="numeric"
+                      onFocus={(e) => e.target.select()}
                       min={0}
                       max={l.qty}
                       value={qty[l.id] ?? l.qty}
                       onChange={(e) =>
                         setQty((cur) => ({ ...cur, [l.id]: Math.max(0, Math.min(l.qty, Math.floor(Number(e.target.value) || 0))) }))
                       }
-                      className="h-9 w-20 rounded-lg border border-[#C9D0C7] px-2"
+                      className="h-11 w-20 rounded-lg border border-[#C9D0C7] px-2"
                     />
                     <span className="text-[#5E6A63]">af {l.qty}</span>
                   </label>

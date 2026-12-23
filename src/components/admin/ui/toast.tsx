@@ -19,8 +19,10 @@ import { MOTION_MS } from "./motion";
  */
 
 export type ToastTone = "neutral" | "error";
-type ToastItem = { id: number; message: string; tone: ToastTone };
-type ToastFn = (message: string, options?: { tone?: ToastTone }) => void;
+/** Valgfri knap i beskeden, fx "Fortryd". Beskeden står da lige så længe som en fejl. */
+export type ToastAction = { label: string; onClick: () => void };
+type ToastItem = { id: number; message: string; tone: ToastTone; action?: ToastAction };
+type ToastFn = (message: string, options?: { tone?: ToastTone; action?: ToastAction }) => void;
 
 const VISIBLE_MS: Record<ToastTone, number> = { neutral: 4000, error: 8000 };
 /** --dur-base: tid til at tone ud, før næste vises. */
@@ -55,7 +57,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     timer.current = setTimeout(() => {
       setOpen(false);
       timer.current = setTimeout(showNext, EXIT_MS);
-    }, VISIBLE_MS[next.tone]);
+    }, next.action ? VISIBLE_MS.error : VISIBLE_MS[next.tone]);
   }, []);
 
   useEffect(
@@ -67,7 +69,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 
   const toast = useCallback<ToastFn>(
     (message, options) => {
-      queue.current.push({ id: nextId.current++, message, tone: options?.tone ?? "neutral" });
+      queue.current.push({ id: nextId.current++, message, tone: options?.tone ?? "neutral", action: options?.action });
       if (!active.current) showNext();
     },
     [showNext],
@@ -116,6 +118,20 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           className="m-toast [grid-area:1/1] max-w-[min(480px,100%)] rounded-[10px] bg-[#15211B] px-[18px] py-3 text-[14px] text-white empty:p-0"
         >
           {text("neutral")}
+          {current?.tone === "neutral" && current.action && (
+            <button
+              type="button"
+              onClick={() => {
+                current.action?.onClick();
+                setOpen(false);
+                if (timer.current) clearTimeout(timer.current);
+                timer.current = setTimeout(showNext, EXIT_MS);
+              }}
+              className="ml-3 inline-flex min-h-11 items-center px-2 font-semibold underline underline-offset-2"
+            >
+              {current.action.label}
+            </button>
+          )}
         </div>
         <div
           role="alert"

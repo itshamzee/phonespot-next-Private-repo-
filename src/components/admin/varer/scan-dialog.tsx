@@ -66,33 +66,33 @@ export function ScanDialog({ transfer, onClose }: { transfer: Transfer; onClose:
       width={600}
       footer={
         done ? (
-          <button type="button" onClick={onClose} className="h-10 rounded-lg bg-[#1A3D2E] px-4 text-[14px] font-semibold text-white">
+          <button type="button" onClick={onClose} className="h-11 rounded-lg bg-[#1A3D2E] px-4 text-[14px] font-semibold text-white">
             Luk
           </button>
         ) : confirmShort ? (
           <>
-            <button type="button" onClick={() => setConfirmShort(false)} className="h-10 rounded-lg px-4 text-[14px] text-[#3D4842] hover:bg-[#F5F6F4]">
+            <button type="button" onClick={() => setConfirmShort(false)} className="h-11 rounded-lg px-4 text-[14px] text-[#3D4842] hover:bg-[#F5F6F4]">
               Tilbage
             </button>
             <button
               type="button"
               disabled={busy}
               onClick={() => submit(true)}
-              className="h-10 rounded-lg bg-[#9A5B0A] px-4 text-[14px] font-semibold text-white disabled:opacity-50"
+              className="h-11 rounded-lg bg-[#9A5B0A] px-4 text-[14px] font-semibold text-white disabled:opacity-50"
             >
               Ja, luk med mangler
             </button>
           </>
         ) : (
           <>
-            <button type="button" onClick={onClose} className="h-10 rounded-lg px-4 text-[14px] text-[#3D4842] hover:bg-[#F5F6F4]">
+            <button type="button" onClick={onClose} className="h-11 rounded-lg px-4 text-[14px] text-[#3D4842] hover:bg-[#F5F6F4]">
               Annuller
             </button>
             {missing > 0 && scanned > 0 && (
               <button
                 type="button"
                 onClick={() => setConfirmShort(true)}
-                className="h-10 rounded-lg border border-[#C9D0C7] px-4 text-[14px] font-semibold text-[#15211B] hover:bg-[#F5F6F4]"
+                className="h-11 rounded-lg border border-[#C9D0C7] px-4 text-[14px] font-semibold text-[#15211B] hover:bg-[#F5F6F4]"
               >
                 Modtag og luk med mangler
               </button>
@@ -101,7 +101,7 @@ export function ScanDialog({ transfer, onClose }: { transfer: Transfer; onClose:
               type="button"
               disabled={busy || scanned === 0}
               onClick={() => submit(false)}
-              className="h-10 rounded-lg bg-[#2F8F55] px-4 text-[14px] font-semibold text-white disabled:opacity-50"
+              className="h-11 rounded-lg bg-[#2F8F55] px-4 text-[14px] font-semibold text-white disabled:opacity-50"
             >
               {busy ? "Gemmer" : missing === 0 ? "Modtag alt" : `Modtag ${scanned}`}
             </button>
@@ -175,7 +175,7 @@ export function ScanDialog({ transfer, onClose }: { transfer: Transfer; onClose:
                         type="button"
                         aria-label={`Ét færre ${l.description}`}
                         onClick={() => setPendingState(setPending(l, pending, got - 1))}
-                        className="h-8 w-8 rounded-lg border border-[#C9D0C7]"
+                        className="h-11 w-11 rounded-lg border border-[#C9D0C7]"
                       >
                         −
                       </button>
@@ -186,7 +186,7 @@ export function ScanDialog({ transfer, onClose }: { transfer: Transfer; onClose:
                         type="button"
                         aria-label={`Én mere ${l.description}`}
                         onClick={() => setPendingState(setPending(l, pending, got + 1))}
-                        className="h-8 w-8 rounded-lg border border-[#C9D0C7]"
+                        className="h-11 w-11 rounded-lg border border-[#C9D0C7]"
                       >
                         +
                       </button>
