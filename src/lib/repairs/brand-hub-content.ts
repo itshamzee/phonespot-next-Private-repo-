@@ -176,7 +176,7 @@ export const BRAND_HUB_CONTENT: Record<string, BrandHubContent> = {
   iphone: {
     label: "iPhone",
     answer: (p) =>
-      `Vi reparerer iPhone i ${storeTowns()}: skærmskift, batteriskift, ladestik og bagglas${p ? `, fra ${p}` : ""}. 90 % af skærm- og batteriskift er klar på 30 minutter, og du får livstidsgaranti på arbejde og dele. Kom forbi uden tid, eller send ind med gratis fragtlabel.`,
+      `Vi reparerer iPhone i ${storeTowns()}: skærmskift, batteriskift, ladestik og bagglas${p ? `, fra ${p}` : ""}. 90 % af skærm- og batteriskift er klar på 30 minutter, og du får livstidsgaranti på arbejde og dele (6 måneder på batteriskift). Kom forbi uden tid, eller send ind med gratis fragtlabel.`,
     body: [
       "Du vælger selv skærmkvaliteten, fra budget til original, og ser prisen på din præcise iPhone-model nedenfor.",
     ],

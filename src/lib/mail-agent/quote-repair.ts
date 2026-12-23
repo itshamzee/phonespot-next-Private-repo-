@@ -121,7 +121,7 @@ export async function quoteRepairImpl(
     const want = input.category.trim().toLowerCase();
     const key = [...byCategory.keys()].find((k) => k.toLowerCase() === want);
     if (!key) {
-      return `${model.name}: ingen pris på "${input.category}" i prislisten. Henvis til phonespot.dk/reparation eller foreslå gratis diagnose i butikken.`;
+      return `${model.name}: ingen pris på "${input.category}" i prislisten. Henvis til phonespot.dk/reparation eller foreslå et gratis hurtigt tjek ved disken i butikken.`;
     }
     const lines = byCategory.get(key)!.map((s) => {
       const price = Number(s.price_dkk);

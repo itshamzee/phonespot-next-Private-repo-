@@ -47,11 +47,11 @@ describe("diagnoseImpl", () => {
   });
   it("recommends free diagnosis for vandskade, with no number", async () => {
     const out = await diagnoseImpl(ctx(), { symptom_key: "vandskade" });
-    expect(out).toContain("gratis diagnose");
+    expect(out).toContain("gratis hurtigt tjek");
     expect(out).not.toMatch(/\d/);
     expect(out).not.toContain("quote_repair");
   });
   it("handles unknown keys", async () => {
-    expect(await diagnoseImpl(ctx(), { symptom_key: "xx" })).toContain("gratis diagnose");
+    expect(await diagnoseImpl(ctx(), { symptom_key: "xx" })).toContain("gratis hurtigt tjek");
   });
 });

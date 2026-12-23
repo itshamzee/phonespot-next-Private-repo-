@@ -70,7 +70,7 @@ export const COMPARISONS: Comparison[] = [
       },
       {
         feature: "Returret",
-        phonespot: "14 dage",
+        phonespot: "30 dage på enheder",
         competitor: "Brugt: Varierer / Ny: 14 dage",
       },
       {

@@ -16,18 +16,21 @@ export const revalidate = 3600;
 export const metadata: Metadata = {
   title: "iPhone-reparation i Vejle – mens du venter | PhoneSpot",
   description:
-    "iPhone-, Samsung- og MacBook-reparation i Vejle. 90 % af skærm- og batteriskift klar på 30 min. Livstidsgaranti på arbejde og dele. Gratis parkering ved døren.",
+    "iPhone-, Samsung- og MacBook-reparation i Vejle. 90 % af skærm- og batteriskift klar på 30 min. Livstidsgaranti på arbejde og dele. Værksted i gågaden, Torvegade 1C.",
   alternates: { canonical: "https://phonespot.dk/reparation-vejle" },
   openGraph: {
     title: "iPhone-reparation i Vejle – mens du venter | PhoneSpot",
     description:
-      "Skærmskift og batteriskift i Vejle mens du venter. Livstidsgaranti på arbejde og dele, faste priser og gratis parkering. Løversysselvej 3B, 7100 Vejle.",
+      "Skærmskift og batteriskift i Vejle mens du venter. Livstidsgaranti på arbejde og dele, faste priser og værksted i butikken. Torvegade 1C, 7100 Vejle.",
     url: "https://phonespot.dk/reparation-vejle",
     type: "website",
   },
 };
 
-const store = STORES.vejle;
+// Vejle C (gågaden) har værkstedet og er den butik, vi sender kunderne til
+// først (ejerbeslutning 2026-12-21). Vejle N nævnes som butik nr. 2.
+const store = STORES["vejle-gaagade"];
+const storeNorth = STORES.vejle;
 
 // Fælles garantitekst for bysiderne (ejerbeslutning 2026-10-16).
 const WARRANTY_ANSWER = REPAIR_WARRANTY_ANSWER;
@@ -70,7 +73,7 @@ const localBusinessJsonLd = {
   "@context": "https://schema.org",
   "@type": "ElectronicsRepair",
   name: store.name,
-  image: "https://phonespot.dk/images/store/butik-indvendig.jpg",
+  image: "https://phonespot.dk/images/store/torvegade-1c.webp",
   url: "https://phonespot.dk/reparation-vejle",
   sameAs: [
     "https://dk.trustpilot.com/review/phonespot.dk",
@@ -177,7 +180,7 @@ const FAQS = [
   {
     question: "Hvor ligger PhoneSpot Vejle?",
     answer:
-      "PhoneSpot Vejle ligger på Løversysselvej 3B, 7100 Vejle. Der er gratis parkering direkte foran butikken, og vi er nemt tilgængelige fra hele Vejle-området.",
+      "Værkstedet ligger i PhoneSpot Vejle C, Torvegade 1C i gågaden, 7100 Vejle. Vi har også butik i Vejle N, Løversysselvej 3B.",
   },
   {
     question: "Kan jeg komme forbi uden tidsbestilling?",
@@ -185,9 +188,9 @@ const FAQS = [
       "Ja, vi tager imod reparationer uden tidsbestilling. 90 % af skærm- og batteriskift er klar på 30 minutter. Du er altid velkommen til at kigge forbi uden forudgående aftale.",
   },
   {
-    question: "Er der parkering ved butikken?",
+    question: "Hvor parkerer jeg?",
     answer:
-      "Ja, der er gratis parkering direkte foran butikken på Løversysselvej 3B. Du kan parkere lige ved siden af indgangen — ingen P-afgift.",
+      "Der er 2 timers gratis parkering i Bryggen, få minutters gang fra butikken i gågaden. Kommer du fra nord, har butikken i Vejle N på Løversysselvej 3B parkering ved døren.",
   },
   {
     question: "Hvad koster reparation i Vejle?",
@@ -207,7 +210,7 @@ const FAQS = [
   {
     question: "Reparerer I computere og MacBook i Vejle?",
     answer:
-      "Ja. Vi skifter batteri, skærm, tastatur og ladestik på MacBook Air og MacBook Pro og renser computere, der bliver varme eller larmer. Har du en anden bærbar, så kom forbi Løversysselvej 3B, så vurderer vi den ved disken og giver dig en pris, før vi går i gang.",
+      "Ja. Vi skifter batteri, skærm, tastatur og ladestik på MacBook Air og MacBook Pro og renser computere, der bliver varme eller larmer. Har du en anden bærbar, så kom forbi butikken i gågaden, så vurderer vi den ved disken og giver dig en pris, før vi går i gang.",
   },
   {
     question: "Hvilke mærker reparerer I i Vejle?",
@@ -306,11 +309,11 @@ export default async function ReparationVejlePage() {
       {/* Svar først */}
       <section className="border-b border-[#E5E5EA] bg-white">
         <p className="mx-auto max-w-3xl px-4 py-8 text-base leading-relaxed text-[#111111]">
-          PhoneSpot Vejle, Løversysselvej 3B, 7100 Vejle, reparerer iPhone,
+          PhoneSpot Vejle C, Torvegade 1C i gågaden, reparerer iPhone,
           Samsung, iPad og MacBook uden tidsbestilling. 90 % af skærm- og
           batteriskift er klar på 30 minutter.
           {fromPrice !== null && ` Skærmskift starter fra ${formatKr(fromPrice)}`}
-          {` Du får ${REPAIR_WARRANTY_SHORT}.`} Gratis parkering ved døren.{" "}
+          {` Du får ${REPAIR_WARRANTY_SHORT}.`} Værkstedet ligger i butikken, og der er 2 timers gratis parkering i Bryggen.{" "}
           <Link href="/reparation/dyson" className="font-semibold text-[#1A3D2E] underline underline-offset-4">Vi reparerer også Dyson, Roborock, iRobot, Nespresso og De&apos;Longhi.</Link>
         </p>
       </section>
@@ -626,9 +629,9 @@ export default async function ReparationVejlePage() {
                   "Kig forbi uden tidsbestilling. Vi tjekker fejlen gratis ved disken og giver dig en fast pris, før vi går i gang.",
               },
               {
-                title: "Gratis parkering",
+                title: "Midt i gågaden",
                 description:
-                  "Der er gratis parkering direkte foran butikken. Nemt tilgængeligt fra hele Vejle-området.",
+                  "Værkstedet ligger i butikken på Torvegade 1C. Der er 2 timers gratis parkering i Bryggen, få minutters gang væk.",
               },
             ].map((item) => (
               <div
@@ -670,10 +673,10 @@ export default async function ReparationVejlePage() {
               Sådan finder du os i Vejle
             </h2>
             <p className="mt-3 text-base leading-relaxed text-[#6E6E73]">
-              PhoneSpot Vejle ligger på Løversysselvej 3B, 7100 Vejle. Vi er
-              nemt tilgængelige fra centrum og de omkringliggende bydele, og
-              der er gratis parkering direkte foran butikken. Se åbningstider og
-              kontaktinformation øverst på siden.
+              PhoneSpot Vejle C ligger på Torvegade 1C i gågaden, 7100 Vejle,
+              og værkstedet er i butikken. Der er 2 timers gratis parkering i
+              Bryggen. Vi har også butik i Vejle N, {storeNorth.street}. Se
+              åbningstider og kontaktinformation øverst på siden.
             </p>
           </div>
         </div>
@@ -779,7 +782,7 @@ export default async function ReparationVejlePage() {
             Klar til at få repareret din enhed?
           </h2>
           <p className="mt-4 text-base text-white/75">
-            Book en tid online eller kig forbi som walk-in på Løversysselvej 3B,
+            Book en tid online eller kig forbi som walk-in i gågaden, Torvegade 1C,
             7100 Vejle. Vi er klar til at hjælpe — hurtigt og professionelt.
           </p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
@@ -797,7 +800,7 @@ export default async function ReparationVejlePage() {
             </Link>
           </div>
           <p className="mt-8 text-sm text-white/50">
-            PhoneSpot Vejle · Løversysselvej 3B · 7100 Vejle ·{" "}
+            {store.name} · {store.street} · {store.zip} {store.city} ·{" "}
             <a
               href={`tel:${store.phone.replace(/\s/g, "")}`}
               className="hover:text-white/80"

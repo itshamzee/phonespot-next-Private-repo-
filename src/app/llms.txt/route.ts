@@ -65,8 +65,8 @@ ${[...storeLines(), ...upcomingStoreLines()].join("\n\n")}
 - [Komplet prisliste som tekst](${SITE}/llms-full.txt): pris på hver reparation for hver model (iPhone, Samsung, iPad, MacBook, konsoller m.fl.), én linje pr. ydelse
 - [Reparationspriser og fakta](${SITE}/reparation/priser): prisliste for alle modeller, garanti, ventetid, adresser og åbningstider samlet på én side
 - [Reparation — find model og pris](${SITE}/reparation): priser på skærmskift, batteriskift m.m. for alle modeller
-- [Reparation i Vejle](${SITE}/reparation-vejle): Løversysselvej 3B, 7100 Vejle. Walk-in, 90 % af skærm- og batteriskift klar på 30 min, livstidsgaranti på arbejde og dele, gratis parkering
-- [Reparation i Slagelse](${SITE}/reparation-slagelse): VestsjællandsCentret 10A, 103, 4200 Slagelse. Walk-in, 90 % af skærm- og batteriskift klar på 30 min, livstidsgaranti på arbejde og dele
+- [Reparation i Vejle](${SITE}/reparation-vejle): Værksted i PhoneSpot Vejle C, Torvegade 1C (gågaden), 7100 Vejle. Også butik i Vejle N, Løversysselvej 3B. Walk-in, 90 % af skærm- og batteriskift klar på 30 min, livstidsgaranti på arbejde og dele (6 mdr. på batteriskift), 2 timers gratis parkering i Bryggen
+- [Reparation i Slagelse](${SITE}/reparation-slagelse): VestsjællandsCentret 10A, 103, 4200 Slagelse. Walk-in, 90 % af skærm- og batteriskift klar på 30 min, livstidsgaranti på arbejde og dele (6 mdr. på batteriskift)
 - [Reparation i Esbjerg](${SITE}/reparation-esbjerg): Esbjerg Storcenter, Gl. Vardevej 230, 6715 Esbjerg N. iPhone, Samsung, iPad, computer og konsol, livstidsgaranti på arbejde og dele. Se åbningstidspunkt under Butikker
 - [iPad](${SITE}/reparation-esbjerg/ipad), [konsol](${SITE}/reparation-esbjerg/playstation) og [computer](${SITE}/reparation-esbjerg/computer) i Esbjerg; samme priser som i de andre butikker
 - Reparation for [Varde](${SITE}/reparation-varde) (ca. 20 min til Esbjerg Storcenter), [Ribe](${SITE}/reparation-ribe) (ca. 35 min) og [Bramming](${SITE}/reparation-bramming) (ca. 20 min), eller send ind med gratis fragtlabel

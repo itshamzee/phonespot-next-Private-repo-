@@ -210,7 +210,7 @@ export default async function RepairFactsPage() {
             {isStoreOpened(STORES["vejle-gaagade"]) && " og Torvegade 1C"} i Vejle,
             {isStoreOpened(STORES.esbjerg) && " i Esbjerg Storcenter"} og i
             VestsjællandsCentret i Slagelse. Du kan komme ind uden tidsbestilling, 90 % af skærm- og
-            batteriskift er klar på 30 minutter, og der er livstidsgaranti på arbejde og dele.
+            batteriskift er klar på 30 minutter, og der er livstidsgaranti på arbejde og dele (6 måneder på batteriskift).
             {screenRange && ` Skærmskift koster fra ${screenRange}`}
           </p>
           <p className="mt-4 text-sm text-[#6E6E73]">

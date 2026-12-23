@@ -47,7 +47,7 @@ export function getDeviceFaq(displayName: string, category = "iphone"): FaqItem[
     },
     {
       q: "Hvad hvis jeg ikke er tilfreds?",
-      a: "Du har 30 dages returret på enheder. Returner enheden i oprindelig stand, og vi refunderer det fulde beløb inkl. fragt. Ingen spørgsmål stillet.",
+      a: "Du har 30 dages returret på enheder. Returner enheden i samme stand, som du modtog den, og vi refunderer det fulde beløb inkl. fragt.",
     },
     {
       q: "Kan jeg returnere enheden?",

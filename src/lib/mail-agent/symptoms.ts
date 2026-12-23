@@ -120,14 +120,14 @@ export const SYMPTOMS: SymptomRow[] = [
 export async function diagnoseImpl(ctx: ToolContext, input: { symptom_key: string }): Promise<string> {
   const row = SYMPTOMS.find((s) => s.key === input.symptom_key);
   ctx.log.push({ tool: "diagnose", input, hits: row ? 1 : 0 });
-  if (!row) return "Ukendt symptom. Vælg 'andet' og anbefal gratis diagnose over disken i butikken.";
+  if (!row) return "Ukendt symptom. Vælg 'andet' og anbefal et gratis hurtigt tjek ved disken i butikken.";
 
   const lines = [`Symptom: ${row.label}.`];
   if (row.categories.length) lines.push(`Sandsynlig reparation: ${row.categories.join(", ")}.`);
   lines.push(`Råd til kunden: ${row.advice}`);
   if (row.needsDiagnosis) {
     lines.push(
-      "Anbefal gratis diagnose over disken i butikken (Vejle eller Slagelse). Lov ingen pris og ingen sikker årsag.",
+      "Anbefal et gratis hurtigt tjek ved disken i butikken. Lov ingen pris og ingen sikker årsag.",
     );
   } else {
     for (const c of row.categories) lines.push(`Kald quote_repair med kategori ${c} for pris.`);

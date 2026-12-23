@@ -32,7 +32,7 @@ describe("buildKnowledge", () => {
     expect(text).not.toContain("30 dages returret fra modtagelse (den lovpligtige");
     expect(text).toContain("## Reparationstider");
     expect(text).toContain("30–60 minutter");
-    expect(text).toContain("gratis diagnose");
+    expect(text).toContain("gratis hurtigt tjek");
   });
 
   it("states the three return-right tiers from the terms", () => {

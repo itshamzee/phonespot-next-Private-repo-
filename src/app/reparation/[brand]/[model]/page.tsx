@@ -180,7 +180,7 @@ export default async function ModelPricePage({ params }: Props) {
       text: "Forventet tid pr. reparation",
     },
     {
-      title: "Gratis fejlsøgning",
+      title: "Gratis hurtigt tjek",
       text: "Ved disken i butikken",
     },
     {

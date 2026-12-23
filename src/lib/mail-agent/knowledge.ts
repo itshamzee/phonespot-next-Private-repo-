@@ -150,7 +150,7 @@ ${promiseBlock()}
 - De fleste telefonreparationer tager 30–60 minutter, mens kunden venter i butikken.
 - iPad-ladestik og konsoller tager 2–3 hverdage.
 - Enheden kan også sendes ind med post.
-- Vi tilbyder gratis diagnose over disken i butikkerne i Vejle og Slagelse.
+- Vi tilbyder et gratis hurtigt tjek ved disken i butikkerne. En fuld diagnose koster 249 kr.
 
 ## Levering og betaling
 - Fragt med PostNord til pakkeshop eller hjem, typisk 1–3 hverdage. Gratis afhentning i butik.
