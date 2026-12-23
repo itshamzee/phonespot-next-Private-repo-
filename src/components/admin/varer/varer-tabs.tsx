@@ -1,9 +1,10 @@
 import Link from "next/link";
 
-export type VarerTab = "varer" | "indkoeb" | "bevaegelser" | "overforsler" | "flyt" | "reparationer";
+export type VarerTab = "varer" | "optaelling" | "indkoeb" | "bevaegelser" | "overforsler" | "flyt" | "reparationer";
 
 const TABS: { id: VarerTab; label: string; href: string }[] = [
   { id: "varer", label: "Varer", href: "/admin/varer" },
+  { id: "optaelling", label: "Optælling", href: "/admin/varer/optaelling" },
   { id: "indkoeb", label: "Indkøb", href: "/admin/varer?fane=indkoeb" },
   { id: "bevaegelser", label: "Lagerbevægelser", href: "/admin/varer?fane=bevaegelser" },
   { id: "overforsler", label: "Overførsler", href: "/admin/varer/overforsler" },
@@ -12,7 +13,7 @@ const TABS: { id: VarerTab; label: string; href: string }[] = [
 ];
 
 /**
- * Faner for Varer-området. "Overførsler" og "Reparationer" er egne sider; de andre er faner på /admin/varer.
+ * Faner for Varer-området. "Optælling", "Overførsler", "Flyt lager" og "Reparationer" er egne sider; de andre er faner på /admin/varer.
  * Reparationer (priser og modeller, live på hjemmesiden) vises kun for ejer og manager.
  * Flyt lager (reservedele direkte fra én butik til en anden) vises kun for ejeren.
  */
