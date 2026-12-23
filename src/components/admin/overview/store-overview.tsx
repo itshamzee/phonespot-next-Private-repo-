@@ -37,6 +37,38 @@ export function StoreOverviewView({ data }: { data: StoreOverview }) {
   // Webshoppen håndterer ordrer først; reparationsanmodninger vises kun, hvis der er nogen.
   const showBookingsLate = isWebshop && (bookings.groups.length > 0 || bookings.stale > 0);
 
+  // Har butikken noget at sende eller modtage, står panelet øverst; ellers nederst ved siden af de klare sager.
+  const transfersFirst = data.transfers.some((t) => t.action);
+  const transferPanel = (
+      <Panel
+        title="Overførsler"
+        aside={
+          <Link href="/admin/varer/overforsler" className={linkClass}>
+            Åbn
+          </Link>
+        }
+      >
+        {data.transfers.length === 0 ? (
+          <Empty>Ingen overførsler på vej.</Empty>
+        ) : (
+          data.transfers.map((t) => (
+            <Row
+              key={t.id}
+              aside={
+                t.action ? (
+                  <Link href="/admin/varer/overforsler" className={linkClass}>
+                    {t.action}
+                  </Link>
+                ) : null
+              }
+            >
+              {t.text}
+            </Row>
+          ))
+        )}
+      </Panel>
+  );
+
   return (
     <PeriodPendingScope>
       <div className="flex flex-col gap-6">
@@ -45,6 +77,8 @@ export function StoreOverviewView({ data }: { data: StoreOverview }) {
         </PageHeading>
 
         <PeriodBusyArea className="flex flex-col gap-6">
+          {transfersFirst ? transferPanel : null}
+
           {isWebshop ? <WebshopOrdersPanel data={data.webshopOrders} /> : <WebBookingsPanel data={bookings} />}
 
           <KpiGrid>
@@ -107,33 +141,7 @@ export function StoreOverviewView({ data }: { data: StoreOverview }) {
               )}
             </Panel>
 
-            <Panel
-              title="Overførsler"
-              aside={
-                <Link href="/admin/varer/overforsler" className={linkClass}>
-                  Åbn
-                </Link>
-              }
-            >
-              {data.transfers.length === 0 ? (
-                <Empty>Ingen overførsler på vej.</Empty>
-              ) : (
-                data.transfers.map((t) => (
-                  <Row
-                    key={t.id}
-                    aside={
-                      t.action ? (
-                        <Link href="/admin/varer/overforsler" className={linkClass}>
-                          {t.action}
-                        </Link>
-                      ) : null
-                    }
-                  >
-                    {t.text}
-                  </Row>
-                ))
-              )}
-            </Panel>
+            {transfersFirst ? null : transferPanel}
           </PanelGrid>
         </PeriodBusyArea>
       </div>

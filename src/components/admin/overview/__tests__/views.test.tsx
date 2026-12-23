@@ -110,7 +110,7 @@ describe("Overblik for en butik", () => {
   it("Modtag fører til sagen, og perioden er tre links", () => {
     render(<StoreOverviewView data={store} />);
     const modtag = screen.getAllByRole("link", { name: "Modtag" }).map((l) => l.getAttribute("href"));
-    expect(modtag).toEqual(["/admin/reparationer/t3", "/admin/varer/overforsler"]);
+    expect(modtag).toEqual(["/admin/varer/overforsler", "/admin/reparationer/t3"]);
     const group = screen.getByRole("group", { name: "Periode" });
     expect(within(group).getAllByRole("link").map((a) => a.textContent)).toEqual(["I dag", "Denne uge", "Denne måned"]);
     expect(OVERBLIK_PERIODS).toHaveLength(3);
@@ -152,7 +152,7 @@ describe("Overblik for en butik", () => {
         { id: "o2", number: "#PS-1002", customer: "Mette Poulsen", items: 1, total: 49_900, shipping: "DAO", pickup: false, age: "i dag", days: 0, overdue: false },
       ],
     };
-    render(<StoreOverviewView data={{ ...store, scope: "webshop", cash: { state: "none", detail: "Ingen kasse" }, webshopOrders }} />);
+    render(<StoreOverviewView data={{ ...store, scope: "webshop", cash: { state: "none", detail: "Ingen kasse" }, webshopOrders, transfers: [] }} />);
     const heads = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
     expect(heads.indexOf("Nye webshop-ordrer")).toBe(0);
     expect(heads.indexOf("Nye webshop-ordrer")).toBeLessThan(heads.indexOf("Nye reparationsanmodninger"));
@@ -172,8 +172,15 @@ describe("Overblik for en butik", () => {
     expect(screen.queryByRole("heading", { name: "Nye reparationsanmodninger" })).toBeNull();
   });
 
-  it("vejle viser stadig bookinger først og ingen webshop-ordrer", () => {
+  it("Overførsler står øverst, når butikken har noget at sende eller modtage", () => {
     render(<StoreOverviewView data={store} />);
+    const heads = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
+    expect(heads[0]).toBe("Overførsler");
+    expect(heads.filter((h) => h === "Overførsler")).toHaveLength(1);
+  });
+
+  it("vejle viser stadig bookinger først og ingen webshop-ordrer", () => {
+    render(<StoreOverviewView data={{ ...store, transfers: [{ id: "x3", text: "Du har bedt Slagelse om · kabel", action: null }] }} />);
     const heads = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
     expect(heads[0]).toBe("Nye reparationsanmodninger");
     expect(heads).not.toContain("Nye webshop-ordrer");
