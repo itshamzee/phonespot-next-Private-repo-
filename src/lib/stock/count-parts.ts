@@ -70,7 +70,7 @@ const TIER_LABELS: [string, string][] = [
 
 /** Fjerner modelnavnet fra titlen og bruger butikkens navne: "iPhone 13 Skærm — Standard In-Cell" bliver "Skærm — In-Cell (Kopi)". */
 export function partLabel(title: string, model: string): string {
-  let rest = title.startsWith(model) ? title.slice(model.length).replace(/^[\s:—–-]+/, "") : title;
+  let rest = title.toLowerCase().startsWith(model.toLowerCase()) ? title.slice(model.length).replace(/^[\s:—–-]+/, "") : title;
   for (const [from, to] of TIER_LABELS) rest = rest.replace(from, to);
   return rest || title;
 }
@@ -159,17 +159,21 @@ export async function partsForCount(locationSlug: CountStoreSlug, db: Db = creat
   }
   const counted = new Set(counts.map((c) => c.product_id));
   const brandById = new Map(brands.map((b) => [b.id, b]));
-  const modelInfo = new Map<string, { brand: string; sort: number }>();
+  const modelInfo = new Map<string, { name: string; brand: string; sort: number }>();
   for (const m of models) {
     const brand = brandById.get(m.brand_id);
-    if (brand) modelInfo.set(m.name.toLowerCase(), { brand: brand.name, sort: m.sort_order ?? 9999 });
+    if (brand) modelInfo.set(m.name.toLowerCase(), { name: m.name, brand: brand.name, sort: m.sort_order ?? 9999 });
   }
   const categoryName = new Map(categories.map((c) => [c.id, c.name]));
   const tierName = new Map(tiers.map((t) => [t.id, t.name]));
 
+  const spelling = new Map<string, string>();
   const allParts: CountPart[] = products.map((p) => {
-    const model = p.device_model?.trim() || OTHER;
-    const info = modelInfo.get(model.toLowerCase());
+    const raw = p.device_model?.trim() || OTHER;
+    const info = modelInfo.get(raw.toLowerCase());
+    // "iPhone 15 pro max" og "iPhone 15 Pro Max" er samme model.
+    const model = info?.name ?? spelling.get(raw.toLowerCase()) ?? raw;
+    spelling.set(raw.toLowerCase(), model);
     return {
       id: p.id,
       title: p.title?.trim() || "Uden navn",
