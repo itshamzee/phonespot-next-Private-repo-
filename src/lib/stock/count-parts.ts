@@ -109,7 +109,7 @@ const COLOR_HEX: Record<string, string> = {
 };
 
 /** Typerne, som de hedder i butikken. */
-const CATEGORY_LABELS: Record<string, string> = {
+export const CATEGORY_LABELS: Record<string, string> = {
   Højttaler: "Bundhøjttaler",
   "Hovedtelefon/Mikrofon": "Ørehøjttaler",
   Opladningsstik: "Ladestik",

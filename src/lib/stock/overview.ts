@@ -1,6 +1,6 @@
 import { createServerClient } from "@/lib/supabase/client";
 import { type ScopeSlug, type ScopedStaff } from "@/lib/auth/store-scope";
-import { STOCK_VIEW_SLUGS, canSeeCost, searchTokens, stockColumn, type ItemType, type OverviewResult, type OverviewRow } from "./rules";
+import { COUNT_STORE_SLUGS, STOCK_VIEW_SLUGS, canSeeCost, searchTokens, stockColumn, type ItemType, type OverviewResult, type OverviewRow } from "./rules";
 
 export * from "./rules";
 
@@ -32,7 +32,8 @@ export function mapOverviewRow(r: Raw): OverviewRow {
     costPrice: num(r.cost_price),
     price: num(r.price),
     priceMax: num(r.price_max),
-    alwaysInStock: r.always_in_stock === true,
+    // Reservedele tælles op pr. butik; "altid på lager" gælder kun webshoppens tilbehør.
+    alwaysInStock: r.always_in_stock === true && r.item_type !== "reservedel",
     qty,
     min,
     inTransit: num(r.in_transit) ?? 0,
@@ -54,7 +55,19 @@ const BASE_COLUMNS = [
  */
 export async function queryOverview(
   staff: Pick<ScopedStaff, "role">,
-  opts: { q?: string | null; onlyStore?: ScopeSlug | null; page?: number; perPage?: number },
+  opts: {
+    q?: string | null;
+    onlyStore?: ScopeSlug | null;
+    page?: number;
+    perPage?: number;
+    /** Varetype, mærke, model og deltype (kolonnerne filter_* i viewet). */
+    type?: ItemType | null;
+    brand?: string | null;
+    model?: string | null;
+    category?: string | null;
+    /** Kun varer, der er på lager i mindst én butik. */
+    inStock?: boolean;
+  },
   db: Db = createServerClient(),
 ): Promise<OverviewResult> {
   const cost = canSeeCost(staff);
@@ -69,6 +82,11 @@ export async function queryOverview(
     .range((page - 1) * perPage, page * perPage - 1);
 
   for (const token of searchTokens(opts.q)) query = query.ilike("search_text", `%${token}%`);
+  if (opts.type) query = query.eq("item_type", opts.type);
+  if (opts.brand) query = query.eq("filter_brand", opts.brand);
+  if (opts.model) query = query.eq("filter_model", opts.model);
+  if (opts.category) query = query.eq("filter_category", opts.category);
+  if (opts.inStock) query = query.or(COUNT_STORE_SLUGS.map((s) => `${stockColumn("qty", s)}.gt.0`).join(","));
   if (opts.onlyStore) query = query.or(`${stockColumn("qty", opts.onlyStore)}.gt.0,${stockColumn("min", opts.onlyStore)}.gt.0`);
 
   const { data, error, count } = await query;

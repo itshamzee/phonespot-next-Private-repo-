@@ -39,7 +39,18 @@ const row = (over: Partial<Record<ScopeSlug, number>>): OverviewRow => ({
 
 const list = (r: OverviewRow, canSeeCost = false) =>
   render(
-    <VarerList rows={[r]} total={1} page={1} perPage={50} q="" kun={false} mine="vejle-gaagade" canSeeCost={canSeeCost} />,
+    <VarerList
+      rows={[r]}
+      total={1}
+      page={1}
+      perPage={50}
+      q=""
+      kun={false}
+      mine="vejle-gaagade"
+      canSeeCost={canSeeCost}
+      filters={{ type: "", brand: "", model: "", category: "", inStock: false }}
+      options={null}
+    />,
   );
 
 describe("VarerList", () => {
@@ -47,7 +58,8 @@ describe("VarerList", () => {
     list(row({ "vejle-gaagade": 1, "vejle-kontor": 2, slagelse: 5 }));
     const cards = within(screen.getByRole("list", { name: "Varer" }));
     expect(cards.getByText("Hos jer: 1")).toBeInTheDocument();
-    expect(cards.getByText("Vejle Kontor 2 · Slagelse 5")).toBeInTheDocument();
+    expect(cards.getByText("Vejle Kontor 2")).toBeInTheDocument();
+    expect(cards.getByText("Slagelse 5")).toBeInTheDocument();
     expect(cards.getByRole("button", { name: "Hent fra Slagelse" })).toBeInTheDocument();
     expect(cards.queryByText(/Kostpris/)).not.toBeInTheDocument();
     expect(screen.queryByText("Vejle (gammel)")).not.toBeInTheDocument();

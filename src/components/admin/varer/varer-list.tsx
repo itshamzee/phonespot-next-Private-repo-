@@ -11,8 +11,22 @@ import {
   requestSources,
   type OverviewRow,
 } from "@/lib/stock/rules";
+import { CATEGORY_LABELS } from "@/lib/stock/count-parts";
+import type { PartFilterOptions } from "@/lib/stock/filter-options";
 import { formatKr } from "@/lib/transfers/format";
 import { RequestDialog } from "./request-dialog";
+
+type Filters = { type: OverviewRow["itemType"] | ""; brand: string; model: string; category: string; inStock: boolean };
+
+const TYPE_OPTIONS: { id: Filters["type"]; label: string }[] = [
+  { id: "", label: "Alle varer" },
+  { id: "reservedel", label: "Reservedele" },
+  { id: "tilbehoer", label: "Tilbehør" },
+  { id: "serievare", label: "Enheder" },
+];
+
+const selectClass =
+  "h-11 min-w-0 flex-1 rounded-lg border border-[#C9D0C7] bg-white px-3 text-[14px] text-[#15211B] outline-none focus:border-[#1A3D2E] min-[720px]:h-9 min-[720px]:flex-none";
 
 const TYPE_LABEL = { serievare: "Serievare", reservedel: "Reservedel", tilbehoer: "Tilbehør" } as const;
 
@@ -22,9 +36,28 @@ function priceLabel(row: OverviewRow): string {
   return formatKr(row.price);
 }
 
+/** Antal i en butik som en lille pille: egen butik mørk, andre butikker grønne, 0 dæmpet. */
+function QtyPill({ value, own, low, title }: { value: string | number; own: boolean; low: boolean; title?: string }) {
+  const has = typeof value === "string" ? value !== "–" : value > 0;
+  const tone = low
+    ? "bg-[#FBEFD9] text-[#9A5B0A]"
+    : !has
+      ? "text-[#A3ABA5]"
+      : own
+        ? "bg-[#1A3D2E] text-white"
+        : "bg-[#E7EFE9] text-[#1A3D2E]";
+  return (
+    <span className="flex justify-center" title={title}>
+      <span className={`inline-flex h-7 min-w-9 items-center justify-center rounded-full px-2 text-[14px] font-semibold tabular-nums ${tone}`}>
+        {value}
+      </span>
+    </span>
+  );
+}
+
 function subtitle(row: OverviewRow, mine: ScopeSlug | null): string {
   const parts: string[] = [TYPE_LABEL[row.itemType]];
-  parts.push(row.vatScheme === "brugtmoms" ? "brugtmoms" : "25 % moms");
+  if (row.itemType !== "reservedel") parts.push(row.vatScheme === "brugtmoms" ? "brugtmoms" : "25 % moms");
   const min = mine ? row.min[mine] : null;
   if (min && min > 0) parts.push(`min. ${min}`);
   if (row.inTransit > 0) parts.push(`${row.inTransit} på vej`);
@@ -68,13 +101,17 @@ function RowCard({
               Hos jer: {row.qty[mine]}
             </span>
           )}
-          <span className="text-[13px] tabular-nums text-[#5E6A63]">
-            {elsewhere.length > 0
-              ? elsewhere.map((s) => `${STOCK_LABELS[s]} ${row.qty[s]}`).join(" · ")
-              : mine
-                ? "Ingen i de andre butikker"
-                : "Ikke på lager"}
-          </span>
+          {elsewhere.length > 0 ? (
+            <span className="flex flex-wrap gap-1.5">
+              {elsewhere.map((s) => (
+                <span key={s} className="rounded-full bg-[#E7EFE9] px-2.5 py-1 text-[13px] font-medium tabular-nums text-[#1A3D2E]">
+                  {STOCK_LABELS[s]} {row.qty[s]}
+                </span>
+              ))}
+            </span>
+          ) : (
+            <span className="text-[13px] text-[#5E6A63]">{mine ? "Ingen i de andre butikker" : "Ikke på lager"}</span>
+          )}
         </>
       )}
       {source && (
@@ -100,7 +137,12 @@ export function VarerList({
   kun,
   mine,
   canSeeCost,
+  filters,
+  options,
 }: {
+  filters: Filters;
+  /** Mærker, modeller og deltyper; kun hentet, når der filtreres på reservedele. */
+  options: PartFilterOptions | null;
   rows: OverviewRow[];
   total: number;
   page: number;
@@ -117,12 +159,20 @@ export function VarerList({
   const [requesting, setRequesting] = useState<OverviewRow | null>(null);
   const first = useRef(true);
 
-  function go(next: { q?: string; kun?: boolean; page?: number }) {
+  function go(next: { q?: string; kun?: boolean; page?: number; filters?: Partial<Filters> }) {
     const params = new URLSearchParams();
     const nq = next.q ?? q;
     const nk = next.kun ?? kun;
+    const f = { ...filters, ...next.filters };
     if (nq) params.set("q", nq);
     if (nk) params.set("kun", "1");
+    if (f.type) params.set("type", f.type);
+    if (f.type === "reservedel") {
+      if (f.brand) params.set("maerke", f.brand);
+      if (f.model) params.set("model", f.model);
+      if (f.category) params.set("del", f.category);
+    }
+    if (f.inStock) params.set("lager", "1");
     if ((next.page ?? 1) > 1) params.set("side", String(next.page));
     const qs = params.toString();
     router.replace(qs ? `${pathname}?${qs}` : pathname);
@@ -188,6 +238,83 @@ export function VarerList({
         )}
       </div>
 
+      <div className="flex flex-col gap-2.5">
+        <div role="group" aria-label="Varetype" className="flex gap-1 self-start overflow-x-auto rounded-[10px] bg-[#E9ECE7] p-1">
+          {TYPE_OPTIONS.map((o) => (
+            <button
+              key={o.id || "alle"}
+              type="button"
+              aria-pressed={filters.type === o.id}
+              onClick={() => go({ filters: { type: o.id, brand: "", model: "", category: "" }, page: 1 })}
+              className={`h-11 shrink-0 rounded-lg px-3 text-[14px] min-[720px]:h-8 ${
+                filters.type === o.id ? "bg-white font-semibold" : "text-[#3D4842]"
+              }`}
+            >
+              {o.label}
+            </button>
+          ))}
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          {filters.type === "reservedel" && options && (
+            <>
+              <select
+                aria-label="Mærke"
+                value={filters.brand}
+                onChange={(e) => go({ filters: { brand: e.target.value, model: "" }, page: 1 })}
+                className={selectClass}
+              >
+                <option value="">Alle mærker</option>
+                {options.brands.map((b) => (
+                  <option key={b.name} value={b.name}>
+                    {b.name}
+                  </option>
+                ))}
+              </select>
+              <select
+                aria-label="Model"
+                value={filters.model}
+                disabled={!filters.brand}
+                onChange={(e) => go({ filters: { model: e.target.value }, page: 1 })}
+                className={`${selectClass} disabled:opacity-50`}
+              >
+                <option value="">{filters.brand ? "Alle modeller" : "Vælg mærke først"}</option>
+                {(options.brands.find((b) => b.name === filters.brand)?.models ?? []).map((m) => (
+                  <option key={m} value={m}>
+                    {m}
+                  </option>
+                ))}
+              </select>
+              <select
+                aria-label="Deltype"
+                value={filters.category}
+                onChange={(e) => go({ filters: { category: e.target.value }, page: 1 })}
+                className={selectClass}
+              >
+                <option value="">Alle deltyper</option>
+                {options.categories.map((c) => (
+                  <option key={c} value={c}>
+                    {CATEGORY_LABELS[c] ?? c}
+                  </option>
+                ))}
+              </select>
+            </>
+          )}
+          <label className="flex min-h-11 items-center gap-2 text-[14px] min-[720px]:min-h-9">
+            <input type="checkbox" checked={filters.inStock} onChange={(e) => go({ filters: { inStock: e.target.checked }, page: 1 })} />
+            Kun på lager i en butik
+          </label>
+          {(filters.type || filters.inStock) && (
+            <button
+              type="button"
+              onClick={() => go({ filters: { type: "", brand: "", model: "", category: "", inStock: false }, page: 1 })}
+              className="min-h-11 px-1 text-[14px] font-medium text-[#1A3D2E] underline-offset-4 hover:underline min-[720px]:min-h-9"
+            >
+              Nulstil filtre
+            </button>
+          )}
+        </div>
+      </div>
+
       <ul className="flex flex-col divide-y divide-[#EEF0EC] min-[720px]:hidden" aria-label="Varer">
         {rows.length === 0 && <li className="py-10 text-center text-[14px] text-[#5E6A63]">{emptyText}</li>}
         {rows.map((row) => (
@@ -198,15 +325,16 @@ export function VarerList({
       <div className="hidden overflow-x-auto min-[720px]:block">
         <div className="min-w-[960px] text-[14px]">
           <div
-            className="grid gap-3 border-b border-[#E2E5E0] p-2 text-[13px] font-semibold text-[#5E6A63]"
+            className="sticky top-0 z-10 grid items-end gap-3 border-b border-[#E2E5E0] bg-white p-2 text-[13px] font-semibold text-[#5E6A63]"
             style={{ gridTemplateColumns: columns }}
           >
             <span>Vare</span>
             {cost && <span className="text-right">Kostpris</span>}
             <span className="text-right">Pris</span>
             {slugs.map((s) => (
-              <span key={s} className="text-center">
+              <span key={s} className={`text-center leading-tight ${s === mine ? "text-[#15211B]" : ""}`}>
                 {STOCK_LABELS[s]}
+                {s === mine && <span className="block text-[11px] font-medium text-[#5E6A63]">Din butik</span>}
               </span>
             ))}
             <span />
@@ -221,7 +349,7 @@ export function VarerList({
             return (
               <div
                 key={row.rowKey}
-                className="grid items-center gap-3 border-b border-[#EEF0EC] px-2 py-3"
+                className="grid items-center gap-3 rounded-lg border-b border-[#EEF0EC] px-2 py-2.5 hover:bg-[#F7F8F6]"
                 style={{ gridTemplateColumns: columns }}
               >
                 <span className="min-w-0">
@@ -233,23 +361,22 @@ export function VarerList({
                 {cost && <span className="text-right tabular-nums">{formatKr(row.costPrice)}</span>}
                 <span className="text-right tabular-nums">{priceLabel(row)}</span>
                 {slugs.map((s) => {
-                  const low = isLow(row, s) || (s === mine && requestable);
                   const empty = row.kind === "sku" && row.qty[s] === 0 && row.min[s] === null;
                   return (
-                    <span
+                    <QtyPill
                       key={s}
-                      className={`text-center tabular-nums ${low ? "font-semibold text-[#9A5B0A]" : s === mine ? "font-semibold" : ""}`}
-                      title={low ? "Under minimum" : undefined}
-                    >
-                      {row.alwaysInStock ? "Altid" : empty ? "–" : row.qty[s]}
-                    </span>
+                      value={row.alwaysInStock ? "Altid" : empty && row.itemType !== "reservedel" ? "–" : row.qty[s]}
+                      own={s === mine}
+                      low={isLow(row, s)}
+                      title={isLow(row, s) ? "Under minimum" : undefined}
+                    />
                   );
                 })}
                 {requestable ? (
                   <button
                     type="button"
                     onClick={() => setRequesting(row)}
-                    className="flex h-[34px] items-center justify-center rounded-lg border border-[#1A3D2E] font-semibold text-[#1A3D2E] hover:bg-[#E7EFE9]"
+                    className="flex h-[34px] items-center justify-center rounded-lg bg-[#1A3D2E] font-semibold text-white hover:bg-[#245240]"
                   >
                     Anmod
                   </button>

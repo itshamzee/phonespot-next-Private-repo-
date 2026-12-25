@@ -2,7 +2,8 @@ import Link from "next/link";
 import { staffScopeForPage } from "@/lib/auth/store-scope-page";
 import { isOwner } from "@/lib/auth/store-scope";
 import { resolveLocationId } from "@/lib/auth/store-scope-server";
-import { OVERVIEW_PER_PAGE, canReceiveGoods, canSeeCost, myStoreSlug, queryOverview } from "@/lib/stock/overview";
+import { OVERVIEW_PER_PAGE, canReceiveGoods, canSeeCost, myStoreSlug, queryOverview, type ItemType } from "@/lib/stock/overview";
+import { partFilterOptions } from "@/lib/stock/filter-options";
 import { REASON_LABELS, queryMovements } from "@/lib/stock/movements";
 import { formatWhen } from "@/lib/transfers/format";
 import { getPendingTransfers } from "@/lib/transfers/summary";
@@ -38,7 +39,20 @@ export default async function VarerPage({ searchParams }: { searchParams: Search
       <VarerTabs active={fane} transferCount={pending} canManageRepairs={canSeeCost(staff)} canMoveStock={isOwner(staff)} />
 
       {fane === "varer" && (
-        <VarerTabContent staff={staff} q={first(params.q) ?? ""} kun={first(params.kun) === "1"} page={pageNo} mine={mine} />
+        <VarerTabContent
+          staff={staff}
+          q={first(params.q) ?? ""}
+          kun={first(params.kun) === "1"}
+          page={pageNo}
+          mine={mine}
+          filters={{
+            type: itemType(first(params.type)),
+            brand: first(params.maerke) ?? "",
+            model: first(params.model) ?? "",
+            category: first(params.del) ?? "",
+            inStock: first(params.lager) === "1",
+          }}
+        />
       )}
       {fane === "bevaegelser" && <MovementsTab staff={staff} scope={scope} page={pageNo} />}
       {fane === "indkoeb" && (
@@ -53,6 +67,13 @@ export default async function VarerPage({ searchParams }: { searchParams: Search
     </div>
   );
 }
+
+const ITEM_TYPES: readonly ItemType[] = ["reservedel", "tilbehoer", "serievare"];
+function itemType(v: string | undefined): ItemType | "" {
+  return (ITEM_TYPES as readonly string[]).includes(v ?? "") ? (v as ItemType) : "";
+}
+
+export type VarerFilters = { type: ItemType | ""; brand: string; model: string; category: string; inStock: boolean };
 
 async function openTransferCount(auth: Auth, mine: string | null): Promise<number> {
   const { staff, scope } = auth;
@@ -71,14 +92,31 @@ async function VarerTabContent({
   kun,
   page,
   mine,
+  filters,
 }: {
   staff: Auth["staff"];
   q: string;
   kun: boolean;
   page: number;
   mine: ReturnType<typeof myStoreSlug>;
+  filters: VarerFilters;
 }) {
-  const result = await queryOverview(staff, { q, onlyStore: kun ? mine : null, page, perPage: OVERVIEW_PER_PAGE });
+  // Mærke, model og deltype gælder kun reservedele; uden type filtreres der ikke på dem.
+  const parts = filters.type === "reservedel";
+  const [result, options] = await Promise.all([
+    queryOverview(staff, {
+      q,
+      onlyStore: kun ? mine : null,
+      page,
+      perPage: OVERVIEW_PER_PAGE,
+      type: filters.type || null,
+      brand: parts ? filters.brand || null : null,
+      model: parts ? filters.model || null : null,
+      category: parts ? filters.category || null : null,
+      inStock: filters.inStock,
+    }),
+    parts ? partFilterOptions().catch(() => null) : Promise.resolve(null),
+  ]);
   return (
     <VarerList
       rows={result.rows}
@@ -89,6 +127,8 @@ async function VarerTabContent({
       kun={kun && !!mine}
       mine={mine}
       canSeeCost={result.canSeeCost}
+      filters={filters}
+      options={options}
     />
   );
 }
