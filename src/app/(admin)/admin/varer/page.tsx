@@ -2,7 +2,7 @@ import Link from "next/link";
 import { staffScopeForPage } from "@/lib/auth/store-scope-page";
 import { isOwner } from "@/lib/auth/store-scope";
 import { resolveLocationId } from "@/lib/auth/store-scope-server";
-import { OVERVIEW_PER_PAGE, canReceiveGoods, canSeeCost, myStoreSlug, queryOverview, type ItemType } from "@/lib/stock/overview";
+import { OVERVIEW_PER_PAGE, OVERVIEW_PER_PAGE_MODEL, canReceiveGoods, canSeeCost, myStoreSlug, queryOverview, type ItemType } from "@/lib/stock/overview";
 import { partFilterOptions } from "@/lib/stock/filter-options";
 import { REASON_LABELS, queryMovements } from "@/lib/stock/movements";
 import { formatWhen } from "@/lib/transfers/format";
@@ -108,7 +108,7 @@ async function VarerTabContent({
       q,
       onlyStore: kun ? mine : null,
       page,
-      perPage: OVERVIEW_PER_PAGE,
+      perPage: parts && filters.model ? OVERVIEW_PER_PAGE_MODEL : OVERVIEW_PER_PAGE,
       type: filters.type || null,
       brand: parts ? filters.brand || null : null,
       model: parts ? filters.model || null : null,

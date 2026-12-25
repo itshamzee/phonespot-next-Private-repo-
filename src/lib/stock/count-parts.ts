@@ -3,6 +3,9 @@ import { locationIdForSlug } from "@/lib/auth/store-scope";
 import { loadLocationIndex } from "@/lib/auth/store-scope-server";
 import { TransferError } from "@/lib/transfers/errors";
 import { COUNT_STORE_SLUGS, STOCK_LABELS, type CountStoreSlug } from "./rules";
+import { CATEGORY_LABELS, COLOR_HEX } from "./part-display";
+
+export { CATEGORY_LABELS };
 
 /**
  * Reservedele til optælling pr. model (server). Hele listen hentes på én gang
@@ -69,52 +72,8 @@ export function brandFromModelName(model: string, deviceBrand: string | null): s
 }
 
 /** Farvekoder til prikken ved dele, der findes i flere farver. */
-const COLOR_HEX: Record<string, string> = {
-  Sort: "#1D1D1F",
-  Hvid: "#FFFFFF",
-  "Space Grey": "#535150",
-  "Space Black": "#2E2C2B",
-  Grafit: "#54524F",
-  Midnat: "#232A31",
-  Stjerneskær: "#F6F2EA",
-  Skyhvid: "#F4F5F7",
-  Sølv: "#E3E4E5",
-  Guld: "#EBD3B5",
-  "Lyst guld": "#F1E4CC",
-  Rød: "#BF0013",
-  Koral: "#FF6E5A",
-  Pink: "#F9D1D6",
-  Gul: "#F9E479",
-  Grøn: "#B5D9B9",
-  Midnatsgrøn: "#4E5851",
-  "Alpine Grøn": "#576856",
-  Salviegrøn: "#A9B89E",
-  Blågrøn: "#B0D4D2",
-  Blå: "#A7C1D9",
-  "Pacific Blå": "#2D4E5C",
-  "Sierra Blå": "#A7C1D9",
-  Tågeblå: "#A9BEDB",
-  Himmelblå: "#DCE8F4",
-  Dybblå: "#32374A",
-  Ultramarin: "#9AADF6",
-  Lilla: "#D1CDDA",
-  Dyblilla: "#594F63",
-  Lavendel: "#DCD3EA",
-  "Kosmisk orange": "#F77E2D",
-  "Naturlig Titanium": "#BAB4A9",
-  "Blå Titanium": "#3F4856",
-  "Hvid Titanium": "#F2F1EB",
-  "Sort Titanium": "#3C3C3D",
-  "Ørken Titanium": "#BFA48F",
-};
 
 /** Typerne, som de hedder i butikken. */
-export const CATEGORY_LABELS: Record<string, string> = {
-  Højttaler: "Bundhøjttaler",
-  "Hovedtelefon/Mikrofon": "Ørehøjttaler",
-  Opladningsstik: "Ladestik",
-  Bagcover: "Bagglas og bagcover",
-};
 
 /** Kvaliteterne, som de hedder i butikken. */
 const TIER_LABELS: [string, string][] = [

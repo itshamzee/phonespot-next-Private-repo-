@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireStaffScope, unauthorizedResponse } from "@/lib/auth/store-scope-server";
-import { myStoreSlug, queryOverview, type ItemType } from "@/lib/stock/overview";
+import { OVERVIEW_PER_PAGE, OVERVIEW_PER_PAGE_MODEL, myStoreSlug, queryOverview, type ItemType } from "@/lib/stock/overview";
 import { partFilterOptions } from "@/lib/stock/filter-options";
 
 const ITEM_TYPES: readonly string[] = ["reservedel", "tilbehoer", "serievare"];
@@ -26,6 +26,7 @@ export async function GET(request: Request) {
         q: url.searchParams.get("q"),
         onlyStore: url.searchParams.get("kun") === "1" ? mine : null,
         page: Number(url.searchParams.get("side") ?? "1") || 1,
+        perPage: parts && url.searchParams.get("model") ? OVERVIEW_PER_PAGE_MODEL : OVERVIEW_PER_PAGE,
         type,
         brand: parts ? url.searchParams.get("maerke") || null : null,
         model: parts ? url.searchParams.get("model") || null : null,

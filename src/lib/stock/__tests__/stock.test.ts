@@ -30,6 +30,7 @@ const mins = (vejle: number | null, slagelse: number | null, webshop: number | n
 function row(over: Partial<OverviewRow> = {}): OverviewRow {
   return {
     rowKey: "k",
+    category: null,
     kind: "sku",
     skuProductId: "p",
     templateId: null,

@@ -7,6 +7,8 @@ export * from "./rules";
 type Db = ReturnType<typeof createServerClient>;
 
 export const OVERVIEW_PER_PAGE = 25;
+/** Er en model valgt, vises alle dens dele på én side, så de kan deles op i grupper. */
+export const OVERVIEW_PER_PAGE_MODEL = 100;
 
 type Raw = Record<string, unknown>;
 
@@ -40,12 +42,13 @@ export function mapOverviewRow(r: Raw): OverviewRow {
     ean: (r.ean as string | null) ?? null,
     barcode: (r.barcode as string | null) ?? null,
     image: (r.image as string | null) ?? null,
+    category: (r.filter_category as string | null) ?? null,
   };
 }
 
 const BASE_COLUMNS = [
   "row_key, kind, sku_product_id, template_id, storage, grade, name, item_type, vat_scheme",
-  "price, price_max, always_in_stock, in_transit, ean, barcode, image",
+  "price, price_max, always_in_stock, in_transit, ean, barcode, image, filter_category",
   ...STOCK_VIEW_SLUGS.flatMap((s) => [stockColumn("qty", s), stockColumn("min", s)]),
 ].join(", ");
 

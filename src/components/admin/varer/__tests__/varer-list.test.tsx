@@ -35,6 +35,7 @@ const row = (over: Partial<Record<ScopeSlug, number>>): OverviewRow => ({
   ean: null,
   barcode: null,
   image: null,
+  category: null,
 });
 
 const list = (r: OverviewRow, canSeeCost = false) =>

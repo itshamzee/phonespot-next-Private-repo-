@@ -53,6 +53,8 @@ export type OverviewRow = {
   ean: string | null;
   barcode: string | null;
   image: string | null;
+  /** Deltypens navn i databasen (kun reservedele), fx "Skærm" eller "Bagcover". */
+  category: string | null;
 };
 
 export type OverviewResult = { rows: OverviewRow[]; total: number; page: number; perPage: number; canSeeCost: boolean };
