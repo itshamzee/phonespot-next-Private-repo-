@@ -61,10 +61,26 @@ export function brandFromModelName(model: string, deviceBrand: string | null): s
   return deviceBrand?.trim() || OTHER;
 }
 
-/** Fjerner modelnavnet fra titlen: "iPhone 13 Skærm — OEM" bliver "Skærm — OEM". */
+/** Kvaliteterne, som de hedder i butikken. */
+const TIER_LABELS: [string, string][] = [
+  ["Standard In-Cell", "In-Cell (Kopi)"],
+  ["Premium Soft OLED", "Soft OLED (Premium)"],
+  ["Service Pack", "Original (Service Pack)"],
+];
+
+/** Fjerner modelnavnet fra titlen og bruger butikkens navne: "iPhone 13 Skærm — Standard In-Cell" bliver "Skærm — In-Cell (Kopi)". */
 export function partLabel(title: string, model: string): string {
-  const rest = title.startsWith(model) ? title.slice(model.length).replace(/^[\s—–-]+/, "") : title;
+  let rest = title.startsWith(model) ? title.slice(model.length).replace(/^[\s:—–-]+/, "") : title;
+  for (const [from, to] of TIER_LABELS) rest = rest.replace(from, to);
   return rest || title;
+}
+
+/** Kvaliteter fra en gammel import, som ikke bruges i nogen reparation. Vises kun, hvis der står noget på dem. */
+const UNUSED_TIERS = new Set(["Original (Pulled)", "Refurbished"]);
+
+/** Dubletter fra samme import har titlen "Model: Del (Kopi)". */
+export function isLeftoverPart(title: string, tier: string | null): boolean {
+  return (tier !== null && UNUSED_TIERS.has(tier)) || /: .+\(Kopi\)$/.test(title);
 }
 
 type ProductRow = {
@@ -151,7 +167,7 @@ export async function partsForCount(locationSlug: CountStoreSlug, db: Db = creat
   const categoryName = new Map(categories.map((c) => [c.id, c.name]));
   const tierName = new Map(tiers.map((t) => [t.id, t.name]));
 
-  const parts: CountPart[] = products.map((p) => {
+  const allParts: CountPart[] = products.map((p) => {
     const model = p.device_model?.trim() || OTHER;
     const info = modelInfo.get(model.toLowerCase());
     return {
@@ -166,6 +182,10 @@ export async function partsForCount(locationSlug: CountStoreSlug, db: Db = creat
       counted: counted.has(p.id),
     };
   });
+
+  const parts = allParts.filter(
+    (p) => p.qty > 0 || p.counted || Object.keys(p.elsewhere).length > 0 || !isLeftoverPart(p.title, p.tier),
+  );
 
   const collator = new Intl.Collator("da", { numeric: true });
   const brandSort = new Map(brands.map((b) => [b.name, b.sort_order ?? 9999]));
