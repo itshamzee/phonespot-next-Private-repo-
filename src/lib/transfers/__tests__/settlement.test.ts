@@ -35,3 +35,20 @@ describe("mellemregning", () => {
     expect(shiftMonth("2026-01", -1)).toBe("2025-12");
   });
 });
+
+describe("månedsmailen", () => {
+  it("siger hvem der skylder hvem og nævner varer uden indkøbspris", async () => {
+    const { buildSettlementMail } = await import("@/lib/email/transfer-settlement");
+    const lines = [line("Vejle Kontor", "Slagelse", 2, 10000), line("Vejle Kontor", "Slagelse", 1, null)];
+    const mail = buildSettlementMail({ month: "2026-12", lines, ...summarize(lines) });
+    expect(mail.subject).toBe("Mellemregning for december 2026");
+    expect(mail.text).toContain("Slagelse skylder Vejle Kontor 200 kr.");
+    expect(mail.text).toContain("1 stk. uden indkøbspris");
+  });
+
+  it("en måned uden flytninger giver en kort besked", async () => {
+    const { buildSettlementMail } = await import("@/lib/email/transfer-settlement");
+    const mail = buildSettlementMail({ month: "2026-11", lines: [], pairs: [], net: [] });
+    expect(mail.text).toContain("ikke flyttet varer");
+  });
+});

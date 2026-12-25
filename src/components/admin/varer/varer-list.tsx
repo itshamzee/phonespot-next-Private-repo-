@@ -324,19 +324,30 @@ export function VarerList(props: {
     return params.toString();
   }
 
-  // Hent de fire faner (for begge butiksvalg) i baggrunden, så første klik også er hurtigt.
+  // Hent de andre faner i baggrunden, én ad gangen, så første klik også er hurtigt
+  // uden at belaste databasen med mange forespørgsler på én gang.
   useEffect(() => {
     const store = cache.current;
     store.clear();
+    let cancelled = false;
     const none = { brand: "", model: "", category: "", inStock: false };
-    for (const nk of mine ? [false, true] : [false]) {
-      for (const o of TYPE_OPTIONS) {
-        const qs = queryString("", nk, { ...none, type: o.id }, 1);
-        fetchList(qs)
-          .then((d) => store.set(qs, d))
-          .catch(() => {});
+    const queue = TYPE_OPTIONS.filter((o) => o.id !== props.filters.type).map((o) =>
+      queryString("", props.kun, { ...none, type: o.id }, 1),
+    );
+    const timer = setTimeout(async () => {
+      for (const qs of queue) {
+        if (cancelled) return;
+        try {
+          store.set(qs, await fetchList(qs));
+        } catch {
+          return;
+        }
       }
-    }
+    }, 600);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [props.rows]);
 

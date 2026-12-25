@@ -27,7 +27,23 @@ export type StaffIdentity = {
  * Throws on lookup failure so callers can fail closed rather than fail open.
  */
 export async function lookupStaffByAuthId(authId: string): Promise<StaffIdentity | null> {
-  return lookupActiveStaff("auth_id", authId);
+  // Sessionen er allerede bekræftet af Supabase Auth, når vi når hertil. Selve
+  // medarbejderposten huskes i 30 sek., så hvert klik i admin ikke koster to ekstra
+  // databaseopslag. En ændret rolle eller deaktivering slår altså igennem inden for 30 sek.
+  const hit = staffCache.get(authId);
+  if (hit && Date.now() - hit.at < STAFF_CACHE_MS) return hit.staff;
+  const staff = await lookupActiveStaff("auth_id", authId);
+  if (staff) staffCache.set(authId, { at: Date.now(), staff });
+  else staffCache.delete(authId);
+  return staff;
+}
+
+const STAFF_CACHE_MS = 30_000;
+const staffCache = new Map<string, { at: number; staff: StaffIdentity }>();
+
+/** Til tests: glem huskede medarbejderposter. */
+export function resetStaffCache() {
+  staffCache.clear();
 }
 
 /**

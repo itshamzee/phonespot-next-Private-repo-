@@ -39,9 +39,10 @@ vi.mock("@/lib/supabase/client", () => ({
 }));
 vi.mock("@/lib/supabase/server", () => ({ createRequestAuthClient: () => null }));
 
-import { lookupStaffByAuthId, requireStaff } from "../require-staff";
+import { lookupStaffByAuthId, requireStaff, resetStaffCache } from "../require-staff";
 
 beforeEach(() => {
+  resetStaffCache();
   state.staffRow = null;
   state.locationResults = [];
   state.locationSelects = [];
