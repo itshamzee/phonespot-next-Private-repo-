@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { SCOPE_LABELS, type ScopeSlug } from "@/lib/auth/store-scope";
 import {
   COUNT_STORE_SLUGS,
@@ -128,18 +128,7 @@ function RowCard({
 }
 
 /** Vareliste med søgning, butiksfilter, kostpris-toggle og Anmod. Data kommer server-side paginerede. */
-export function VarerList({
-  rows,
-  total,
-  page,
-  perPage,
-  q,
-  kun,
-  mine,
-  canSeeCost,
-  filters,
-  options,
-}: {
+export function VarerList(props: {
   filters: Filters;
   /** Mærker, modeller og deltyper; kun hentet, når der filtreres på reservedele. */
   options: PartFilterOptions | null;
@@ -152,17 +141,40 @@ export function VarerList({
   mine: ScopeSlug | null;
   canSeeCost: boolean;
 }) {
-  const router = useRouter();
+  const { mine, canSeeCost } = props;
   const pathname = usePathname();
-  const [search, setSearch] = useState(q);
+  const fromProps = () => ({
+    rows: props.rows,
+    total: props.total,
+    page: props.page,
+    perPage: props.perPage,
+    q: props.q,
+    kun: props.kun,
+    filters: props.filters,
+    options: props.options,
+  });
+  // Listen ejes af klienten: et klik skifter med det samme og henter rækkerne fra API'et.
+  // Kommer der nye data fra serveren (fx efter en anmodning), overtager de.
+  const [view, setView] = useState(fromProps);
+  const [seenRows, setSeenRows] = useState(props.rows);
+  if (seenRows !== props.rows) {
+    setSeenRows(props.rows);
+    setView(fromProps());
+  }
+  const { rows, total, page, perPage, q, kun, filters, options } = view;
+  const [search, setSearch] = useState(props.q);
   const [showCost, setShowCost] = useState(true);
   const [requesting, setRequesting] = useState<OverviewRow | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [failed, setFailed] = useState(false);
   const first = useRef(true);
+  const request = useRef(0);
 
   function go(next: { q?: string; kun?: boolean; page?: number; filters?: Partial<Filters> }) {
     const params = new URLSearchParams();
     const nq = next.q ?? q;
     const nk = next.kun ?? kun;
+    const np = next.page ?? 1;
     const f = { ...filters, ...next.filters };
     if (nq) params.set("q", nq);
     if (nk) params.set("kun", "1");
@@ -173,9 +185,26 @@ export function VarerList({
       if (f.category) params.set("del", f.category);
     }
     if (f.inStock) params.set("lager", "1");
-    if ((next.page ?? 1) > 1) params.set("side", String(next.page));
+    if (np > 1) params.set("side", String(np));
     const qs = params.toString();
-    router.replace(qs ? `${pathname}?${qs}` : pathname);
+    window.history.replaceState(null, "", qs ? `${pathname}?${qs}` : pathname);
+
+    const id = ++request.current;
+    setView((v) => ({ ...v, q: nq, kun: nk, filters: f, page: np }));
+    setLoading(true);
+    setFailed(false);
+    fetch(`/api/admin/stock/overview${qs ? `?${qs}` : ""}`, { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then((d: { rows: OverviewRow[]; total: number; page: number; perPage: number; options?: PartFilterOptions | null }) => {
+        if (id !== request.current) return;
+        setView((v) => ({ ...v, rows: d.rows, total: d.total, page: d.page, perPage: d.perPage, options: d.options ?? v.options }));
+        setLoading(false);
+      })
+      .catch(() => {
+        if (id !== request.current) return;
+        setLoading(false);
+        setFailed(true);
+      });
   }
 
   useEffect(() => {
@@ -315,14 +344,24 @@ export function VarerList({
         </div>
       </div>
 
-      <ul className="flex flex-col divide-y divide-[#EEF0EC] min-[720px]:hidden" aria-label="Varer">
+      {failed && (
+        <p role="alert" className="rounded-lg bg-[#FBEFD9] px-3 py-2.5 text-[14px] text-[#7A4708]">
+          Listen kunne ikke hentes. Prøv igen om lidt.
+        </p>
+      )}
+
+      <ul
+        className={`flex flex-col divide-y divide-[#EEF0EC] transition-opacity min-[720px]:hidden ${loading ? "opacity-50" : ""}`}
+        aria-label="Varer"
+        aria-busy={loading}
+      >
         {rows.length === 0 && <li className="py-10 text-center text-[14px] text-[#5E6A63]">{emptyText}</li>}
         {rows.map((row) => (
           <RowCard key={row.rowKey} row={row} mine={mine} cost={cost} slugs={slugs} onRequest={() => setRequesting(row)} />
         ))}
       </ul>
 
-      <div className="hidden overflow-x-auto min-[720px]:block">
+      <div className={`hidden overflow-x-auto transition-opacity min-[720px]:block ${loading ? "opacity-50" : ""}`} aria-busy={loading}>
         <div className="min-w-[960px] text-[14px]">
           <div
             className="sticky top-0 z-10 grid items-end gap-3 border-b border-[#E2E5E0] bg-white p-2 text-[13px] font-semibold text-[#5E6A63]"
@@ -391,6 +430,7 @@ export function VarerList({
 
       <div className="flex items-center justify-between gap-3 text-[13px] text-[#5E6A63]">
         <span>
+          {loading ? "Henter… " : ""}
           {total === 0 ? "Ingen varer" : `${(page - 1) * perPage + 1}–${Math.min(total, page * perPage)} af ${total}`}
         </span>
         <div className="flex items-center gap-1">

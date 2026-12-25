@@ -27,10 +27,10 @@ describe("resolveActive", () => {
     expect(at("/admin/produkter/ny")).toEqual(["varer", null]);
     expect(at("/admin/produkter/importer")).toEqual(["varer", "Importér fra leverandør"]);
     expect(at("/admin/produkter/d91fbf19")).toEqual(["varer", null]);
-    expect(at("/admin/platform/orders/123/faktura")).toEqual(["kasse", "Webshop-ordrer"]);
+    expect(at("/admin/platform/orders/123/faktura")).toEqual(["kasse", "Ordrer"]);
     expect(at("/admin/spot/opret")).toEqual(["varer", "Tilbehør"]);
     expect(at("/admin/varer/overforsler")).toEqual(["varer", "Overførsler"]);
-    expect(at("/admin/varer")).toEqual(["varer", "Lager"]);
+    expect(at("/admin/varer")).toEqual(["varer", "Lageroversigt"]);
     expect(at("/admin/okonomi")).toEqual(["okonomi", null]);
     expect(at("/admin/platform")).toEqual(["overblik", null]);
   });

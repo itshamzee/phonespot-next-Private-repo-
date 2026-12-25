@@ -31,6 +31,8 @@ export interface NavChild {
   managerUp?: boolean;
   /** Skjules for praktikanter. */
   noIntern?: boolean;
+  /** Lille overskrift over punktet, når den skifter fra punktet før: deler lange menuer i afsnit. */
+  section?: string;
   /** Foldes sammen under "Mere" eller "Ejerværktøjer", så det daglige står øverst. */
   group?: NavGroup;
 }
@@ -85,15 +87,15 @@ export const NAV: NavArea[] = [
     match: ["/admin/platform/pos"],
     icon: ["M5 10h14a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2z", "M7 10V5h10v5M7 15h2M11 15h2"],
     children: [
-      { href: "/admin/kasse", label: "Kasseapparat", match: ["/admin/platform/pos"] },
-      { href: "/admin/platform/pos/cashup", label: "Dagsopgørelse" },
-      { href: "/admin/kasse/salg", label: "Salgshistorik" },
-      { href: "/admin/platform/orders", label: "Webshop-ordrer", countKey: "orders" },
-      { href: "/admin/platform/draft-orders", label: "Fakturakladder" },
-      { href: "/admin/platform/abandoned-checkouts", label: "Forladte kurve" },
-      { href: "/admin/platform/rabatkoder", label: "Rabatkoder" },
-      { href: "/admin/reservationer", label: "Reservationer" },
-      { href: "/admin/venteliste", label: "Venteliste" },
+      { href: "/admin/kasse", label: "Kasseapparat", match: ["/admin/platform/pos"], section: "I butikken" },
+      { href: "/admin/platform/pos/cashup", label: "Dagsopgørelse", section: "I butikken" },
+      { href: "/admin/kasse/salg", label: "Salgshistorik", section: "I butikken" },
+      { href: "/admin/platform/orders", label: "Ordrer", countKey: "orders", section: "Webshop" },
+      { href: "/admin/platform/abandoned-checkouts", label: "Forladte kurve", section: "Webshop" },
+      { href: "/admin/platform/rabatkoder", label: "Rabatkoder", section: "Webshop" },
+      { href: "/admin/platform/draft-orders", label: "Fakturakladder", group: "mere" },
+      { href: "/admin/reservationer", label: "Reservationer", group: "mere" },
+      { href: "/admin/venteliste", label: "Venteliste", group: "mere" },
     ],
   },
   {
@@ -121,14 +123,15 @@ export const NAV: NavArea[] = [
     countSuffix: "venter",
     icon: ["M4 5v14M7 5v14M11 5v14M14 5v14M17 5v14M20 5v14"],
     children: [
-      { href: "/admin/varer", label: "Lager" },
-      { href: "/admin/varer/optaelling", label: "Optælling", noIntern: true },
-      { href: "/admin/varer/overforsler", label: "Overførsler", countKey: "transfers", countSuffix: "venter" },
-      { href: "/admin/varer/modtag", label: "Modtag varer", managerUp: true },
-      { href: "/admin/varer/vaerdi", label: "Lagerværdi", managerUp: true },
-      { href: "/admin/platform/stock", label: "Enheder på lager" },
-      { href: "/admin/platform/intake", label: "Registrér enhed" },
-      { href: "/admin/produkter/hurtig-cover", label: "Hurtig tilbehørsoptagelse", match: ["/admin/tilfoej-cover"] },
+      { href: "/admin/varer", label: "Lageroversigt", section: "Lager" },
+      { href: "/admin/varer/overforsler", label: "Overførsler", countKey: "transfers", countSuffix: "venter", section: "Lager" },
+      { href: "/admin/varer/modtag", label: "Modtag varer", managerUp: true, section: "Lager" },
+      { href: "/admin/varer/vaerdi", label: "Lagerværdi", managerUp: true, section: "Lager" },
+      { href: "/admin/varer/optaelling", label: "Scan og tæl", noIntern: true, section: "Optælling" },
+      { href: "/admin/varer/optaelling/reservedele", label: "Reservedele pr. model", noIntern: true, section: "Optælling" },
+      { href: "/admin/platform/stock", label: "Enheder på lager", section: "Telefoner og enheder" },
+      { href: "/admin/platform/intake", label: "Registrér enhed", section: "Telefoner og enheder" },
+      { href: "/admin/produkter/hurtig-cover", label: "Opret tilbehør hurtigt", match: ["/admin/tilfoej-cover"], group: "mere" },
       { href: "/admin/platform/products", label: "Produkter", match: ["/admin/platform/sku"], group: "mere" },
       { href: "/admin/tilbehoer", label: "Tilbehør", match: ["/admin/spot"], group: "mere" },
       { href: "/admin/varer/reparationer", label: "Reparationer", managerUp: true, group: "mere" },

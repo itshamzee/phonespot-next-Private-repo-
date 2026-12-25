@@ -136,7 +136,20 @@ export function Sidebar({
         </Link>
         {expanded && (
           <ul className="mb-1 mt-0.5 flex flex-col">
-            {area.children!.filter((c) => !c.group).map((c) => renderChild(area, c))}
+            {area.children!
+              .filter((c) => !c.group)
+              .flatMap((c, i, list) => {
+                const heading =
+                  c.section && c.section !== list[i - 1]?.section ? (
+                    <li
+                      key={`section-${c.section}`}
+                      className={`pl-[42px] pr-3 text-[11px] font-semibold text-[#8A948E] ${i === 0 ? "pb-0.5 pt-1" : "pb-0.5 pt-3"}`}
+                    >
+                      {c.section}
+                    </li>
+                  ) : null;
+                return heading ? [heading, renderChild(area, c)] : [renderChild(area, c)];
+              })}
             {(["mere", "ejer"] as const).map((group) => renderGroup(area, group))}
           </ul>
         )}

@@ -5,8 +5,8 @@ import { StoreScopeProvider, type AdminMe } from "../store-scope-context";
 import { Sidebar, type NavCounts } from "../sidebar";
 import { notificationItems } from "../notifications";
 
-const DAILY = ["Lager", "Optælling", "Overførsler", "Enheder på lager", "Registrér enhed", "Hurtig tilbehørsoptagelse"];
-const MANAGER_DAILY = ["Lager", "Optælling", "Overførsler", "Modtag varer", "Lagerværdi", "Enheder på lager", "Registrér enhed", "Hurtig tilbehørsoptagelse"];
+const DAILY = ["Lageroversigt", "Overførsler", "Scan og tæl", "Reservedele pr. model", "Enheder på lager", "Registrér enhed"];
+const MANAGER_DAILY = ["Lageroversigt", "Overførsler", "Modtag varer", "Lagerværdi", "Scan og tæl", "Reservedele pr. model", "Enheder på lager", "Registrér enhed"];
 const OWNER_TOOLS = ["Flyt lager", "Importér fra leverandør", "Kategorier", "Foneday", "Foxway-import"];
 
 const varer = (isOwner: boolean, role: string, group?: "mere" | "ejer") =>
@@ -18,13 +18,13 @@ const varer = (isOwner: boolean, role: string, group?: "mere" | "ejer") =>
 describe("Varer pr. rolle", () => {
   it("medarbejder", () => {
     expect(varer(false, "employee")).toEqual(DAILY);
-    expect(varer(false, "employee", "mere")).toEqual(["Produkter", "Tilbehør", "Prisskilte"]);
+    expect(varer(false, "employee", "mere")).toEqual(["Opret tilbehør hurtigt", "Produkter", "Tilbehør", "Prisskilte"]);
     expect(varer(false, "employee", "ejer")).toEqual([]);
   });
 
   it("manager", () => {
     expect(varer(false, "manager")).toEqual(MANAGER_DAILY);
-    expect(varer(false, "manager", "mere")).toEqual(["Produkter", "Tilbehør", "Reparationer", "Prisskilte"]);
+    expect(varer(false, "manager", "mere")).toEqual(["Opret tilbehør hurtigt", "Produkter", "Tilbehør", "Reparationer", "Prisskilte"]);
     expect(varer(false, "manager", "ejer")).toEqual([]);
   });
 
@@ -34,12 +34,14 @@ describe("Varer pr. rolle", () => {
   });
 
   it("praktikanter ser ikke Optælling", () => {
-    expect(varer(false, "intern")).not.toContain("Optælling");
+    expect(varer(false, "intern")).not.toContain("Scan og tæl");
+    expect(varer(false, "intern")).not.toContain("Reservedele pr. model");
   });
 
   it("de nye sider markeres i menuen", () => {
     expect(resolveActive("/admin/varer/flyt").child?.label).toBe("Flyt lager");
-    expect(resolveActive("/admin/varer/optaelling").child?.label).toBe("Optælling");
+    expect(resolveActive("/admin/varer/optaelling").child?.label).toBe("Scan og tæl");
+    expect(resolveActive("/admin/varer/optaelling/reservedele").child?.label).toBe("Reservedele pr. model");
     expect(resolveActive("/admin/varer/modtag").child?.label).toBe("Modtag varer");
   });
 });

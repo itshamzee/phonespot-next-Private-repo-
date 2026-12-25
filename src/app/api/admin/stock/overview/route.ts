@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
 import { requireStaffScope, unauthorizedResponse } from "@/lib/auth/store-scope-server";
-import { myStoreSlug, queryOverview } from "@/lib/stock/overview";
+import { myStoreSlug, queryOverview, type ItemType } from "@/lib/stock/overview";
+import { partFilterOptions } from "@/lib/stock/filter-options";
+
+const ITEM_TYPES: readonly string[] = ["reservedel", "tilbehoer", "serievare"];
 
 /**
  * GET /api/admin/stock/overview?q=&kun=1&side=1
@@ -14,12 +17,24 @@ export async function GET(request: Request) {
   const url = new URL(request.url);
   const mine = myStoreSlug(ctx.staff, ctx.scope);
   try {
-    const result = await queryOverview(ctx.staff, {
-      q: url.searchParams.get("q"),
-      onlyStore: url.searchParams.get("kun") === "1" ? mine : null,
-      page: Number(url.searchParams.get("side") ?? "1") || 1,
-    });
-    return NextResponse.json({ ...result, myStore: mine }, { headers: { "Cache-Control": "no-store" } });
+    // type, maerke, model, del og lager er de samme navne som i sidens adresse.
+    const rawType = url.searchParams.get("type") ?? "";
+    const type = ITEM_TYPES.includes(rawType) ? (rawType as ItemType) : null;
+    const parts = type === "reservedel";
+    const [result, options] = await Promise.all([
+      queryOverview(ctx.staff, {
+        q: url.searchParams.get("q"),
+        onlyStore: url.searchParams.get("kun") === "1" ? mine : null,
+        page: Number(url.searchParams.get("side") ?? "1") || 1,
+        type,
+        brand: parts ? url.searchParams.get("maerke") || null : null,
+        model: parts ? url.searchParams.get("model") || null : null,
+        category: parts ? url.searchParams.get("del") || null : null,
+        inStock: url.searchParams.get("lager") === "1",
+      }),
+      parts ? partFilterOptions().catch(() => null) : Promise.resolve(null),
+    ]);
+    return NextResponse.json({ ...result, options, myStore: mine }, { headers: { "Cache-Control": "no-store" } });
   } catch (err) {
     console.error("[stock] overview", err);
     return NextResponse.json({ error: "Varelisten kunne ikke hentes" }, { status: 500 });
