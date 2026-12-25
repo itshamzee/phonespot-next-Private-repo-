@@ -54,6 +54,11 @@ async function all<T>(what: string, page: (from: number, to: number) => PromiseL
   }
 }
 
+function categoryLabel(name: string | null | undefined): string {
+  if (!name) return OTHER;
+  return CATEGORY_LABELS[name] ?? name;
+}
+
 /** Mærke for dele uden koblet reparationsmodel, ud fra modelnavnet. */
 export function brandFromModelName(model: string, deviceBrand: string | null): string {
   for (const prefix of ["iPhone", "iPad", "MacBook", "Apple Watch"]) {
@@ -101,6 +106,13 @@ const COLOR_HEX: Record<string, string> = {
   "Hvid Titanium": "#F2F1EB",
   "Sort Titanium": "#3C3C3D",
   "Ørken Titanium": "#BFA48F",
+};
+
+/** Typerne, som de hedder i butikken. */
+const CATEGORY_LABELS: Record<string, string> = {
+  Højttaler: "Bundhøjttaler",
+  "Hovedtelefon/Mikrofon": "Ørehøjttaler",
+  Opladningsstik: "Ladestik",
 };
 
 /** Kvaliteterne, som de hedder i butikken. */
@@ -223,7 +235,7 @@ export async function partsForCount(locationSlug: CountStoreSlug, db: Db = creat
       title: p.title?.trim() || "Uden navn",
       brand: info?.brand ?? brandFromModelName(model, p.device_brand),
       model,
-      category: (p.part_category_id && categoryName.get(p.part_category_id)) || OTHER,
+      category: categoryLabel(p.part_category_id && categoryName.get(p.part_category_id)),
       tier: (p.quality_tier_id && tierName.get(p.quality_tier_id)) || null,
       color: colorName ? { name: colorName, hex: COLOR_HEX[colorName] ?? "#C9CEC9" } : null,
       qty: qty.get(p.id) ?? 0,
