@@ -98,7 +98,8 @@ export function isLow(row: Pick<OverviewRow, "qty" | "min" | "alwaysInStock">, s
 /** Hvor kan "Anmod" tilbyde varer fra? Butikker (ikke min egen) med lager. */
 export function requestSources(row: Pick<OverviewRow, "qty" | "alwaysInStock">, mine: ScopeSlug): ScopeSlug[] {
   if (row.alwaysInStock) return [];
-  return STOCK_VIEW_SLUGS.filter((s) => s !== mine && row.qty[s] > 0);
+  // Den gamle Vejle-profil er afløst af Kontor og Gågade og kan ikke sende varer.
+  return STOCK_VIEW_SLUGS.filter((s) => s !== mine && s !== "vejle" && row.qty[s] > 0);
 }
 
 /** Vis Anmod-knappen når en anden butik har lager — også selv om min butik har noget i forvejen. */

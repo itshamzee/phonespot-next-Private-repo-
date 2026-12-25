@@ -14,8 +14,10 @@ import {
 import {
   CATEGORY_LABELS,
   PART_GROUPS,
+  isLeftoverPart,
   partColor,
   partGroup,
+  partLabel,
   type PartGroup,
 } from "@/lib/stock/part-display";
 import type { PartFilterOptions } from "@/lib/stock/filter-options";
@@ -119,14 +121,19 @@ function QtyPill({
   );
 }
 
-/** Varens navn med en farveprik, når delen findes i flere farver (bagglas, bagcover, skærme). */
-function ItemName({ row, className }: { row: OverviewRow; className: string }) {
-  const color = row.itemType === "reservedel" ? partColor(row.name) : null;
+/**
+ * Varens navn. Er en model valgt, står modellen allerede i filteret, så her vises kun delen
+ * ("Skærm") og dens variant ("Soft OLED (Premium)") i en roligere skrift. Farvede dele får en prik.
+ */
+function ItemName({ row, model, className }: { row: OverviewRow; model?: string; className: string }) {
+  const part = row.itemType === "reservedel";
+  const color = part ? partColor(row.name) : null;
+  const label = part && model ? partLabel(row.name, model) : row.name;
+  const cut = part && model ? label.indexOf(" — ") : -1;
+  const main = cut > 0 ? label.slice(0, cut) : label;
+  const variant = cut > 0 ? label.slice(cut + 3) : "";
   return (
-    <b
-      className={`flex min-w-0 items-center gap-2.5 font-bold ${className}`}
-      title={row.name}
-    >
+    <span className={`flex min-w-0 items-center gap-2.5 ${className}`} title={row.name}>
       {color && (
         <span
           aria-hidden
@@ -134,8 +141,11 @@ function ItemName({ row, className }: { row: OverviewRow; className: string }) {
           style={{ backgroundColor: color.hex }}
         />
       )}
-      <span className="min-w-0 truncate">{row.name}</span>
-    </b>
+      <span className="min-w-0 truncate">
+        <b className="font-bold">{main}</b>
+        {variant && <span className="ml-2 text-[#5E6A63]">{variant}</span>}
+      </span>
+    </span>
   );
 }
 
@@ -149,7 +159,15 @@ function GroupHeading({ group, count }: { group: PartGroup; count: number }) {
   );
 }
 
-function subtitle(row: OverviewRow, mine: ScopeSlug | null): string {
+function subtitle(row: OverviewRow, mine: ScopeSlug | null, grouped = false): string {
+  // Under en gruppeoverskrift ville deltypen bare gentage overskriften.
+  if (grouped) {
+    const extra: string[] = [];
+    const m = mine ? row.min[mine] : null;
+    if (m && m > 0) extra.push(`min. ${m}`);
+    if (row.inTransit > 0) extra.push(`${row.inTransit} på vej`);
+    return extra.join(" · ");
+  }
   const parts: string[] = [
     row.itemType === "reservedel" && row.category
       ? (CATEGORY_LABELS[row.category] ?? row.category)
@@ -178,8 +196,11 @@ function RowCard({
   slugs,
   onRequest,
   index,
+  model,
 }: {
   index: number;
+  /** Den valgte model, når listen er delt op i grupper. */
+  model?: string;
   row: OverviewRow;
   mine: ScopeSlug | null;
   cost: boolean;
@@ -194,8 +215,10 @@ function RowCard({
       className="varer-row-in flex flex-col gap-1.5 py-3.5"
       style={rowDelay(index)}
     >
-      <ItemName row={row} className="text-[15px]" />
-      <span className="text-[13px] text-[#5E6A63]">{subtitle(row, mine)}</span>
+      <ItemName row={row} model={model} className="text-[15px]" />
+      {subtitle(row, mine, !!model) && (
+        <span className="text-[13px] text-[#5E6A63]">{subtitle(row, mine, !!model)}</span>
+      )}
       <span className="text-[13px] tabular-nums text-[#5E6A63]">
         {cost ? `Kostpris ${formatKr(row.costPrice)} · ` : ""}Pris{" "}
         {priceLabel(row)}
@@ -284,8 +307,13 @@ export function VarerList(props: {
   const grouped = filters.type === "reservedel" && !!filters.model;
   const groupOf = (r: OverviewRow) =>
     PART_GROUPS.indexOf(partGroup(r.category));
+  // Kvaliteter fra en gammel import, som ingen reparation bruger, vises kun hvis der ligger noget på dem.
+  const inUse = (r: OverviewRow) => {
+    const tier = r.name.includes(" — ") ? r.name.slice(r.name.lastIndexOf(" — ") + 3) : null;
+    return !isLeftoverPart(r.name, tier) || Object.values(r.qty).some((n) => n > 0);
+  };
   const rows = grouped
-    ? [...view.rows].sort((a, b) => groupOf(a) - groupOf(b))
+    ? view.rows.filter(inUse).sort((a, b) => groupOf(a) - groupOf(b))
     : view.rows;
   const groupStart = (i: number): PartGroup | null => {
     if (!grouped) return null;
@@ -301,6 +329,7 @@ export function VarerList(props: {
   const [failed, setFailed] = useState(false);
   const first = useRef(true);
   const request = useRef(0);
+  const synced = useRef(false);
   // Svar, der allerede er hentet, så et skift tilbage til en fane er øjeblikkeligt.
   const cache = useRef(new Map<string, ListData>());
 
@@ -351,18 +380,22 @@ export function VarerList(props: {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [props.rows]);
 
-  function go(next: {
-    q?: string;
-    kun?: boolean;
-    page?: number;
-    filters?: Partial<Filters>;
-  }) {
+  /**
+   * Et filtervalg bliver et trin i browserens historik, så Tilbage fører til det forrige valg.
+   * Søgning erstatter trinnet, mens man skriver, så hvert bogstav ikke bliver et trin.
+   */
+  function go(
+    next: { q?: string; kun?: boolean; page?: number; filters?: Partial<Filters> },
+    history: "push" | "replace" | "none" = "push",
+  ) {
     const nq = next.q ?? q;
     const nk = next.kun ?? kun;
     const np = next.page ?? 1;
     const f = { ...filters, ...next.filters };
     const qs = queryString(nq, nk, f, np);
-    window.history.replaceState(null, "", qs ? `${pathname}?${qs}` : pathname);
+    const url = qs ? `${pathname}?${qs}` : pathname;
+    if (history === "push" && url !== window.location.pathname + window.location.search) window.history.pushState(null, "", url);
+    else if (history === "replace") window.history.replaceState(null, "", url);
 
     const id = ++request.current;
     const apply = (d: ListData) => {
@@ -409,10 +442,46 @@ export function VarerList(props: {
       return;
     }
     if (search === q) return;
-    const t = setTimeout(() => go({ q: search, page: 1 }), 300);
+    const t = setTimeout(() => go({ q: search, page: 1 }, "replace"), 300);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [search]);
+
+  // Tilbage/Frem i browseren: læs valget ud af adressen og vis det igen.
+  useEffect(() => {
+    const onPop = () => {
+      const sp = new URLSearchParams(window.location.search);
+      if (window.location.pathname !== pathname || sp.get("fane")) return;
+      const type = sp.get("type") ?? "";
+      const nq = sp.get("q") ?? "";
+      setSearch(nq);
+      go(
+        {
+          q: nq,
+          kun: sp.get("kun") === "1",
+          page: Math.max(1, Number(sp.get("side")) || 1),
+          filters: {
+            type: TYPE_OPTIONS.some((o) => o.id === type) ? (type as Filters["type"]) : "",
+            brand: sp.get("maerke") ?? "",
+            model: sp.get("model") ?? "",
+            category: sp.get("del") ?? "",
+            inStock: sp.get("lager") === "1",
+          },
+        },
+        "none",
+      );
+    };
+    // Kommer man tilbage fra en anden side, kan siden blive vist fra hukommelsen med et
+    // ældre valg end det, adressen siger. Så gælder adressen.
+    if (!synced.current) {
+      synced.current = true;
+      const shown = queryString(q, kun, filters, page);
+      if (new URLSearchParams(window.location.search).toString() !== new URLSearchParams(shown).toString()) onPop();
+    }
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathname, view]);
 
   const cost = canSeeCost && showCost;
   // De fire optællingsbutikker og webshoppen. Den gamle Vejle-profil vises ikke: den er afløst af Kontor og Gågade.
@@ -560,7 +629,7 @@ export function VarerList(props: {
                 go({ filters: { inStock: e.target.checked }, page: 1 })
               }
             />
-            Kun på lager i en butik
+            Vis kun det, der er på lager
           </label>
           {(filters.type || filters.inStock) && (
             <button
@@ -579,7 +648,7 @@ export function VarerList(props: {
               }
               className="min-h-11 px-1 text-[14px] font-medium text-[#1A3D2E] underline-offset-4 hover:underline min-[720px]:min-h-9"
             >
-              Nulstil filtre
+              Ryd valg
             </button>
           )}
         </div>
@@ -620,6 +689,7 @@ export function VarerList(props: {
               cost={cost}
               slugs={slugs}
               index={i}
+            model={grouped ? filters.model : undefined}
               onRequest={() => setRequesting(row)}
             />
           </Fragment>
@@ -673,10 +743,10 @@ export function VarerList(props: {
                   style={{ gridTemplateColumns: columns, ...rowDelay(i) }}
                 >
                   <span className="min-w-0">
-                    <ItemName row={row} className="" />
-                    <span className="text-[13px] text-[#5E6A63]">
-                      {subtitle(row, mine)}
-                    </span>
+                    <ItemName row={row} model={grouped ? filters.model : undefined} className="" />
+                    {subtitle(row, mine, grouped) && (
+                      <span className="text-[13px] text-[#5E6A63]">{subtitle(row, mine, grouped)}</span>
+                    )}
                   </span>
                   {cost && (
                     <span className="text-right tabular-nums">

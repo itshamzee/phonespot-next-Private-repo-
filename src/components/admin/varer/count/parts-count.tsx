@@ -80,7 +80,26 @@ export function PartsCount({ location }: { location: CountLocation }) {
     };
   }, [store, attempt]);
 
+  // Hvert skærmbillede er et trin i browserens historik, så Tilbage går fra en model
+  // til modeloversigten i stedet for helt ud af optællingen.
+  useEffect(() => {
+    const onPop = (e: PopStateEvent) => {
+      const state = e.state as { partsView?: View } | null;
+      setView(state?.partsView ?? { kind: "pick" });
+      setSaved(null);
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+
   const go = useCallback((next: View) => {
+    const current = (window.history.state as { partsView?: View } | null)?.partsView;
+    if (next.kind === "pick" && current) {
+      // Tilbage-linket på siden gør det samme som browserens Tilbage.
+      window.history.back();
+      return;
+    }
+    if (next.kind !== "pick") window.history.pushState({ partsView: next }, "");
     setView(next);
     setSaved(null);
     topRef.current?.scrollIntoView({ block: "start" });

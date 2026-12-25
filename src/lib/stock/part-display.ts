@@ -74,3 +74,24 @@ const GROUP_BY_CATEGORY: Record<string, PartGroup> = {
 export function partGroup(category: string | null): PartGroup {
   return (category && GROUP_BY_CATEGORY[category]) || "Små reservedele";
 }
+
+const TIER_LABELS: [string, string][] = [
+  ["Standard In-Cell", "In-Cell (Kopi)"],
+  ["Premium Soft OLED", "Soft OLED (Premium)"],
+  ["Service Pack", "Original (Service Pack)"],
+];
+
+/** Fjerner modelnavnet fra titlen og bruger butikkens navne: "iPhone 13 Skærm — Standard In-Cell" bliver "Skærm — In-Cell (Kopi)". */
+export function partLabel(title: string, model: string): string {
+  let rest = title.toLowerCase().startsWith(model.toLowerCase()) ? title.slice(model.length).replace(/^[\s:—–-]+/, "") : title;
+  for (const [from, to] of TIER_LABELS) rest = rest.replace(from, to);
+  return rest || title;
+}
+
+/** Kvaliteter fra en gammel import, som ikke bruges i nogen reparation. Vises kun, hvis der står noget på dem. */
+const UNUSED_TIERS = new Set(["Original (Pulled)", "Refurbished"]);
+
+/** Dubletter fra samme import har titlen "Model: Del (Kopi)". */
+export function isLeftoverPart(title: string, tier: string | null): boolean {
+  return (tier !== null && UNUSED_TIERS.has(tier)) || /: .+\(Kopi\)$/.test(title);
+}

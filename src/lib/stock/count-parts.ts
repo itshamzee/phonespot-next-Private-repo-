@@ -3,9 +3,9 @@ import { locationIdForSlug } from "@/lib/auth/store-scope";
 import { loadLocationIndex } from "@/lib/auth/store-scope-server";
 import { TransferError } from "@/lib/transfers/errors";
 import { COUNT_STORE_SLUGS, STOCK_LABELS, type CountStoreSlug } from "./rules";
-import { CATEGORY_LABELS, COLOR_HEX } from "./part-display";
+import { CATEGORY_LABELS, COLOR_HEX, isLeftoverPart, partLabel } from "./part-display";
 
-export { CATEGORY_LABELS };
+export { CATEGORY_LABELS, isLeftoverPart, partLabel };
 
 /**
  * Reservedele til optælling pr. model (server). Hele listen hentes på én gang
@@ -76,27 +76,6 @@ export function brandFromModelName(model: string, deviceBrand: string | null): s
 /** Typerne, som de hedder i butikken. */
 
 /** Kvaliteterne, som de hedder i butikken. */
-const TIER_LABELS: [string, string][] = [
-  ["Standard In-Cell", "In-Cell (Kopi)"],
-  ["Premium Soft OLED", "Soft OLED (Premium)"],
-  ["Service Pack", "Original (Service Pack)"],
-];
-
-/** Fjerner modelnavnet fra titlen og bruger butikkens navne: "iPhone 13 Skærm — Standard In-Cell" bliver "Skærm — In-Cell (Kopi)". */
-export function partLabel(title: string, model: string): string {
-  let rest = title.toLowerCase().startsWith(model.toLowerCase()) ? title.slice(model.length).replace(/^[\s:—–-]+/, "") : title;
-  for (const [from, to] of TIER_LABELS) rest = rest.replace(from, to);
-  return rest || title;
-}
-
-/** Kvaliteter fra en gammel import, som ikke bruges i nogen reparation. Vises kun, hvis der står noget på dem. */
-const UNUSED_TIERS = new Set(["Original (Pulled)", "Refurbished"]);
-
-/** Dubletter fra samme import har titlen "Model: Del (Kopi)". */
-export function isLeftoverPart(title: string, tier: string | null): boolean {
-  return (tier !== null && UNUSED_TIERS.has(tier)) || /: .+\(Kopi\)$/.test(title);
-}
-
 type ProductRow = {
   id: string;
   title: string | null;
