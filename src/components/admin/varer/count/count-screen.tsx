@@ -101,6 +101,9 @@ export function CountScreen({ location, canSwitch }: { location: CountLocation; 
             <button type="button" className={linkClass} onClick={() => setSearch({ code: null })}>
               Søg på navn
             </button>
+            <Link href={`/admin/varer/optaelling/reservedele?butik=${store}`} className={linkClass}>
+              Reservedele pr. model
+            </Link>
           </div>
           <button
             type="button"

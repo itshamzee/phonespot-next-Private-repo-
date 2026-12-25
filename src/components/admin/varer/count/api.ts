@@ -1,4 +1,5 @@
 import type { AttachBarcodeResult, CountChange, CountProgress, CreateDraftResult, LookupResult, SetCountResult } from "@/lib/stock/count";
+import type { CountPartsResult } from "@/lib/stock/count-parts";
 import type { DraftKind } from "@/lib/stock/count-schemas";
 import type { CountStoreSlug } from "@/lib/stock/rules";
 
@@ -52,4 +53,8 @@ export function fetchProgress(store: CountStoreSlug) {
 
 export function createDraft(input: { kind: DraftKind; title: string; code: string; counted: number }, store: CountStoreSlug) {
   return call<CreateDraftResult>(`${BASE}/create`, { ...input, locationSlug: store });
+}
+
+export function fetchParts(store: CountStoreSlug) {
+  return call<CountPartsResult>(`${BASE}/parts?locationSlug=${store}`);
 }
