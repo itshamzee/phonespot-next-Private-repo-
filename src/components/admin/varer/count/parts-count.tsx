@@ -336,7 +336,7 @@ function CountRow({
     <li className={`px-4 py-2.5 ${draft !== "" ? "bg-[#FFF9E8]" : ""}`}>
       <div className="flex items-center gap-3">
         <div className="min-w-0 flex-1">
-          <p className="text-[15px] font-medium leading-snug">{partLabel(part.title, part.model)}</p>
+          <PartName part={part} />
           <p className="text-[13px] text-gray">{part.counted ? `Talt: ${part.qty} stk.` : `Ikke talt · registreret ${part.qty}`}</p>
         </div>
         <button type="button" aria-label="En færre" className={stepClass} disabled={disabled} onClick={() => onStep(-1)}>
@@ -365,7 +365,7 @@ function CountRow({
 function StockRow({ part, here, others }: { part: CountPart; here: string; others: CountPartsResult["others"] }) {
   return (
     <li className="px-4 py-2.5">
-      <p className="text-[15px] font-medium leading-snug">{partLabel(part.title, part.model)}</p>
+      <PartName part={part} />
       <dl className="mt-1.5 grid grid-cols-4 gap-1.5 text-center">
         <Cell label={SHORT_LABEL(here)} qty={part.qty} own />
         {others.map((o) => (
@@ -373,6 +373,22 @@ function StockRow({ part, here, others }: { part: CountPart; here: string; other
         ))}
       </dl>
     </li>
+  );
+}
+
+/** Delens navn, med en tydelig farveprik når delen findes i flere farver. */
+function PartName({ part }: { part: CountPart }) {
+  return (
+    <p className="flex items-center gap-2.5 text-[15px] font-medium leading-snug">
+      {part.color && (
+        <span
+          aria-hidden
+          className="h-6 w-6 shrink-0 rounded-full border border-black/20 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.35)]"
+          style={{ backgroundColor: part.color.hex }}
+        />
+      )}
+      <span>{partLabel(part.title, part.model)}</span>
+    </p>
   );
 }
 

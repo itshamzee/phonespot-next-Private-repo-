@@ -18,6 +18,8 @@ export type CountPart = {
   model: string;
   category: string;
   tier: string | null;
+  /** Delens farve (skærme i sort/hvid, bagglas), med farvekode til prikken. */
+  color: { name: string; hex: string } | null;
   /** Registreret antal i butikken. */
   qty: number;
   /** Antal i de andre butikker; kun dem, der har delen. */
@@ -61,6 +63,46 @@ export function brandFromModelName(model: string, deviceBrand: string | null): s
   return deviceBrand?.trim() || OTHER;
 }
 
+/** Farvekoder til prikken ved dele, der findes i flere farver. */
+const COLOR_HEX: Record<string, string> = {
+  Sort: "#1D1D1F",
+  Hvid: "#FFFFFF",
+  "Space Grey": "#535150",
+  "Space Black": "#2E2C2B",
+  Grafit: "#54524F",
+  Midnat: "#232A31",
+  Stjerneskær: "#F6F2EA",
+  Skyhvid: "#F4F5F7",
+  Sølv: "#E3E4E5",
+  Guld: "#EBD3B5",
+  "Lyst guld": "#F1E4CC",
+  Rød: "#BF0013",
+  Koral: "#FF6E5A",
+  Pink: "#F9D1D6",
+  Gul: "#F9E479",
+  Grøn: "#B5D9B9",
+  Midnatsgrøn: "#4E5851",
+  "Alpine Grøn": "#576856",
+  Salviegrøn: "#A9B89E",
+  Blågrøn: "#B0D4D2",
+  Blå: "#A7C1D9",
+  "Pacific Blå": "#2D4E5C",
+  "Sierra Blå": "#A7C1D9",
+  Tågeblå: "#A9BEDB",
+  Himmelblå: "#DCE8F4",
+  Dybblå: "#32374A",
+  Ultramarin: "#9AADF6",
+  Lilla: "#D1CDDA",
+  Dyblilla: "#594F63",
+  Lavendel: "#DCD3EA",
+  "Kosmisk orange": "#F77E2D",
+  "Naturlig Titanium": "#BAB4A9",
+  "Blå Titanium": "#3F4856",
+  "Hvid Titanium": "#F2F1EB",
+  "Sort Titanium": "#3C3C3D",
+  "Ørken Titanium": "#BFA48F",
+};
+
 /** Kvaliteterne, som de hedder i butikken. */
 const TIER_LABELS: [string, string][] = [
   ["Standard In-Cell", "In-Cell (Kopi)"],
@@ -90,6 +132,7 @@ type ProductRow = {
   device_model: string | null;
   part_category_id: string | null;
   quality_tier_id: string | null;
+  attributes: { color?: unknown } | null;
 };
 
 export async function partsForCount(locationSlug: CountStoreSlug, db: Db = createServerClient()): Promise<CountPartsResult> {
@@ -106,7 +149,7 @@ export async function partsForCount(locationSlug: CountStoreSlug, db: Db = creat
     all<ProductRow>("parts", (from, to) =>
       db
         .from("sku_products")
-        .select("id, title, device_brand, device_model, part_category_id, quality_tier_id")
+        .select("id, title, device_brand, device_model, part_category_id, quality_tier_id, attributes")
         .eq("repair_only", true)
         .order("id", { ascending: true })
         .range(from, to),
@@ -174,6 +217,7 @@ export async function partsForCount(locationSlug: CountStoreSlug, db: Db = creat
     // "iPhone 15 pro max" og "iPhone 15 Pro Max" er samme model.
     const model = info?.name ?? spelling.get(raw.toLowerCase()) ?? raw;
     spelling.set(raw.toLowerCase(), model);
+    const colorName = typeof p.attributes?.color === "string" ? p.attributes.color : null;
     return {
       id: p.id,
       title: p.title?.trim() || "Uden navn",
@@ -181,6 +225,7 @@ export async function partsForCount(locationSlug: CountStoreSlug, db: Db = creat
       model,
       category: (p.part_category_id && categoryName.get(p.part_category_id)) || OTHER,
       tier: (p.quality_tier_id && tierName.get(p.quality_tier_id)) || null,
+      color: colorName ? { name: colorName, hex: COLOR_HEX[colorName] ?? "#C9CEC9" } : null,
       qty: qty.get(p.id) ?? 0,
       elsewhere: elsewhere.get(p.id) ?? {},
       counted: counted.has(p.id),
