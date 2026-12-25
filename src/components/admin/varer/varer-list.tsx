@@ -140,11 +140,10 @@ export function VarerList({
   }, [search]);
 
   const cost = canSeeCost && showCost;
-  // De fire optællingsbutikker og webshoppen; den gamle Vejle-profil kun, når der står noget på den.
+  // De fire optællingsbutikker og webshoppen. Den gamle Vejle-profil vises ikke: den er afløst af Kontor og Gågade.
   const slugs: ScopeSlug[] = [
     ...COUNT_STORE_SLUGS,
     "webshop",
-    ...(rows.some((r) => r.qty.vejle > 0) ? (["vejle"] as const) : []),
   ];
   const columns = `minmax(180px,1fr) ${cost ? "90px " : ""}90px repeat(${slugs.length}, 72px) 90px`;
   const emptyText = q ? "Ingen varer matcher søgningen." : kun ? "Ingen varer på lager i din butik endnu." : "Ingen varer endnu.";

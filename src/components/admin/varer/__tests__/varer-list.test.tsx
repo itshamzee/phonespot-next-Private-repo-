@@ -53,9 +53,9 @@ describe("VarerList", () => {
     expect(screen.queryByText("Vejle (gammel)")).not.toBeInTheDocument();
   });
 
-  it("viser den gamle Vejle-profil, når der står noget på den, og kostpris til dem der må se den", () => {
+  it("skjuler den gamle Vejle-profil, også når der står noget på den, og viser kostpris til dem der må se den", () => {
     list(row({ vejle: 2 }), true);
-    expect(screen.getByText("Vejle (gammel)")).toBeInTheDocument();
+    expect(screen.queryByText("Vejle (gammel)")).not.toBeInTheDocument();
     expect(within(screen.getByRole("list", { name: "Varer" })).getByText(/Kostpris 25 kr\./)).toBeInTheDocument();
   });
 });

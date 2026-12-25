@@ -39,17 +39,24 @@ export function PartsCount({ location }: { location: CountLocation }) {
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState<number | null>(null);
 
-  const load = useCallback(async () => {
+  const [attempt, setAttempt] = useState(0);
+  const load = useCallback(() => {
     setFailed(false);
-    const res = await fetchParts(store);
-    if (!res.ok) return setFailed(true);
-    setData(res.data);
-    setBrand((b) => b ?? res.data.brands[0]?.name ?? null);
-  }, [store]);
+    setAttempt((n) => n + 1);
+  }, []);
 
   useEffect(() => {
-    void load();
-  }, [load]);
+    let cancelled = false;
+    void fetchParts(store).then((res) => {
+      if (cancelled) return;
+      if (!res.ok) return setFailed(true);
+      setData(res.data);
+      setBrand((b) => b ?? res.data.brands[0]?.name ?? null);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [store, attempt]);
 
   const inBrand = useMemo(() => (data ? data.parts.filter((p) => p.brand === brand) : []), [data, brand]);
 
@@ -131,7 +138,7 @@ export function PartsCount({ location }: { location: CountLocation }) {
 
   if (failed) {
     return (
-      <Notice tone="danger" action={<Button onClick={() => void load()}>Prøv igen</Button>}>
+      <Notice tone="danger" action={<Button onClick={load}>Prøv igen</Button>}>
         Reservedelene kunne ikke hentes.
       </Notice>
     );
