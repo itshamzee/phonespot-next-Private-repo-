@@ -113,6 +113,7 @@ const CATEGORY_LABELS: Record<string, string> = {
   Højttaler: "Bundhøjttaler",
   "Hovedtelefon/Mikrofon": "Ørehøjttaler",
   Opladningsstik: "Ladestik",
+  Bagcover: "Bagglas og bagcover",
 };
 
 /** Kvaliteterne, som de hedder i butikken. */
