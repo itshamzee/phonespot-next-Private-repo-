@@ -20,6 +20,7 @@ const SERVICE_LINKS = [
   { label: "Garanti", href: "/garanti" },
   { label: "Delbetaling", href: "/delbetaling" },
   { label: "Reparation", href: "/reparation" },
+  { label: "Computerreparation", href: "/reparation/computer" },
   { label: "Reparation Vejle", href: "/reparation-vejle" },
   { label: "Reparation Esbjerg", href: "/reparation-esbjerg" },
   { label: "Reparation Slagelse", href: "/reparation-slagelse" },

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ServicePriceColumn } from "@/lib/supabase/repairs";
 import { SITE_URL } from "@/lib/local-repair-towns";
+import { PC_BRAND_SLUGS } from "@/lib/repairs/pc-catalog";
 
 /**
  * Lokale ydelsessider: én side pr. by og ydelse, fx /reparation-vejle/ipad.
@@ -212,7 +213,7 @@ const SERVICES: Record<LocalServiceKey, ServiceDefinition> = {
       { key: "fan", label: "Blæser", names: ["Blæser"] },
     ],
     priceIntro:
-      "Faste priser på MacBook inklusive moms og reservedel. Har du en anden bærbar, vurderer vi den ved disken og giver dig en pris, før vi går i gang.",
+      "Faste priser på MacBook inklusive moms og reservedel. Har du en Lenovo, HP, Dell eller en anden pc, kan du booke en tid eller komme forbi. Vi ser på den ved disken og giver dig en fast pris, før vi går i gang.",
     allModelsHref: "/reparation/macbook",
     allModelsLabel: "Se priser på alle MacBook-modeller",
     problems: [
@@ -244,6 +245,14 @@ const SERVICES: Record<LocalServiceKey, ServiceDefinition> = {
     mailInText:
       "Du kan også sende computeren ind. Tag en sikkerhedskopi først, og læg opladeren med i pakken.",
     guides: [
+      { href: "/reparation/computer", label: "Computerreparation: alle mærker" },
+      { href: "/reparation/lenovo", label: "Lenovo reparation" },
+      { href: "/reparation/hp", label: "HP reparation" },
+      { href: "/reparation/dell", label: "Dell reparation" },
+      { href: "/reparation/asus", label: "Asus reparation" },
+      { href: "/reparation/acer", label: "Acer reparation" },
+      { href: "/reparation/baerbar", label: "Andre bærbare" },
+      { href: "/reparation/stationaer-pc", label: "Stationær pc" },
       { href: "/blog/hvad-koster-macbook-reparation", label: "Hvad koster MacBook-reparation?" },
       { href: "/blog/macbook-batteriskift-guide", label: "Guide til batteriskift på MacBook" },
       { href: "/blog/macbook-gaar-langsomt", label: "MacBook går langsomt? Det kan du gøre" },
@@ -349,7 +358,7 @@ const CITY_COPY: Record<LocalServiceStore, Record<LocalServiceKey, CityCopy>> = 
       heroLead:
         "Batteri, der ikke holder, en computer, der larmer, eller en knust skærm? Vi reparerer MacBook Air, MacBook Pro og bærbare pc'er fra andre mærker på værkstedet på Løversysselvej 3B i Vejle. Du får prisen, før vi går i gang.",
       answerFirst:
-        "PhoneSpot Vejle, Løversysselvej 3B, 7100 Vejle, reparerer MacBook og bærbare pc'er: batteri, skærm, tastatur, ladestik og rens af computere, der bliver varme. Priserne på MacBook står på siden, og bærbare pc'er fra andre mærker vurderer vi ved disken, før vi giver en fast pris. Der er gratis parkering ved butikken.",
+        "PhoneSpot Vejle, Løversysselvej 3B, 7100 Vejle, reparerer MacBook og bærbare pc'er: batteri, skærm, tastatur, ladestik og rens af computere, der bliver varme. Priserne på MacBook står på siden, og bærbare fra Lenovo, HP, Dell, Asus, Acer og andre mærker ser vi på ved disken, før vi giver en fast pris. Der er gratis parkering ved butikken.",
       intro: [
         "De fleste computere, vi får ind i Vejle, er MacBooks med et træt batteri eller en blæser fuld af støv. Begge dele kan løses for en brøkdel af prisen på en ny computer. Har du en bærbar fra et andet mærke, så tag den med, så kigger vi på den ved disken.",
         "Vi reparerer på eget værksted og rører ikke dine data. Tag alligevel en sikkerhedskopi, før du afleverer, og husk opladeren, så vi kan teste opladningen bagefter.",
@@ -357,7 +366,7 @@ const CITY_COPY: Record<LocalServiceStore, Record<LocalServiceKey, CityCopy>> = 
       tiles: [
         { title: "Faste priser", desc: "På MacBook, før vi går i gang" },
         { title: "Eget værksted", desc: "Vi rører ikke dine data" },
-        { title: "Alle mærker", desc: "Andre bærbare vurderes ved disken" },
+        { title: "Alle mærker", desc: "Lenovo, HP, Dell, Asus, Acer m.fl." },
         { title: "Gratis parkering", desc: "Ved butikken i Vejle" },
       ],
       faqs: [
@@ -369,7 +378,7 @@ const CITY_COPY: Record<LocalServiceStore, Record<LocalServiceKey, CityCopy>> = 
         {
           question: "Reparerer I bærbare pc'er, ikke kun MacBook?",
           answer:
-            "Ja. Vi kigger på bærbare pc'er fra andre mærker ved disken og giver dig en pris, før vi går i gang. Faste priser på siden gælder MacBook.",
+            "Ja. Vi reparerer bærbare fra Lenovo, HP, Dell, Asus, Acer, MSI og Surface og stationære pc'er. Book en tid eller kom forbi, så ser vi på computeren ved disken og giver dig en fast pris, før vi går i gang. Faste priser på siden gælder MacBook.",
         },
         {
           question: "Hvad koster et nyt batteri til MacBook?",
@@ -481,7 +490,7 @@ const CITY_COPY: Record<LocalServiceStore, Record<LocalServiceKey, CityCopy>> = 
       heroLead:
         "Computeren er langsom, varm eller holder ikke strøm? Vi reparerer MacBook og bærbare pc'er i butikken i VestsjællandsCentret. Du får prisen, før vi går i gang.",
       answerFirst:
-        "PhoneSpot Slagelse i VestsjællandsCentret 10A, 103, 4200 Slagelse, reparerer MacBook og bærbare pc'er: batteri, skærm, tastatur, ladestik og rens af computere, der bliver varme eller larmer. Priserne på MacBook står på siden, og bærbare pc'er fra andre mærker vurderer vi ved disken. Butikken har åbent alle ugens dage.",
+        "PhoneSpot Slagelse i VestsjællandsCentret 10A, 103, 4200 Slagelse, reparerer MacBook og bærbare pc'er: batteri, skærm, tastatur, ladestik og rens af computere, der bliver varme eller larmer. Priserne på MacBook står på siden, og bærbare fra Lenovo, HP, Dell, Asus, Acer og andre mærker ser vi på ved disken, før vi giver en fast pris. Butikken har åbent alle ugens dage.",
       intro: [
         "I Slagelse kommer mange med en bærbar, der er blevet langsom og varm. Ofte er blæseren fyldt med støv, og den termiske pasta er tørret ud. En rensning kan give computeren et nyt liv for en lille pris.",
         "Vi reparerer MacBook Air og MacBook Pro til faste priser og kigger på bærbare fra andre mærker ved disken. Tag opladeren med, så vi kan teste opladningen, og tag en sikkerhedskopi, før du afleverer.",
@@ -489,7 +498,7 @@ const CITY_COPY: Record<LocalServiceStore, Record<LocalServiceKey, CityCopy>> = 
       tiles: [
         { title: "Faste priser", desc: "På MacBook, før vi går i gang" },
         { title: "Eget værksted", desc: "Vi rører ikke dine data" },
-        { title: "Alle mærker", desc: "Andre bærbare vurderes ved disken" },
+        { title: "Alle mærker", desc: "Lenovo, HP, Dell, Asus, Acer m.fl." },
         { title: "Åbent hver dag", desc: "I VestsjællandsCentret" },
       ],
       faqs: [
@@ -501,7 +510,7 @@ const CITY_COPY: Record<LocalServiceStore, Record<LocalServiceKey, CityCopy>> = 
         {
           question: "Reparerer I bærbare pc'er i Slagelse, ikke kun MacBook?",
           answer:
-            "Ja. Vi vurderer bærbare pc'er fra andre mærker ved disken og giver dig en pris, før vi går i gang. Faste priser på siden gælder MacBook.",
+            "Ja. Vi reparerer bærbare fra Lenovo, HP, Dell, Asus, Acer, MSI og Surface og stationære pc'er. Book en tid eller kom forbi, så ser vi på computeren ved disken og giver dig en fast pris, før vi går i gang. Faste priser på siden gælder MacBook.",
         },
         {
           question: "Min computer er langsom og varm. Hvad kan I gøre?",
@@ -584,13 +593,13 @@ const CITY_COPY: Record<LocalServiceStore, Record<LocalServiceKey, CityCopy>> = 
       ],
       tiles: [
         { title: "Faste priser", desc: "På MacBook, før vi går i gang" },
-        { title: "Alle mærker", desc: "Andre bærbare vurderes ved disken" },
+        { title: "Alle mærker", desc: "Lenovo, HP, Dell, Asus, Acer m.fl." },
         { title: "Dine data", desc: "Dem rører vi ikke" },
         { title: "Esbjerg Storcenter", desc: "Uden tidsbestilling" },
       ],
       faqs: [
         { question: "Hvor kan jeg få repareret min computer i Esbjerg?", answer: "Hos PhoneSpot i Esbjerg Storcenter, Gl. Vardevej 230, 6715 Esbjerg N. Tag computeren og opladeren med." },
-        { question: "Reparerer I andre mærker end Apple?", answer: "Ja. Vi vurderer bærbare fra andre mærker ved disken og giver dig en pris, før vi går i gang. De faste priser på siden gælder MacBook." },
+        { question: "Reparerer I andre mærker end Apple?", answer: "Ja. Vi reparerer bærbare fra Lenovo, HP, Dell, Asus, Acer, MSI og Surface og stationære pc'er. Book en tid eller kom forbi, så ser vi på computeren ved disken og giver dig en fast pris, før vi går i gang. De faste priser på siden gælder MacBook." },
         { question: "Hvad koster et nyt batteri til MacBook?", answer: "Prisen afhænger af modellen og står i tabellen her på siden. Den inkluderer moms, batteri og montering." },
         { question: "Køber I også gamle computere?", answer: "Ja. Kan det ikke betale sig at reparere, kan du få et tilbud på computeren i stedet." },
       ],
@@ -622,7 +631,7 @@ export function getLocalServicePage(
 /** Hvilken lokal ydelsesside et reparationsmærke hører til (til brand-hubbens bylinks). */
 export function localServiceKeyForBrand(brandSlug: string): LocalServiceKey | null {
   if (brandSlug === "ipad") return "ipad";
-  if (brandSlug === "macbook") return "computer";
+  if (brandSlug === "macbook" || PC_BRAND_SLUGS.has(brandSlug)) return "computer";
   if (["playstation", "xbox", "nintendo"].includes(brandSlug)) return "playstation";
   return null;
 }

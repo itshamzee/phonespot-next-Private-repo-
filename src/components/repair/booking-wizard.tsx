@@ -20,6 +20,8 @@ import { useBlackNovember } from "@/lib/campaign/use-black-november";
 
 /** Samme prisformat som prissiderne: 1.899 kr. */
 const kr = (n: number) => n.toLocaleString("da-DK") + " kr.";
+import { PC_BRAND_SLUGS } from "@/lib/repairs/pc-catalog";
+import { isQuoteBookable, priceOrQuoteLabel, withModelNumber } from "@/lib/repairs/quote-only";
 import { normalizeTrackStore, trackRepairBooking, trackRepairBookingStep } from "@/lib/tracking/events";
 
 /* ------------------------------------------------------------------ */
@@ -102,6 +104,7 @@ interface CustomerInfo {
   email: string;
   phone: string;
   description: string;
+  modelNumber: string;
 }
 
 interface DeviceBooking {
@@ -384,6 +387,7 @@ export function BookingWizard({ campaignActive = false }: { campaignActive?: boo
     email: "",
     phone: "",
     description: "",
+    modelNumber: "",
   });
   const [blurred, setBlurred] = useState<{ email?: boolean; phone?: boolean }>({});
   const emailError = !!(blurred.email && customer.email.trim() && !isValidEmail(customer.email));
@@ -403,7 +407,13 @@ export function BookingWizard({ campaignActive = false }: { campaignActive?: boo
   const activeDevice = deviceBookings[activeDeviceIndex];
   const activeDeviceType = brands.find((b) => b.id === activeDevice?.brandId)?.device_type;
   const activeAllowsGlass =
-    activeDeviceType !== "appliance" && activeDeviceType !== "console";
+    activeDeviceType !== "appliance" &&
+    activeDeviceType !== "console" &&
+    activeDeviceType !== "laptop";
+  // Farven betyder noget for telefondele, ikke for en pc.
+  const activeIsPc = PC_BRAND_SLUGS.has(
+    brands.find((b) => b.id === activeDevice?.brandId)?.slug ?? "",
+  );
   const activeModels = activeDevice
     ? (modelsMap.get(activeDevice.id) ?? [])
     : [];
@@ -418,11 +428,6 @@ export function BookingWizard({ campaignActive = false }: { campaignActive?: boo
     : false;
 
   /* ---- price calculations across all devices ---- */
-  const totalServiceCount = deviceBookings.reduce(
-    (sum, b) => sum + b.serviceIds.size,
-    0,
-  );
-
   const subtotal = deviceBookings.reduce((sum, booking) => {
     const deviceServices = (servicesMap.get(booking.id) ?? []).filter((s) =>
       booking.serviceIds.has(s.id),
@@ -434,11 +439,38 @@ export function BookingWizard({ campaignActive = false }: { campaignActive?: boo
     );
   }, 0);
 
-  const discountPercent = repairDiscountPercentFor(totalServiceCount, blackNovember);
+  // Mængderabatten tæller kun reparationer med en listepris. Et tjek uden pris
+  // må hverken udløse rabat eller hæve rabatten på de andre linjer.
+  const pricedServiceCount = deviceBookings.reduce(
+    (sum, booking) =>
+      sum +
+      (servicesMap.get(booking.id) ?? []).filter(
+        (s) => booking.serviceIds.has(s.id) && s.price_dkk > 0,
+      ).length,
+    0,
+  );
+  const discountPercent = repairDiscountPercentFor(pricedServiceCount, blackNovember);
   const discountIsCampaign =
-    blackNovember && volumeRepairPercent(totalServiceCount) <= BLACK_NOVEMBER.repairPercent;
+    blackNovember && volumeRepairPercent(pricedServiceCount) <= BLACK_NOVEMBER.repairPercent;
   const discountAmount = Math.round(subtotal * (discountPercent / 100));
   const totalPrice = subtotal - discountAmount;
+
+  // Computerreparationer uden listepris: kunden booker et tjek og får en fast
+  // pris ved disken. De kan ikke betales online, for der er intet beløb endnu.
+  const hasQuoteOnly = deviceBookings.some((booking) =>
+    (servicesMap.get(booking.id) ?? []).some(
+      (s) => booking.serviceIds.has(s.id) && !(s.price_dkk > 0),
+    ),
+  );
+  const totalLabel = !hasQuoteOnly
+    ? kr(totalPrice)
+    : totalPrice > 0
+      ? `${kr(totalPrice)} + pris efter tjek`
+      : "Fast pris efter tjek";
+  const asksModelNumber = deviceBookings.some((booking) => {
+    const brand = brands.find((b) => b.id === booking.brandId);
+    return !!brand && PC_BRAND_SLUGS.has(brand.slug);
+  });
 
   const availableDates = useMemo(() => getAvailableDates(12), []);
 
@@ -681,7 +713,8 @@ export function BookingWizard({ campaignActive = false }: { campaignActive?: boo
     const matchedService = activeServices.find((s) => s.slug === serviceSlug);
     if (
       matchedService &&
-      matchedService.price_dkk > 0 &&
+      (matchedService.price_dkk > 0 ||
+        isQuoteBookable(matchedService.price_dkk, activeDeviceType)) &&
       activeDevice?.serviceIds.size === 0
     ) {
       const deviceId = activeDevice.id;
@@ -752,7 +785,10 @@ export function BookingWizard({ campaignActive = false }: { campaignActive?: boo
       customer_email: customer.email.trim(),
       customer_phone: customer.phone.trim(),
       issue_description:
-        customer.description.trim() || "Booking via reparationsguiden",
+        withModelNumber(
+          customer.description,
+          asksModelNumber ? customer.modelNumber : "",
+        ) || "Booking via reparationsguiden",
       preferred_date: preferredDate,
       store_id: storeId,
       // Backward-compatible top-level fields from first device
@@ -1124,7 +1160,7 @@ export function BookingWizard({ campaignActive = false }: { campaignActive?: boo
                 )}
 
               {/* Color selector */}
-              {activeDevice.modelId && (
+              {activeDevice.modelId && !activeIsPc && (
                 <div className="flex flex-col gap-3">
                   <label className={labelStyles}>
                     Hvilken farve har din enhed?
@@ -1268,7 +1304,8 @@ export function BookingWizard({ campaignActive = false }: { campaignActive?: boo
                           className={styles.wizardService}
                           data-selected={isChecked}
                         >
-                          {s.price_dkk > 0 ? (
+                          {s.price_dkk > 0 ||
+                          isQuoteBookable(s.price_dkk, activeDeviceType) ? (
                             <button
                               type="button"
                               aria-pressed={isChecked}
@@ -1287,7 +1324,7 @@ export function BookingWizard({ campaignActive = false }: { campaignActive?: boo
                                   )}
                               </span>
                               <span>
-                                <strong>{kr(s.price_dkk)}</strong>
+                                <strong>{priceOrQuoteLabel(s.price_dkk)}</strong>
                                 <small>
                                   {isChecked ? "Valgt −" : "Tilføj +"}
                                 </small>
@@ -1383,7 +1420,7 @@ export function BookingWizard({ campaignActive = false }: { campaignActive?: boo
                 <span className="text-sm font-medium text-charcoal">
                   {discountIsCampaign
                     ? "Black November: 10 % på alle reparationer"
-                    : `Rabat ved ${totalServiceCount} reparationer`}{" "}
+                    : `Rabat ved ${pricedServiceCount} reparationer`}{" "}
                   — du sparer {kr(discountAmount)}
                 </span>
               </div>
@@ -1418,7 +1455,7 @@ export function BookingWizard({ campaignActive = false }: { campaignActive?: boo
                             {repairServiceLabel(s)}
                           </span>
                           <span className="shrink-0 whitespace-nowrap font-bold text-charcoal">
-                            {kr(s.price_dkk)}
+                            {priceOrQuoteLabel(s.price_dkk)}
                           </span>
                         </div>
                       ))}
@@ -1445,10 +1482,12 @@ export function BookingWizard({ campaignActive = false }: { campaignActive?: boo
                   )}
                   <div className="flex justify-between text-lg font-bold text-charcoal">
                     <span>Total</span>
-                    <span className="text-green-eco">{kr(totalPrice)}</span>
+                    <span className="text-green-eco">{totalLabel}</span>
                   </div>
                   <p className="mt-1 text-xs text-gray">
-                    Inkl. moms og reservedele
+                    {hasQuoteOnly
+                  ? "Vi ser på computeren ved disken og giver dig en fast pris, før vi går i gang."
+                  : "Inkl. moms og reservedele"}
                   </p>
                 </div>
               </div>
@@ -1541,7 +1580,7 @@ export function BookingWizard({ campaignActive = false }: { campaignActive?: boo
                                 {repairServiceLabel(s)}
                               </span>
                               <span className="shrink-0 whitespace-nowrap font-bold text-charcoal">
-                                {kr(s.price_dkk)}
+                                {priceOrQuoteLabel(s.price_dkk)}
                               </span>
                             </div>
                           ))}
@@ -1580,12 +1619,14 @@ export function BookingWizard({ campaignActive = false }: { campaignActive?: boo
                 <div className="flex items-baseline justify-between">
                   <span className="text-sm font-bold text-gray">Total</span>
                   <span className="font-body text-2xl font-bold text-charcoal">
-                    {totalPrice > 0 ? kr(totalPrice) : "—"}
+                    {totalPrice > 0 || hasQuoteOnly ? totalLabel : "—"}
                   </span>
                 </div>
-                {totalPrice > 0 && (
+                {(totalPrice > 0 || hasQuoteOnly) && (
                   <p className="text-[11px] text-gray">
-                    Inkl. moms og reservedele
+                    {hasQuoteOnly
+                  ? "Vi ser på computeren ved disken og giver dig en fast pris, før vi går i gang."
+                  : "Inkl. moms og reservedele"}
                   </p>
                 )}
 
@@ -1718,6 +1759,29 @@ export function BookingWizard({ campaignActive = false }: { campaignActive?: boo
               </p>
             )}
           </div>
+
+          {asksModelNumber && (
+            <div className="flex flex-col gap-2">
+              <label htmlFor="modelNumber" className={labelStyles}>
+                Modelnummer (valgfri)
+              </label>
+              <input
+                id="modelNumber"
+                name="modelNumber"
+                type="text"
+                autoComplete="off"
+                placeholder="Fx ThinkPad T14 Gen 2 eller HP 15-fd0034no"
+                value={customer.modelNumber}
+                onChange={handleCustomerChange}
+                aria-describedby="modelNumber-hint"
+                className={inputStyles}
+              />
+              <p id="modelNumber-hint" className="text-xs text-gray">
+                Det står på mærkaten under computeren. Kender du det ikke,
+                finder vi det, når du afleverer den.
+              </p>
+            </div>
+          )}
 
           <div className="flex flex-col gap-2">
             <label htmlFor="description" className={labelStyles}>
@@ -1891,7 +1955,9 @@ export function BookingWizard({ campaignActive = false }: { campaignActive?: boo
               Bekræft din booking
             </h2>
             <p className="mt-1 text-sm text-gray">
-              Gennemgå dine valg, og vælg hvordan du vil betale.
+              {hasQuoteOnly
+                ? "Gennemgå dine valg, og book din tid."
+                : "Gennemgå dine valg, og vælg hvordan du vil betale."}
             </p>
           </div>
 
@@ -1927,7 +1993,7 @@ export function BookingWizard({ campaignActive = false }: { campaignActive?: boo
                           {repairServiceLabel(s)}
                         </span>
                         <span className="shrink-0 whitespace-nowrap font-bold text-charcoal">
-                          {kr(s.price_dkk)}
+                          {priceOrQuoteLabel(s.price_dkk)}
                         </span>
                       </li>
                     ))}
@@ -1959,10 +2025,12 @@ export function BookingWizard({ campaignActive = false }: { campaignActive?: boo
               )}
               <div className="mt-1 flex justify-between font-body text-lg font-bold">
                 <span className="text-charcoal">Total</span>
-                <span className="text-green-eco">{kr(totalPrice)}</span>
+                <span className="text-green-eco">{totalLabel}</span>
               </div>
               <p className="mt-1 text-xs text-gray">
-                Inkl. moms og reservedele
+                {hasQuoteOnly
+                  ? "Vi ser på computeren ved disken og giver dig en fast pris, før vi går i gang."
+                  : "Inkl. moms og reservedele"}
               </p>
             </div>
           </div>
@@ -2019,6 +2087,12 @@ export function BookingWizard({ campaignActive = false }: { campaignActive?: boo
                   <dd className="mt-1 text-charcoal [overflow-wrap:anywhere]">{customer.description}</dd>
                 </div>
               )}
+              {asksModelNumber && customer.modelNumber.trim() && (
+                <div>
+                  <dt className="text-gray">Modelnummer</dt>
+                  <dd className="mt-1 text-charcoal [overflow-wrap:anywhere]">{customer.modelNumber}</dd>
+                </div>
+              )}
             </dl>
           </div>
 
@@ -2054,9 +2128,20 @@ export function BookingWizard({ campaignActive = false }: { campaignActive?: boo
                 {selectedStore ? ` i ${selectedStore.label}` : ""}
               </p>
               <p className="mt-1 text-sm text-gray">
-                Du booker din tid nu og betaler først, når du afhenter din
-                enhed. Prisen er den samme
-                {discountPercent > 0 ? `, også med din rabat på ${discountPercent} %` : ""}.
+                {hasQuoteOnly ? (
+                  <>
+                    Du booker din tid nu. Vi ser på computeren, når du
+                    afleverer den, og giver dig en fast pris. Du siger selv ja
+                    eller nej, før vi går i gang, og betaler først ved
+                    afhentning.
+                  </>
+                ) : (
+                  <>
+                    Du booker din tid nu og betaler først, når du afhenter din
+                    enhed. Prisen er den samme
+                    {discountPercent > 0 ? `, også med din rabat på ${discountPercent} %` : ""}.
+                  </>
+                )}
               </p>
               {selectedStore && (
                 <p className="mt-2 text-xs text-gray">
@@ -2077,6 +2162,7 @@ export function BookingWizard({ campaignActive = false }: { campaignActive?: boo
               </button>
             </div>
 
+            {!hasQuoteOnly && (
             <div className="rounded-2xl border-2 border-soft-grey bg-white p-5">
               <p className="font-body text-base font-bold text-charcoal">
                 Betal online nu
@@ -2094,6 +2180,7 @@ export function BookingWizard({ campaignActive = false }: { campaignActive?: boo
                 {isSubmitting ? "Sender..." : `Betal nu, ${kr(totalPrice)}`}
               </button>
             </div>
+            )}
           </div>
 
           {/* Back button */}

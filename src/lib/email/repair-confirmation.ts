@@ -1,4 +1,5 @@
 import { resend } from "./resend";
+import { QUOTE_ONLY_LABEL, priceOrQuoteLabel } from "@/lib/repairs/quote-only";
 import { BRAND, emailButton, emailFooter, emailHeader } from "./brand";
 import { escapeHtml } from "./escape";
 import { normalizeStoreId } from "@/lib/stores";
@@ -138,7 +139,7 @@ export function buildRepairConfirmationHtml(params: RepairConfirmationParams): s
         (s) => `
         <tr>
           <td style="${cell}">${escapeHtml(s.name)}</td>
-          <td style="${cell}text-align:right;white-space:nowrap;">${kr(s.price_dkk)}</td>
+          <td style="${cell}text-align:right;white-space:nowrap;">${priceOrQuoteLabel(s.price_dkk)}</td>
         </tr>`,
       ),
       d.includesTemperedGlass
@@ -154,13 +155,23 @@ export function buildRepairConfirmationHtml(params: RepairConfirmationParams): s
     )
     .join("");
 
+  // Computerreparationer uden listepris: kunden får prisen ved disken.
+  const quoteOnly = devices.some((d) => d.services.some((s) => !(s.price_dkk > 0)));
+  const totalText =
+    params.totalDkk == null
+      ? ""
+      : !quoteOnly
+        ? kr(params.totalDkk)
+        : params.totalDkk > 0
+          ? `${kr(params.totalDkk)} + pris efter tjek`
+          : QUOTE_ONLY_LABEL;
   const extraRows = [
     params.discountPercent
       ? `<tr><td style="padding:8px 0;font-size:14px;color:${BRAND.green};">Rabat (${params.discountPercent}%)</td><td style="padding:8px 0;font-size:14px;text-align:right;color:${BRAND.green};">${discount > 0 ? `−${kr(discount)}` : "Fratrukket"}</td></tr>`
       : "",
     params.totalDkk != null
-      ? `<tr><td style="padding:12px 0 0;font-size:16px;font-weight:700;">I alt</td><td style="padding:12px 0 0;font-size:16px;font-weight:700;text-align:right;">${kr(params.totalDkk)}</td></tr>
-         <tr><td colspan="2" style="padding:4px 0 0;font-size:13px;color:${params.paid ? BRAND.green : "#6E6E73"};">${params.paid ? "Betalt online" : "Betales i butikken, når reparationen er færdig"}</td></tr>`
+      ? `<tr><td style="padding:12px 0 0;font-size:16px;font-weight:700;">I alt</td><td style="padding:12px 0 0;font-size:16px;font-weight:700;text-align:right;">${totalText}</td></tr>
+         <tr><td colspan="2" style="padding:4px 0 0;font-size:13px;color:${params.paid ? BRAND.green : "#6E6E73"};">${params.paid ? "Betalt online" : quoteOnly ? "Vi ser på computeren ved disken og giver dig en fast pris, før vi går i gang. Du betaler ved afhentning." : "Betales i butikken, når reparationen er færdig"}</td></tr>`
       : "",
   ].join("");
 
@@ -220,12 +231,18 @@ export function buildRepairConfirmationText(params: RepairConfirmationParams): s
   const devices = devicesOf(params);
   for (const d of devices) {
     lines.push(`Enhed: ${d.deviceLabel}`);
-    lines.push(...d.services.map((s) => `- ${s.name}: ${kr(s.price_dkk)}`));
+    lines.push(...d.services.map((s) => `- ${s.name}: ${priceOrQuoteLabel(s.price_dkk)}`));
     if (d.includesTemperedGlass) lines.push(`- Beskyttelsesglas: ${kr(params.temperedGlassPrice ?? 99)}`);
   }
   if (params.discountPercent) lines.push(`Rabat: ${params.discountPercent}%`);
-  if (params.totalDkk != null)
-    lines.push(`I alt: ${kr(params.totalDkk)} (${params.paid ? "betalt online" : "betales i butikken"})`);
+  if (params.totalDkk != null) {
+    const textQuote = devices.some((d) => d.services.some((s) => !(s.price_dkk > 0)));
+    lines.push(
+      textQuote
+        ? `I alt: ${params.totalDkk > 0 ? `${kr(params.totalDkk)} + pris efter tjek` : QUOTE_ONLY_LABEL}. Vi ser på computeren ved disken og giver dig en fast pris, før vi går i gang.`
+        : `I alt: ${kr(params.totalDkk)} (${params.paid ? "betalt online" : "betales i butikken"})`,
+    );
+  }
   if (store && params.deliveryMethod !== "Send ind")
     lines.push("", `${store.name}, ${store.street}, ${store.zip} ${store.city}`);
   if (params.preferredDate)

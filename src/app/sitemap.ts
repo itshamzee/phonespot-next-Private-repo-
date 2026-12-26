@@ -12,6 +12,7 @@ import { NEW_CATEGORY_PAGES } from "@/app/saelg-din-enhed/[device]/new-categorie
 import { getAllLocalServicePages } from "@/lib/local-service-pages";
 import { COMPARISONS } from "@/lib/comparisons";
 import { getActiveBrands, getAllModelSlugs } from "@/lib/supabase/repairs";
+import { PC_BRAND_SLUGS, PC_OTHER_MODEL_SLUG } from "@/lib/repairs/pc-catalog";
 import { SPOT_HUB_TILES, TILBEHOER_DEVICES, PUBLIC_TILBEHOER_DEVICES, accessoryProductPath } from "@/lib/tilbehoer-config";
 import { fetchActiveSpotSkus } from "@/lib/spot/queries";
 
@@ -278,7 +279,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }));
 
   const repairModelSlugs = await getAllModelSlugs();
-  const repairModelPages: MetadataRoute.Sitemap = repairModelSlugs.map(({ brand, model }) => ({
+  // Opsamlingsmodellen under pc-mærkerne ("Anden Lenovo-model") er kun til
+  // booking og er noindex, så den hører ikke hjemme i sitemappet.
+  const repairModelPages: MetadataRoute.Sitemap = repairModelSlugs
+    .filter(({ brand, model }) => !(PC_BRAND_SLUGS.has(brand) && model === PC_OTHER_MODEL_SLUG))
+    .map(({ brand, model }) => ({
     url: `${BASE_URL}/reparation/${brand}/${model}`,
     lastModified: STATIC_LAST_MODIFIED,
     changeFrequency: "weekly" as const,
@@ -321,6 +326,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "weekly" as const,
       priority: 0.8,
     })),
+    {
+      url: `${BASE_URL}/reparation/computer`,
+      lastModified: STATIC_LAST_MODIFIED,
+      changeFrequency: "weekly" as const,
+      priority: 0.9,
+    },
     {
       url: `${BASE_URL}/reparation/priser`,
       lastModified: new Date("2026-10-15"),

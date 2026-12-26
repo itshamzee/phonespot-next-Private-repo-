@@ -1,6 +1,7 @@
 import { storeTowns } from "@/lib/store-config";
 import type { DeviceType } from "@/lib/supabase/types";
 import { APPLIANCE_HUB_CONTENT, APPLIANCE_WARRANTY_FAQ } from "./appliance-hub-content";
+import { getPcHubContent } from "./pc-hub-content";
 
 export type HubFaq = { question: string; answer: string };
 
@@ -390,5 +391,5 @@ export function genericHubContent(name: string, deviceType: DeviceType): BrandHu
 }
 
 export function getHubContent(slug: string, name: string, deviceType: DeviceType): BrandHubContent {
-  return BRAND_HUB_CONTENT[slug] ?? genericHubContent(name, deviceType);
+  return BRAND_HUB_CONTENT[slug] ?? getPcHubContent(slug) ?? genericHubContent(name, deviceType);
 }

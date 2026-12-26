@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { QUOTE_ONLY_LABEL, priceOrQuoteLabel } from "@/lib/repairs/quote-only";
 import Link from "next/link";
 import { createServerClient } from "@/lib/supabase/client";
 import { stripe } from "@/lib/stripe/client";
@@ -83,6 +84,10 @@ export default async function BekraeftelsePage({
   const total = multi
     ? details.booking_group_total_dkk ?? tickets.reduce((sum, t) => sum + (detailsOf(t).total_price_dkk ?? 0), 0)
     : details.total_price_dkk;
+  // Computerreparationer uden listepris: prisen gives ved disken.
+  const quoteOnly = tickets.some((t) =>
+    (detailsOf(t).selected_services ?? []).some((s) => !(s.price_dkk > 0)),
+  );
   const storeSlug = normalizeStoreId(ticket?.store_id) ?? normalizeStoreId(details.delivery_method);
   const store = storeSlug ? STORES[storeSlug] : null;
   const mailIn = details.delivery_method === "Send ind";
@@ -157,7 +162,7 @@ export default async function BekraeftelsePage({
                 {(detailsOf(t).selected_services ?? []).map((s) => (
                   <div key={s.name} className="mt-2 flex justify-between gap-4">
                     <dt className="text-charcoal">{s.name}</dt>
-                    <dd className="text-charcoal">{kr(s.price_dkk)}</dd>
+                    <dd className="text-charcoal">{priceOrQuoteLabel(s.price_dkk)}</dd>
                   </div>
                 ))}
                 {multi && detailsOf(t).includes_tempered_glass && (
@@ -172,9 +177,13 @@ export default async function BekraeftelsePage({
               <div className="flex justify-between gap-4 px-5 py-3">
                 <dt className="font-semibold text-charcoal">I alt</dt>
                 <dd className="text-right font-semibold text-charcoal">
-                  {kr(total)}
+                  {!quoteOnly ? kr(total) : total > 0 ? `${kr(total)} + pris efter tjek` : QUOTE_ONLY_LABEL}
                   <span className="block text-xs font-normal text-green-eco">
-                    {paid ? "Betalt online" : "Betales i butikken"}
+                    {paid
+                      ? "Betalt online"
+                      : quoteOnly
+                        ? "Du får en fast pris ved disken, før vi går i gang"
+                        : "Betales i butikken"}
                   </span>
                 </dd>
               </div>

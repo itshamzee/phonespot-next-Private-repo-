@@ -119,7 +119,7 @@ async function handleMultiDeviceBooking(
     const lines = priced.devices.flatMap((d, i) => [
       "",
       `Enhed ${i + 1}: ${d.device_type} — ${d.device_model} (sags-ID ${tickets[i].id})`,
-      ...d.selected_services.map((svc) => `  ${svc.name}: ${svc.price_dkk} DKK`),
+      ...d.selected_services.map((svc) => `  ${svc.name}: ${svc.price_dkk > 0 ? `${svc.price_dkk} DKK` : "pris gives efter tjek"}`),
       ...(d.includes_tempered_glass ? [`  Beskyttelsesglas: ${TEMPERED_GLASS_PRICE_DKK} DKK`] : []),
     ]);
     const multiUrl = adminCaseUrl(first.id);
@@ -256,7 +256,7 @@ export async function POST(request: Request) {
       bookingLines.push("");
       bookingLines.push("--- Booking detaljer ---");
       for (const svc of bookingDetails.selected_services) {
-        bookingLines.push(`  ${svc.name}: ${svc.price_dkk} DKK`);
+        bookingLines.push(`  ${svc.name}: ${svc.price_dkk > 0 ? `${svc.price_dkk} DKK` : "pris gives efter tjek"}`);
       }
       if (bookingDetails.includes_tempered_glass) {
         bookingLines.push("  Beskyttelsesglas: 99 DKK");

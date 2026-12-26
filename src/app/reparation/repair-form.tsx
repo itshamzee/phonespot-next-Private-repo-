@@ -6,7 +6,7 @@ import { normalizeTrackStore, trackRepairBooking } from "@/lib/tracking/events";
 
 type Status = "idle" | "submitting" | "success" | "error";
 
-const DEVICE_TYPES = ["iPhone", "iPad", "Samsung", "MacBook", "OnePlus", "Andet"];
+const DEVICE_TYPES = ["iPhone", "iPad", "Samsung", "MacBook", "Bærbar pc", "Stationær pc", "OnePlus", "Andet"];
 const STORE_OPTIONS = ["Vejle", "Slagelse"];
 const SERVICE_TYPES = [
   "Skaermudskiftning",

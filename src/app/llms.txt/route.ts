@@ -88,6 +88,8 @@ ${[...storeLines(), ...upcomingStoreLines()].join("\n\n")}
 - [Samsung-reparation](${SITE}/reparation/samsung): alle Galaxy-modeller med priser
 - [iPad-reparation](${SITE}/reparation/ipad): alle iPad-modeller med priser
 - [MacBook-reparation](${SITE}/reparation/macbook): MacBook Air og Pro, vilkår aftales ved den enkelte reparation
+- [Computerreparation](${SITE}/reparation/computer): bærbar og stationær pc fra alle mærker; skærm, tastatur, batteri, ladestik, hængsler, blæser og rens med ny kølepasta. Ingen fast prisliste på pc: kunden booker en tid eller kommer forbi, og får en fast pris, før reparationen går i gang
+- Pc-mærker: [Lenovo](${SITE}/reparation/lenovo), [HP](${SITE}/reparation/hp), [Dell](${SITE}/reparation/dell), [Asus](${SITE}/reparation/asus), [Acer](${SITE}/reparation/acer), [MSI](${SITE}/reparation/msi), [Microsoft Surface](${SITE}/reparation/microsoft-surface), [andre bærbare](${SITE}/reparation/baerbar) og [stationær pc](${SITE}/reparation/stationaer-pc)
 - [Android-reparation](${SITE}/reparation/android): Samsung, Google Pixel, OnePlus og flere mærker
 - [Tablet-reparation](${SITE}/reparation/tablet): iPad, Samsung Galaxy Tab og andre tablets, livstidsgaranti på arbejde og dele
 - [Book reparation](${SITE}/reparation/booking)

@@ -25,6 +25,9 @@ import { getHubContent, hasLifetimeWarranty } from "@/lib/repairs/brand-hub-cont
 import { fitTitle } from "@/lib/repairs/hub-meta";
 import styles from "@/components/repair/repair.module.css";
 import { localServiceKeyForBrand } from "@/lib/local-service-pages";
+import { getPcBrand } from "@/lib/repairs/pc-catalog";
+import { pcHubHeading, pcHubMeta } from "@/lib/repairs/pc-hub-content";
+import { PcSeriesList } from "@/components/repair/pc-series-list";
 
 export const revalidate = 3600;
 
@@ -39,6 +42,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { brand: brandSlug } = await params;
   const brand = await getBrandBySlug(brandSlug);
   if (!brand) return {};
+
+  // Pc-mærker har ingen listepriser: egen titel og beskrivelse uden "fra"-pris.
+  const pcMeta = pcHubMeta(brand.slug);
+  if (pcMeta) {
+    return {
+      ...pcMeta,
+      alternates: { canonical: `${SITE}/reparation/${brand.slug}` },
+      openGraph: { ...pcMeta, url: `${SITE}/reparation/${brand.slug}`, type: "website" },
+    };
+  }
 
   const { fromPrice } = await getBrandHubData(brand.id);
   const content = getHubContent(brand.slug, brand.name, brand.device_type);
@@ -78,6 +91,7 @@ export default async function BrandPage({ params }: Props) {
   const { models, categories, fromPrice } = await getBrandHubData(brand.id);
   const content = getHubContent(brand.slug, brand.name, brand.device_type);
   const url = `${SITE}/reparation/${brand.slug}`;
+  const pcBrand = getPcBrand(brand.slug);
 
   const modelCards: ModelCardData[] = models.map((model) => ({
     slug: model.slug,
@@ -110,7 +124,7 @@ export default async function BrandPage({ params }: Props) {
         <Breadcrumb trail={[{ name: "Reparation", href: "/reparation" }, { name: brand.name }]} />
         <header className={styles.header}>
           <span className={styles.eyebrow}>Reparation · {brand.name}</span>
-          <h1>{content.label}-reparation i {storeTowns()}.</h1>
+          <h1>{pcHubHeading(brand.slug) ?? `${content.label}-reparation i ${storeTowns()}.`}</h1>
           <p className={hub.answer}>{content.answer(fromPrice ? formatKr(fromPrice) : null)}</p>
           <div className={hub.body}>
             {content.body.map((p) => (
@@ -119,10 +133,14 @@ export default async function BrandPage({ params }: Props) {
           </div>
         </header>
         <CommonRepairs categories={categories} notes={content.categoryNotes} label={content.label} />
-        <section id="find-din-model" className={styles.section} aria-labelledby="find-model">
-          <h2 id="find-model">Find din model</h2>
-          <ModelGrid models={modelCards} brandName={brand.name} />
-        </section>
+        {pcBrand ? (
+          <PcSeriesList brand={pcBrand} />
+        ) : (
+          <section id="find-din-model" className={styles.section} aria-labelledby="find-model">
+            <h2 id="find-model">Find din model</h2>
+            <ModelGrid models={modelCards} brandName={brand.name} />
+          </section>
+        )}
         {content.guides && content.guides.length > 0 && (
           <section className={styles.section} aria-labelledby="guides">
             <h2 id="guides">Guides og relaterede reparationer</h2>

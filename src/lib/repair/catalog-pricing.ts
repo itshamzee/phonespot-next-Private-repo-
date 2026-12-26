@@ -64,7 +64,9 @@ export async function priceFromCatalog(
       }
       services.push({ id, name: row.name, price_dkk: price });
     }
-    serviceCount += services.length;
+    // Mængderabatten tæller kun reparationer med en listepris. Et computertjek
+    // uden pris (price_dkk 0) udløser ikke rabat på de øvrige linjer.
+    serviceCount += services.filter((s) => s.price_dkk > 0).length;
     out.push({
       ...device,
       selected_services: services,

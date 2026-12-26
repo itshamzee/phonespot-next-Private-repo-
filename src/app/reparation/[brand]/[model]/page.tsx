@@ -26,6 +26,9 @@ import { BLACK_NOVEMBER, isBlackNovember } from "@/lib/campaign/black-november";
 import { sellLinkForRepairModel } from "@/lib/sell-links";
 import { consolePricesFrom, getConsoleModelPage } from "@/lib/repairs/console-model-content";
 import { buildRepairModelAnswer } from "@/lib/repairs/model-answer";
+import { getPcModelPage } from "@/lib/repairs/pc-hub-content";
+import { PC_OTHER_MODEL_SLUG } from "@/lib/repairs/pc-catalog";
+import { PcServiceList } from "@/components/repair/pc-service-list";
 
 export const revalidate = 3600;
 
@@ -70,15 +73,21 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     brand.device_type === "console"
       ? getConsoleModelPage(model.slug, consolePricesFrom(allServices))
       : null;
-  if (consolePage) {
+  // Pc-serier har egen titel og beskrivelse uden pris. Har serien fået
+  // listepriser, bruges den almindelige prisside nedenfor.
+  const pcPage = cheapest ? null : getPcModelPage(brand.slug, model.slug);
+  const customPage = consolePage ?? pcPage;
+  if (customPage) {
     const url = `https://phonespot.dk/reparation/${brand.slug}/${model.slug}`;
     return {
-      title: consolePage.title,
-      description: consolePage.description,
+      title: customPage.title,
+      description: customPage.description,
       alternates: { canonical: url },
+      // Opsamlingsmodellen ("Anden Lenovo-model") er kun til booking.
+      ...(pcPage && model.slug === PC_OTHER_MODEL_SLUG && { robots: { index: false, follow: true } }),
       openGraph: {
-        title: consolePage.title,
-        description: consolePage.description,
+        title: customPage.title,
+        description: customPage.description,
         url,
         type: "website",
       },
@@ -142,6 +151,10 @@ export default async function ModelPricePage({ params }: Props) {
   const consolePage = isConsole
     ? getConsoleModelPage(model.slug, consolePricesFrom(services))
     : null;
+  // Pc-serie uden listepriser: egen tekst og en liste, der sender til booking.
+  const pcPage =
+    paidServices.length === 0 ? getPcModelPage(brand.slug, model.slug) : null;
+  const customPage = consolePage ?? pcPage;
   const sellLink = sellLinkForRepairModel(brand.slug, model.slug, model.name);
   const lifetimeCount = repairs.filter((s) =>
     s.warranty_info?.toLocaleLowerCase("da-DK").includes("livstid"),
@@ -193,7 +206,7 @@ export default async function ModelPricePage({ params }: Props) {
   const openStores = openedStoreIds().map((id) => STORES[id]);
   const storeCities = [...new Set(openStores.map((store) => storeTown(store)))];
   // Svar-først og FAQ pr. model ud fra prislisten (konsoller har egen tekst).
-  const modelAnswer = consolePage
+  const modelAnswer = customPage
     ? null
     : buildRepairModelAnswer({
         modelName: model.name,
@@ -264,10 +277,10 @@ export default async function ModelPricePage({ params }: Props) {
     "@type": "Service",
     name: `${model.name} reparation`,
     url: `https://phonespot.dk/reparation/${brand.slug}/${model.slug}`,
-    ...(consolePage
-      ? { description: consolePage.answer }
+    ...(customPage
+      ? { description: customPage.answer }
       : modelAnswer && { description: modelAnswer.answer }),
-    serviceType: brand.device_type === "appliance" ? "Reparation af husholdningsapparater" : brand.device_type === "console" ? "Konsolreparation" : "Mobilreparation",
+    serviceType: brand.device_type === "appliance" ? "Reparation af husholdningsapparater" : brand.device_type === "console" ? "Konsolreparation" : brand.device_type === "laptop" ? "Computerreparation" : "Mobilreparation",
     provider: providers,
     areaServed: storeCities,
     // Uden services ville kataloget være tomt — udelad det, så schemaet
@@ -287,7 +300,7 @@ export default async function ModelPricePage({ params }: Props) {
   };
 
   // FAQPage kun, hvor spørgsmålene er skrevet til modellen og står synligt på siden.
-  const pageFaqs = consolePage ? consolePage.faqs : modelAnswer?.faqs ?? null;
+  const pageFaqs = customPage ? customPage.faqs : modelAnswer?.faqs ?? null;
   const faqJsonLd = pageFaqs && {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -335,12 +348,12 @@ export default async function ModelPricePage({ params }: Props) {
             )}
             <div>
               <span className={styles.eyebrow}>
-                {consolePage ? consolePage.eyebrow : "Reparation hos PhoneSpot"}
+                {customPage ? customPage.eyebrow : "Reparation hos PhoneSpot"}
               </span>
-              <h1>{consolePage ? consolePage.h1 : model.name}</h1>
+              <h1>{customPage ? customPage.h1 : model.name}</h1>
               <p>
-                {consolePage
-                  ? consolePage.answer
+                {customPage
+                  ? customPage.answer
                   : modelAnswer
                     ? modelAnswer.answer
                     : "Vælg, hvad vi skal hjælpe med. Se den konkrete pris og oplysninger om reservedelen, før du booker."}
@@ -356,7 +369,9 @@ export default async function ModelPricePage({ params }: Props) {
                   <span>
                     {cheapest
                       ? "Fra " + cheapest.toLocaleString("da-DK") + " kr."
-                      : "Priser kommer snart"}
+                      : pcPage
+                        ? "Fast pris efter tjek"
+                        : "Priser kommer snart"}
                   </span>
                 )}
                 <span>{storeCities.join(" og ")}</span>
@@ -406,6 +421,18 @@ export default async function ModelPricePage({ params }: Props) {
                 </Link>
               </p>
             </div>
+          ) : pcPage ? (
+            <PcServiceList
+              services={services.map((s) => ({
+                slug: s.slug,
+                name: s.name,
+                description: s.description,
+                info_note: s.info_note,
+              }))}
+              brandSlug={brand.slug}
+              modelSlug={model.slug}
+              modelName={model.name}
+            />
           ) : (
             <RepairCart
               services={services.map((s) => ({
@@ -435,7 +462,7 @@ export default async function ModelPricePage({ params }: Props) {
           items={upsell}
           allHref={"/tilbehoer?model=" + accessoryModelSlug(model.name)}
         />
-        {services.length > 0 && (
+        {services.length > 0 && !pcPage && (
           <RepairPriceTable
             modelName={model.name}
             services={services.map((s) => ({
@@ -450,16 +477,16 @@ export default async function ModelPricePage({ params }: Props) {
             }))}
           />
         )}
-        {consolePage && (
+        {customPage && (
           <section className={styles.section} aria-labelledby="om-reparationen">
-            <h2 id="om-reparationen">{consolePage.aboutHeading}</h2>
+            <h2 id="om-reparationen">{customPage.aboutHeading}</h2>
             <div className="max-w-[680px] space-y-4 text-[15px] leading-relaxed text-[#444449]">
-              {consolePage.about.map((p) => (
+              {customPage.about.map((p) => (
                 <p key={p}>{p}</p>
               ))}
             </div>
             <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm">
-              {consolePage.links.map((l) => (
+              {customPage.links.map((l) => (
                 <li key={l.href}>
                   <Link href={l.href} className={styles.textLink}>
                     {l.label}
@@ -487,11 +514,11 @@ export default async function ModelPricePage({ params }: Props) {
           stores={finderStores}
           upcoming={upcomingStores}
         />
-        {consolePage ? (
+        {customPage ? (
           <section className={styles.faq}>
-            <h2>Spørgsmål om {consolePage.h1.split(":")[0]}</h2>
+            <h2>Spørgsmål om {customPage.h1.split(":")[0]}</h2>
             <div>
-              {consolePage.faqs.map((f) => (
+              {customPage.faqs.map((f) => (
                 <details key={f.question}>
                   <summary>{f.question}</summary>
                   <p>{f.answer}</p>
