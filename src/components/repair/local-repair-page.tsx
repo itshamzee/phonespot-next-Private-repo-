@@ -3,7 +3,7 @@ import { isBlackNovember } from "@/lib/campaign/black-november";
 import Link from "next/link";
 import { JsonLd } from "@/components/seo/json-ld";
 import { NotOpenYet } from "@/components/store/not-open-yet";
-import { openingHoursJsonLd, opensWhen, storeBySlug, storeTown } from "@/lib/store-config";
+import { mallOutsideName, openingHoursJsonLd, opensWhen, storeBySlug, storeTown } from "@/lib/store-config";
 import {
   LOCAL_REPAIR_TOWNS,
   SATELLITE_TOWN_KEYS,
@@ -209,7 +209,7 @@ export function LocalRepairPage({ town, prices }: Props) {
       <section className="border-b border-[#E5E5EA] bg-white">
         <p className="mx-auto max-w-3xl px-4 py-8 text-base leading-relaxed text-[#111111]">
           {isHomeTown
-            ? `${store.name}, ${store.mall && !isSlagelse ? `${store.mall}, ` : ""}${store.street}, ${store.zip} ${store.city}, reparerer iPhone, Samsung, iPad og MacBook uden tidsbestilling${when ? `, når butikken åbner ${when}` : ""}. 90 % af skærm- og batteriskift er klar på 30 minutter.`
+            ? `${store.name}, ${mallOutsideName(store) && !isSlagelse ? `${store.mall}, ` : ""}${store.street}, ${store.zip} ${store.city}, reparerer iPhone, Samsung, iPad og MacBook uden tidsbestilling${when ? `, når butikken åbner ${when}` : ""}. 90 % af skærm- og batteriskift er klar på 30 minutter.`
             : `Fra ${town.name} er der ${town.travel.headline.toLowerCase()} til ${store.name}, ${store.street}, ${store.zip} ${store.city}. ${when ? `Butikken åbner ${when}, og du kan komme` : "Kom"} uden tidsbestilling: 90 % af skærm- og batteriskift er klar på 30 minutter.`}
           {fromPrice !== null && ` Skærmskift starter fra ${formatKr(fromPrice)}`}
           {` Du får ${REPAIR_WARRANTY_SHORT}`}

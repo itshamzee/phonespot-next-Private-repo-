@@ -11,7 +11,7 @@ import { GlobalClickTracker } from "@/components/tracking/global-click-tracker";
 import { SmoothAnchorScroll } from "@/components/layout/smooth-anchor-scroll";
 import "./globals.css";
 import { isBlackNovember } from "@/lib/campaign/black-november";
-import { currentOpening, isOpeningOpen } from "@/lib/campaign/aabning-torvegade";
+import { activeOpenings, currentOpening, isOpeningOpen } from "@/lib/campaign/aabning-torvegade";
 
 const GA4_ID = process.env.NEXT_PUBLIC_GA4_MEASUREMENT_ID ?? "";
 
@@ -107,7 +107,7 @@ export default async function RootLayout({
           `}
         </Script>
         <JsonLd data={ORGANIZATION_JSONLD} />
-        <LayoutShell menu={await getMegaMenu()} campaignActive={isBlackNovember()} openingSlug={currentOpening()?.storeSlug ?? null} openingOpen={(() => { const c = currentOpening(); return c ? isOpeningOpen(c) : false; })()}>{children}</LayoutShell>
+        <LayoutShell menu={await getMegaMenu()} campaignActive={isBlackNovember()} openingSlug={currentOpening()?.storeSlug ?? null} openingOpen={(() => { const c = currentOpening(); return c ? isOpeningOpen(c) : false; })()} openingSlugs={activeOpenings().map((c) => c.storeSlug)}>{children}</LayoutShell>
         {/* e-maerket verification widget — not gated (trust badge, not tracking) */}
         <Script
           src="https://widget.emaerket.dk/widget/v1/8a2653aa0adf3cc13568f383d289c6bf"

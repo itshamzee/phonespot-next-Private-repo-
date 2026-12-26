@@ -38,7 +38,8 @@ export function displayNameFor(address: string): string {
   const storeId = storeIdFor(address);
   // vejle@ dækker begge butikker i Vejle, så afsendernavnet nævner ikke en bydel.
   if (storeId === "vejle") return "PhoneSpot Vejle";
-  return storeId ? STORES[storeId].name : "PhoneSpot";
+  // Afsendernavnet holdes kort: butikkens korte navn, ikke centret i parentes.
+  return storeId ? `PhoneSpot ${STORES[storeId].label}` : "PhoneSpot";
 }
 
 /**

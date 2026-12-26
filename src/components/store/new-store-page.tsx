@@ -161,7 +161,7 @@ export function NewStorePage({
             <div className={styles.panel}>
               <h2>Adresse og kontakt</h2>
               <address className={styles.address}>
-                {store.name}<br />{store.mall && <>{store.mall}<br /></>}{store.street}<br />{store.zip} {store.city}
+                {store.name}<br />{store.mall && !store.name.includes(store.mall) && <>{store.mall}<br /></>}{store.street}<br />{store.zip} {store.city}
               </address>
               <a className={styles.textLink} href={tel}>{store.phone}</a><br />
               <a className={styles.textLink} href={`mailto:${store.email}`}>{store.email}</a>

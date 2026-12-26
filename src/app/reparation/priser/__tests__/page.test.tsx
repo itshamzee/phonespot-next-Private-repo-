@@ -45,8 +45,8 @@ describe("/reparation/priser", () => {
     expect(org.department.map((d: { name: string }) => d.name)).toEqual([
       "PhoneSpot Vejle N (Bredballe)",
       "PhoneSpot Vejle C (Gågade)",
-      "PhoneSpot Esbjerg",
-      "PhoneSpot Slagelse",
+      "PhoneSpot Esbjerg Storcenter",
+      "PhoneSpot Slagelse (VestsjællandsCentret)",
     ]);
   });
 

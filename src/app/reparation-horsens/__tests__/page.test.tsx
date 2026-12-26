@@ -97,7 +97,7 @@ describe("local repair town pages", () => {
     expect(container.textContent).toMatch(/Vi har ikke en butik i Næstved/);
     expect(container.textContent).not.toMatch(/gratis parkering/i);
     const business = jsonLd(container).find((b) => b["@type"] === "ElectronicsRepair");
-    expect(business.name).toBe("PhoneSpot Slagelse");
+    expect(business.name).toBe("PhoneSpot Slagelse (VestsjællandsCentret)");
     expect(business.areaServed).toMatchObject({ name: "Næstved" });
     const book = screen.getAllByRole("link", { name: "Book og kom forbi i Slagelse" });
     for (const link of book) expect(link).toHaveAttribute("href", "/reparation/booking?store=slagelse");

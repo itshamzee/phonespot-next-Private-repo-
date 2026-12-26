@@ -44,7 +44,7 @@ export interface StoreLocationConfig {
 export const STORES: Record<string, StoreLocationConfig> = {
   slagelse: {
     slug: "slagelse",
-    name: "PhoneSpot Slagelse",
+    name: "PhoneSpot Slagelse (VestsjællandsCentret)",
     label: "Slagelse",
     company: LEGAL_ENTITY.name,
     mall: "VestsjællandsCentret",
@@ -127,8 +127,8 @@ export const STORES: Record<string, StoreLocationConfig> = {
   },
   esbjerg: {
     slug: "esbjerg",
-    name: "PhoneSpot Esbjerg",
-    label: "Esbjerg",
+    name: "PhoneSpot Esbjerg Storcenter",
+    label: "Esbjerg Storcenter",
     company: LEGAL_ENTITY.name,
     // Adressen er frigivet af ejeren 2026-12-16.
     mall: "Esbjerg Storcenter",
@@ -329,6 +329,11 @@ export function openingHoursJsonLd(hours: StoreLocationConfig["hours"]) {
 }
 
 /** Åbningstider som rækker til visning. Fredag får sin egen række, når den afviger. */
+/** Centret, når det ikke allerede står i butiksnavnet ("PhoneSpot Esbjerg Storcenter"). */
+export function mallOutsideName(store: Pick<StoreLocationConfig, "name" | "mall">): string | null {
+  return store.mall && !store.name.includes(store.mall) ? store.mall : null;
+}
+
 export function openingHoursRows(hours: StoreLocationConfig["hours"]): { label: string; value: string }[] {
   return [
     { label: hours.friday ? "Mandag–torsdag" : "Mandag–fredag", value: hours.weekdays },

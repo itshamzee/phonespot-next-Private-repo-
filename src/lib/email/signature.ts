@@ -76,7 +76,7 @@ export function buildSignature(opts: {
     };
   }
   if (store) {
-    return { ...base, name: store.name, title: null, phone: store.phone, mobile: null, email: store.email, photoUrl: null };
+    return { ...base, name: `PhoneSpot ${store.label}`, title: null, phone: store.phone, mobile: null, email: store.email, photoUrl: null };
   }
   return {
     ...base,

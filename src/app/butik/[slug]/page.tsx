@@ -6,7 +6,7 @@ import { StoreHeroPhoto, storeHeroClass } from "@/components/store/store-hero-ph
 import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/seo/json-ld";
 import { FaqAccordion } from "@/components/ui/faq-accordion";
-import { STORES, UPCOMING_STORES, openingHoursJsonLd, openingHoursRows, opensWhen, type StoreLocationConfig } from "@/lib/store-config";
+import { STORES, UPCOMING_STORES, openingHoursJsonLd, mallOutsideName, openingHoursRows, opensWhen, type StoreLocationConfig } from "@/lib/store-config";
 import { SecondVejleStore } from "@/components/store/second-vejle-store";
 import styles from "@/components/ui/information.module.css";
 import { NewStorePage } from "@/components/store/new-store-page";
@@ -75,10 +75,10 @@ export async function generateMetadata({
 
   const title = slug === "slagelse"
     ? "PhoneSpot Slagelse – mobilbutik i VestsjællandsCentret"
-    : `${store.name} — besøg os${store.mall ? ` i ${store.mall}` : ""}`;
+    : `${store.name} — besøg os${mallOutsideName(store) ? ` i ${store.mall}` : ""}`;
   const description = slug === "slagelse"
     ? "PhoneSpot i VestsjællandsCentret, Slagelse: brugte iPhones og bærbare, reparation mens du venter og opkøb af din gamle telefon. Åbent alle ugens dage."
-    : `Besøg ${store.name}${store.mall ? ` i ${store.mall}` : ""}, ${store.city}. Reparation med livstidsgaranti på arbejde og dele, personlig rådgivning og refurbished elektronik med 36 mdr. garanti.`;
+    : `Besøg ${store.name}${mallOutsideName(store) ? ` i ${store.mall}` : ""}, ${store.city}. Reparation med livstidsgaranti på arbejde og dele, personlig rådgivning og refurbished elektronik med 36 mdr. garanti.`;
 
   return {
     title,
@@ -158,7 +158,7 @@ function getGenericFAQs(store: StoreLocationConfig): Array<{ question: string; a
   return [
     {
       question: `Hvor ligger ${store.name}?`,
-      answer: `${store.name} ligger på ${store.street}, ${store.zip} ${store.city}${store.mall ? ` i ${store.mall}` : ""}. Du kan finde os på Google Maps via linket på denne side.`,
+      answer: `${store.name} ligger på ${store.street}, ${store.zip} ${store.city}${mallOutsideName(store) ? ` i ${store.mall}` : ""}. Du kan finde os på Google Maps via linket på denne side.`,
     },
     {
       question: `Hvad er åbningstiderne for ${store.name}?`,

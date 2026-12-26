@@ -88,7 +88,7 @@ function storeBlock(): string {
   return Object.values(STORES)
     .map(
       (s) =>
-        `- ${s.name}${s.mall ? ` (${s.mall})` : ""}: ${s.street}, ${s.zip} ${s.city}. ` +
+        `- ${s.name}${s.mall && !s.name.includes(s.mall) ? ` (${s.mall})` : ""}: ${s.street}, ${s.zip} ${s.city}. ` +
         `Åbent ${openingHoursText(s.hours)}. ` +
         (s.opensOn && !isStoreOpened(s) ? `Åbner ${openingDateLabel(s.opensOn)}; før den dag kan kunder ikke aflevere, hente eller booke dér. ` : "") +
         `Telefon ${s.phone}, mail ${s.email}.`,
