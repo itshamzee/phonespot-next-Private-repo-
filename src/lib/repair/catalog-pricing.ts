@@ -3,6 +3,8 @@ import {
   discountPercentForServiceCount,
   type BookingDevice,
 } from "./booking-devices";
+import { isQuoteBookable } from "@/lib/repairs/quote-only";
+import type { DeviceType } from "@/lib/supabase/types";
 
 // Priser og rabat kommer ALTID fra databasen. Klienten sender kun, hvilke
 // services (id) den vil have, på hvilken model. Alt andet (pris, total, rabat)
@@ -13,8 +15,10 @@ type CatalogRow = {
   name: string;
   price_dkk: number;
   active: boolean;
-  repair_models: { name: string } | { name: string }[] | null;
+  repair_models: ModelRef | ModelRef[] | null;
 };
+type BrandRef = { device_type: DeviceType | null };
+type ModelRef = { name: string; repair_brands?: BrandRef | BrandRef[] | null };
 
 const norm = (s: string) => s.trim().toLowerCase();
 
@@ -25,6 +29,9 @@ export type CatalogResult =
 export async function priceFromCatalog(
   supabase: SupabaseClient,
   devices: BookingDevice[],
+  // Kun booking uden onlinebetaling må indeholde reparationer uden listepris.
+  // Betalingsruten kalder uden flaget og afviser dem derfor altid.
+  opts: { allowQuoteOnly?: boolean } = {},
 ): Promise<CatalogResult> {
   if (devices.length === 0 || devices.some((d) => d.selected_services.length === 0)) {
     return { ok: false, error: "Mindst én service skal vælges" };
@@ -34,7 +41,7 @@ export async function priceFromCatalog(
 
   const { data, error } = await supabase
     .from("repair_services")
-    .select("id, name, price_dkk, active, repair_models(name)")
+    .select("id, name, price_dkk, active, repair_models(name, repair_brands(device_type))")
     .in("id", ids);
   if (error) {
     console.error("[repairs] service lookup failed:", error);
@@ -59,6 +66,15 @@ export async function priceFromCatalog(
       }
       const price = Number(row.price_dkk);
       if (!Number.isFinite(price) || price < 0) return { ok: false, error: "Ugyldig pris" };
+      if (!(price > 0)) {
+        const brand = Array.isArray(model.repair_brands) ? model.repair_brands[0] : model.repair_brands;
+        if (!opts.allowQuoteOnly || !isQuoteBookable(price, brand?.device_type ?? null)) {
+          return {
+            ok: false,
+            error: `${row.name} har ingen fast pris og kan ikke bookes her. Kontakt os, så finder vi en pris.`,
+          };
+        }
+      }
       if (price !== requested.price_dkk) {
         console.warn("[repairs] client price differs from catalog, using catalog:", id, requested.price_dkk, price);
       }

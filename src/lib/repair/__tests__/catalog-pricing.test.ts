@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { priceFromCatalog } from "../catalog-pricing";
 
-type Row = { id: string; name: string; price_dkk: number; active: boolean; repair_models: { name: string } };
+type Row = { id: string; name: string; price_dkk: number; active: boolean; repair_models: { name: string; repair_brands: { device_type: string } } };
 
 function supabaseWith(rows: Row[]): SupabaseClient {
   return {
@@ -28,13 +28,14 @@ const device = (model: string, ids: string[]) => ({
 
 describe("priceFromCatalog med computertjek uden listepris", () => {
   const rows: Row[] = [
-    { id: "kb", name: "Tastatur", price_dkk: 0, active: true, repair_models: { name: "Lenovo ThinkPad" } },
-    { id: "sc", name: "Skærmskift", price_dkk: 0, active: true, repair_models: { name: "Lenovo ThinkPad" } },
-    { id: "ip", name: "Skærmskift", price_dkk: 1899, active: true, repair_models: { name: "iPhone 15" } },
+    { id: "kb", name: "Tastatur", price_dkk: 0, active: true, repair_models: { name: "Lenovo ThinkPad", repair_brands: { device_type: "laptop" } } },
+    { id: "sc", name: "Skærmskift", price_dkk: 0, active: true, repair_models: { name: "Lenovo ThinkPad", repair_brands: { device_type: "laptop" } } },
+    { id: "ip", name: "Skærmskift", price_dkk: 1899, active: true, repair_models: { name: "iPhone 15", repair_brands: { device_type: "smartphone" } } },
+    { id: "ip0", name: "Bagglas", price_dkk: 0, active: true, repair_models: { name: "iPhone 15", repair_brands: { device_type: "smartphone" } } },
   ];
 
   it("accepterer en reparation uden pris og sætter den til 0 kr.", async () => {
-    const result = await priceFromCatalog(supabaseWith(rows), [device("Lenovo ThinkPad", ["kb"])] as never);
+    const result = await priceFromCatalog(supabaseWith(rows), [device("Lenovo ThinkPad", ["kb"])] as never, { allowQuoteOnly: true });
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     expect(result.devices[0].selected_services).toEqual([{ id: "kb", name: "Tastatur", price_dkk: 0 }]);
@@ -45,6 +46,7 @@ describe("priceFromCatalog med computertjek uden listepris", () => {
     const result = await priceFromCatalog(
       supabaseWith(rows),
       [device("Lenovo ThinkPad", ["kb", "sc"]), device("iPhone 15", ["ip"])] as never,
+      { allowQuoteOnly: true },
     );
     expect(result.ok).toBe(true);
     if (!result.ok) return;
@@ -53,7 +55,19 @@ describe("priceFromCatalog med computertjek uden listepris", () => {
   });
 
   it("afviser en reparation, der hører til en anden model", async () => {
-    const result = await priceFromCatalog(supabaseWith(rows), [device("Lenovo IdeaPad", ["kb"])] as never);
+    const result = await priceFromCatalog(supabaseWith(rows), [device("Lenovo IdeaPad", ["kb"])] as never, { allowQuoteOnly: true });
+    expect(result.ok).toBe(false);
+  });
+
+  it("afviser reparation uden pris i betalingsruten (uden flaget)", async () => {
+    const result = await priceFromCatalog(supabaseWith(rows), [device("Lenovo ThinkPad", ["kb"])] as never);
+    expect(result.ok).toBe(false);
+  });
+
+  it("afviser reparation uden pris på andet end computere", async () => {
+    const result = await priceFromCatalog(supabaseWith(rows), [device("iPhone 15", ["ip0"])] as never, {
+      allowQuoteOnly: true,
+    });
     expect(result.ok).toBe(false);
   });
 });

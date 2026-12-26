@@ -51,7 +51,7 @@ async function handleMultiDeviceBooking(
   const supabase = createServerClient();
   try {
     // Priser og rabat slås op server-side; klientens beløb ignoreres.
-    const catalog = await priceFromCatalog(supabase, rawDevices);
+    const catalog = await priceFromCatalog(supabase, rawDevices, { allowQuoteOnly: true });
     if (!catalog.ok) return NextResponse.json({ error: catalog.error }, { status: 400 });
     const discountPercent = catalog.discountPercent;
     const priced = priceBookingDevices(catalog.devices, discountPercent);
@@ -196,7 +196,7 @@ export async function POST(request: Request) {
     let pricedSingle: ReturnType<typeof priceBookingDevices> | null = null;
     let singlePct = 0;
     if (body.selected_services) {
-      const catalog = await priceFromCatalog(supabase, parsed.devices);
+      const catalog = await priceFromCatalog(supabase, parsed.devices, { allowQuoteOnly: true });
       if (!catalog.ok) return NextResponse.json({ error: catalog.error }, { status: 400 });
       singlePct = catalog.discountPercent;
       pricedSingle = priceBookingDevices(catalog.devices, singlePct);
