@@ -131,6 +131,29 @@ describe("sammendrag", () => {
   });
 });
 
+describe("reservedele på altid på lager", () => {
+  it("tæller med i værdien, fordi de er talt fysisk; tilbehør med fyldtal gør ikke", () => {
+    const snap: ValuationSnapshot = {
+      products: [
+        product("del", { title: "Batteri", category: "spare-part", subcategory: "spare-part", repair_only: true, always_in_stock: true, cost_price: 8200 }),
+        product("fyld", { title: "Fyldtal", always_in_stock: true, cost_price: 1000 }),
+      ],
+      stock: [
+        { productId: "del", slug: "slagelse", quantity: 3 },
+        { productId: "fyld", slug: "slagelse", quantity: 9999 },
+      ],
+      counts: [],
+      devices: [],
+      staffNames: new Map(),
+    };
+    const s = buildSummary(snap, { isOwner: false, slugs: ["slagelse"] });
+    expect(s.total.costValueOere).toBe(3 * 8200);
+    expect(s.total.valueByType).toEqual({ accessory: 0, part: 3 * 8200 });
+    expect(s.total.parts.units).toBe(3);
+    expect(s.total.excluded.alwaysInStockUnits).toBe(9999);
+  });
+});
+
 describe("lister", () => {
   const all = { slugs: COUNT_STORE_SLUGS };
 

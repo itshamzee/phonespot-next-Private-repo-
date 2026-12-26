@@ -93,6 +93,8 @@ export type ValuationFigures = {
   units: number;
   products: number;
   costValueOere: number;
+  /** Lagerværdien delt på varetype (samme sum som costValueOere). */
+  valueByType: { accessory: number; part: number };
   missingCost: Quantity;
   accessorySaleValueOere: number;
   /** null for lagre der ikke tælles op (webshop, gammel Vejle). */
@@ -166,8 +168,16 @@ export function valueType(p: Pick<ValueProduct, "repair_only" | "category" | "su
   return p.repair_only === true || p.subcategory === "spare-part" || p.category === "spare-part" ? "part" : "accessory";
 }
 
+/**
+ * "Altid på lager" er et fyldtal (9999) på tilbehør, der bestilles hjem efter behov.
+ * Reservedele tælles fysisk op, så deres antal er rigtige tal, også når flaget er sat.
+ */
+export function isFiller(p: Pick<ValueProduct, "always_in_stock" | "repair_only" | "category" | "subcategory">): boolean {
+  return p.always_in_stock === true && valueType(p) !== "part";
+}
+
 export function exclusionOf(p: ValueProduct): "always_in_stock" | "archived" | null {
-  if (p.always_in_stock === true) return "always_in_stock";
+  if (isFiller(p)) return "always_in_stock";
   if (valueType(p) === "accessory" && !needsReview(p) && (p.is_active === false || p.status === "archived")) return "archived";
   return null;
 }
@@ -229,6 +239,7 @@ function figures(snapshot: ValuationSnapshot, slugs: readonly ScopeSlug[]): Valu
   const sets = { accessory: new Set<string>(), part: new Set<string>(), missing: new Set<string>() };
   const units = { accessory: 0, part: 0, missing: 0 };
   let costValueOere = 0;
+  const valueByType = { accessory: 0, part: 0 };
   let accessorySaleValueOere = 0;
   let neverCounted = 0;
 
@@ -242,6 +253,7 @@ function figures(snapshot: ValuationSnapshot, slugs: readonly ScopeSlug[]): Valu
       units.missing += quantity;
     } else {
       costValueOere += quantity * cost;
+      valueByType[type] += quantity * cost;
     }
     if (type === "accessory") accessorySaleValueOere += quantity * sellingOf(product);
     if (isCountStore(slug) && !latest.has(pair(product.id, slug))) neverCounted += 1;
@@ -273,7 +285,7 @@ function figures(snapshot: ValuationSnapshot, slugs: readonly ScopeSlug[]): Valu
       if (!last || Date.parse(c.createdAt) > Date.parse(last.createdAt)) last = c;
       const product = products.get(c.productId);
       // Forskellen på en fyldtalsvare (9999 -> 3) siger intet om svind.
-      if (!product || product.always_in_stock === true) continue;
+      if (!product || isFiller(product)) continue;
       netUnits += c.delta;
       const cost = costOf(product);
       if (cost === null) netUnitsWithoutCost += Math.abs(c.delta);
@@ -297,6 +309,7 @@ function figures(snapshot: ValuationSnapshot, slugs: readonly ScopeSlug[]): Valu
     units: units.accessory + units.part,
     products: sets.accessory.size + sets.part.size,
     costValueOere,
+    valueByType,
     missingCost: { units: units.missing, products: sets.missing.size },
     accessorySaleValueOere,
     count,
@@ -394,7 +407,7 @@ export function listDifferences(snapshot: ValuationSnapshot, filter: ListFilter)
   for (const c of snapshot.counts) {
     if (c.undoneAt || c.delta === 0 || !filter.slugs.includes(c.slug)) continue;
     const product = products.get(c.productId);
-    if (!product || product.always_in_stock === true || !matches(product, filter)) continue;
+    if (!product || isFiller(product) || !matches(product, filter)) continue;
     const cost = costOf(product);
     out.push({
       ...listProduct(product),

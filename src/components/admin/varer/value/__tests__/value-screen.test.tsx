@@ -58,34 +58,50 @@ describe("ValueScreen", () => {
   it("gemmer en kostpris med komma som øre og kvitterer", async () => {
     const fetch = stubFetch();
     render(<ValueScreen initial={summary(false)} initialStore="alle" />);
-    const input = await screen.findByLabelText("Kostpris for Glas iPhone 17");
+    const input = await screen.findByLabelText("Indkøbspris for Glas iPhone 17");
     fireEvent.change(input, { target: { value: "24,50" } });
     fireEvent.blur(input);
 
     await screen.findByText("Gemt");
     const patch = fetch.mock.calls.find(([, init]) => init?.method === "PATCH")!;
     expect(JSON.parse(patch[1]!.body as string)).toEqual({ productId: "glas", costPriceOere: 2450 });
-    // tallene hentes igen
-    await waitFor(() => expect(fetch.mock.calls.some(([url]) => url === "/api/admin/stock/valuation")).toBe(true));
+    // tallene hentes igen (lidt efter, så flere priser i træk giver én opdatering)
+    await waitFor(() => expect(fetch.mock.calls.some(([url]) => url === "/api/admin/stock/valuation")).toBe(true), { timeout: 3000 });
   });
 
   it("sender ikke en ugyldig kostpris", async () => {
     const fetch = stubFetch();
     render(<ValueScreen initial={summary(false)} initialStore="alle" />);
-    const input = await screen.findByLabelText("Kostpris for Glas iPhone 17");
+    const input = await screen.findByLabelText("Indkøbspris for Glas iPhone 17");
     fireEvent.change(input, { target: { value: "abc" } });
     fireEvent.blur(input);
-    expect(await screen.findByText("Skriv en kostpris i kroner, fx 24,50")).toBeInTheDocument();
+    expect(await screen.findByText("Skriv en indkøbspris i kroner, fx 24,50")).toBeInTheDocument();
     expect(fetch.mock.calls.every(([, init]) => init?.method !== "PATCH")).toBe(true);
   });
 
   it("advarer om manglende kostpris; kun ejeren har butiksfilter", () => {
     stubFetch();
     const { unmount } = render(<ValueScreen initial={summary(false)} initialStore="alle" />);
-    expect(screen.getByText("Lagerværdien er for lav, så længe varer mangler kostpris.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "1 vare mangler pris" })).toBeInTheDocument();
     expect(screen.queryByRole("group", { name: "Butik" })).not.toBeInTheDocument();
     unmount();
-    render(<ValueScreen initial={summary(true)} initialStore="alle" />);
+    render(<ValueScreen initial={buildSummary(snapshot, { isOwner: true, slugs: ["slagelse", "esbjerg"] })} initialStore="alle" />);
     expect(screen.getByRole("group", { name: "Butik" })).toBeInTheDocument();
+  });
+
+  it("viser hovedtallet med enheder og kroner pr. varetype, og henter ikke listen når serveren har sendt den", () => {
+    const fetch = stubFetch();
+    const priced: ValuationSnapshot = {
+      ...snapshot,
+      products: [{ ...snapshot.products[0], cost_price: 2500 }],
+      devices: [{ slug: "slagelse", purchaseOere: 150000 }],
+    };
+    const s = buildSummary(priced, { isOwner: false, slugs: ["slagelse"] });
+    render(<ValueScreen initial={s} initialStore="alle" initialList={{ kind: "missing-cost", total: 0, page: 1, perPage: 50, rows: [] }} />);
+    expect(screen.getByText("1.600 kr.")).toBeInTheDocument();
+    expect(screen.getByText("100 kr.")).toBeInTheDocument();
+    expect(screen.getByText("1.500 kr.")).toBeInTheDocument();
+    expect(screen.getByText("Alle varer på lager har en indkøbspris.")).toBeInTheDocument();
+    expect(fetch).not.toHaveBeenCalled();
   });
 });

@@ -7,7 +7,7 @@ import { saveCost } from "./api";
 
 type State = { status: "idle" | "saving" | "saved" } | { status: "error"; message: string };
 
-/** Kostpris i kroner direkte i listen. Gemmer når feltet forlades eller ved Enter. */
+/** Indkøbspris i kroner direkte i listen. Gemmer når feltet forlades eller ved Enter. */
 export function CostInput({ productId, title, onSaved }: { productId: string; title: string; onSaved: () => void }) {
   const [value, setValue] = useState("");
   const [state, setState] = useState<State>({ status: "idle" });
@@ -17,7 +17,7 @@ export function CostInput({ productId, title, onSaved }: { productId: string; ti
     if (!value.trim()) return;
     const oere = parseKrToOere(value);
     if (oere === null || oere <= 0 || oere > 100_000_000) {
-      setState({ status: "error", message: "Skriv en kostpris i kroner, fx 24,50" });
+      setState({ status: "error", message: "Skriv en indkøbspris i kroner, fx 24,50" });
       return;
     }
     if (oere === saved.current) return;
@@ -29,14 +29,14 @@ export function CostInput({ productId, title, onSaved }: { productId: string; ti
       onSaved();
     } catch (err) {
       saved.current = null;
-      setState({ status: "error", message: err instanceof Error ? err.message : "Kostprisen kunne ikke gemmes" });
+      setState({ status: "error", message: err instanceof Error ? err.message : "Prisen kunne ikke gemmes" });
     }
   }
 
   return (
-    <div className="w-32 shrink-0">
+    <div className="w-full shrink-0 sm:w-32">
       <Input
-        aria-label={`Kostpris for ${title}`}
+        aria-label={`Indkøbspris for ${title}`}
         inputMode="decimal"
         enterKeyHint="done"
         suffix="kr"

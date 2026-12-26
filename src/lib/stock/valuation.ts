@@ -62,12 +62,28 @@ export function resolveValuationScope(staff: Viewer, requested?: string | null):
 // PostgREST giver højst 1000 rækker pr. kald.
 const PAGE = 1000;
 
+/**
+ * `expectedPages` henter de første sider samtidig i stedet for efter hinanden. Er den
+ * sidste af dem fuld, fortsættes der side for side, så intet mistes, hvis tabellen vokser.
+ */
 async function readAll<T>(
   what: string,
   page: (from: number, to: number) => PromiseLike<{ data: unknown; error: { message: string } | null }>,
+  expectedPages = 1,
 ): Promise<T[]> {
   const out: T[] = [];
-  for (let from = 0; ; from += PAGE) {
+  let start = 0;
+  if (expectedPages > 1) {
+    const first = await Promise.all(Array.from({ length: expectedPages }, (_, i) => page(i * PAGE, (i + 1) * PAGE - 1)));
+    for (const { data, error } of first) {
+      if (error) throw new Error(`${what} lookup failed: ${error.message}`);
+      out.push(...((data ?? []) as T[]));
+    }
+    const last = (first[first.length - 1].data ?? []) as T[];
+    if (last.length < PAGE) return out;
+    start = expectedPages * PAGE;
+  }
+  for (let from = start; ; from += PAGE) {
     const { data, error } = await page(from, from + PAGE - 1);
     if (error) throw new Error(`${what} lookup failed: ${error.message}`);
     const rows = (data ?? []) as T[];
@@ -93,7 +109,16 @@ type CountDbRow = {
 };
 type DeviceDbRow = { id: string; location_id: string; purchase_price: number | null; source: string | null };
 
-async function loadSnapshot(slugs: readonly ScopeSlug[], db: Db): Promise<ValuationSnapshot> {
+/** Varekartoteket er på ca. 3.400 rækker; fem sider samtidig dækker det med luft. */
+const PRODUCT_PAGES = 5;
+
+async function loadSnapshot(
+  slugs: readonly ScopeSlug[],
+  db: Db,
+  need: { devices?: boolean; staffNames?: boolean } = {},
+): Promise<ValuationSnapshot> {
+  const wantDevices = need.devices !== false;
+  const wantNames = need.staffNames !== false;
   const index = await loadLocationIndex();
   const ids = slugs.map((s) => index.idBySlug[s]).filter((id): id is string => !!id);
   const slugOf = (id: string) => index.slugById[id];
@@ -101,12 +126,15 @@ async function loadSnapshot(slugs: readonly ScopeSlug[], db: Db): Promise<Valuat
   const [products, stock, counts, devices] = await Promise.all([
     readAll<ValueProduct>("sku_products", (from, to) =>
       db.from("sku_products").select(PRODUCT_COLUMNS).order("id", { ascending: true }).range(from, to),
+      PRODUCT_PAGES,
     ),
     readAll<StockDbRow>("sku_stock", (from, to) =>
       db
         .from("sku_stock")
         .select("product_id, location_id, quantity")
         .in("location_id", ids)
+        // Rækker med 0 tæller hverken i værdi eller lister.
+        .gt("quantity", 0)
         .order("product_id", { ascending: true })
         .order("location_id", { ascending: true })
         .range(from, to),
@@ -120,18 +148,20 @@ async function loadSnapshot(slugs: readonly ScopeSlug[], db: Db): Promise<Valuat
         .order("id", { ascending: true })
         .range(from, to),
     ),
-    readAll<DeviceDbRow>("devices", (from, to) =>
-      db
-        .from("devices")
-        .select("id, location_id, purchase_price, source")
-        .eq("status", "listed")
-        .in("location_id", ids)
-        .order("id", { ascending: true })
-        .range(from, to),
-    ),
+    wantDevices
+      ? readAll<DeviceDbRow>("devices", (from, to) =>
+          db
+            .from("devices")
+            .select("id, location_id, purchase_price, source")
+            .eq("status", "listed")
+            .in("location_id", ids)
+            .order("id", { ascending: true })
+            .range(from, to),
+        )
+      : Promise.resolve([] as DeviceDbRow[]),
   ]);
 
-  const staffIds = [...new Set(counts.map((c) => c.staff_id))];
+  const staffIds = wantNames ? [...new Set(counts.map((c) => c.staff_id))] : [];
   const staffNames = new Map<string, string | null>();
   if (staffIds.length > 0) {
     const { data, error } = await db.from("staff").select("id, name").in("id", staffIds);
@@ -172,13 +202,35 @@ export async function loadValuation(staff: Viewer, db: Db = createServerClient()
   return buildSummary(snapshot, { isOwner: scope.isOwner, slugs: scope.slugs, otherSlugs });
 }
 
+/**
+ * Sidens første visning: tallene og første side af "mangler indkøbspris" bygget af
+ * samme opslag, så browseren ikke skal hente det hele én gang til.
+ */
+export async function loadValuationPage(
+  staff: Viewer,
+  requestedStore: string | null,
+  db: Db = createServerClient(),
+): Promise<{ summary: ValuationSummary; store: string; initialList: ListPage }> {
+  const scope = resolveValuationScope(staff);
+  const otherSlugs = scope.isOwner ? OTHER_SLUGS : [];
+  const all = [...scope.slugs, ...otherSlugs];
+  const snapshot = await loadSnapshot(all, db);
+  const summary = buildSummary(snapshot, { isOwner: scope.isOwner, slugs: scope.slugs, otherSlugs });
+  const picked = scope.isOwner ? normalizeScopeSlug(requestedStore ?? "") : null;
+  const store = picked && all.includes(picked) ? picked : "alle";
+  const slugs = scope.isOwner ? (store === "alle" ? scope.slugs : [store as ScopeSlug]) : scope.slugs;
+  const initialList: ListPage = { kind: "missing-cost", ...paginate(listMissingCost(snapshot, { slugs }), 1) };
+  return { summary, store, initialList };
+}
+
 export async function loadValuationList(
   staff: Viewer,
   input: { kind: ListKind; locationSlug?: string | null; type?: ValueType | null; q?: string | null; page?: number },
   db: Db = createServerClient(),
 ): Promise<ListPage> {
   const scope = resolveValuationScope(staff, input.locationSlug);
-  const snapshot = await loadSnapshot(scope.slugs, db);
+  // Listerne bruger ikke enheder, og kun forskelle viser, hvem der talte.
+  const snapshot = await loadSnapshot(scope.slugs, db, { devices: false, staffNames: input.kind === "differences" });
   const filter = { slugs: scope.slugs, type: input.type, q: input.q };
   const rows =
     input.kind === "missing-cost"
