@@ -11,7 +11,6 @@ describe("/saelg-din-enhed/vejle", () => {
     expect(text).toContain("Løversysselvej 3B");
     expect(text).toContain("Pengene samme dag, som vi modtager enheden");
     expect(text).not.toMatch(/\d[\d.]*\s*(kr\b|kroner)/i);
-    expect(text).not.toMatch(/Storcenter|Vardevej|6715/);
 
     const schemas = Array.from(container.querySelectorAll('script[type="application/ld+json"]')).map((s) =>
       JSON.parse(s.textContent ?? "{}"),

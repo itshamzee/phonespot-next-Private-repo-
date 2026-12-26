@@ -10,7 +10,7 @@ vi.mock("@/components/sell-device/sell-device-wizard", () => ({
 vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: () => ({}) }));
 afterEach(cleanup);
 
-const BANNED = [/foxway/i, /dropship/i, /panserglas/i, /certificerede teknikere/i, /30\+ tests/i, /esbjerg/i, /original kasse/i];
+const BANNED = [/foxway/i, /dropship/i, /panserglas/i, /certificerede teknikere/i, /30\+ tests/i, /original kasse/i];
 const params = (model: string) => ({ params: Promise.resolve({ model }) });
 // De to sidste tests renderer hele siden for hver eneste model (listen vokser
 // med hver ny iPhone): ca. 2,5 s alene og over standardgrænsen på 5 s, når hele

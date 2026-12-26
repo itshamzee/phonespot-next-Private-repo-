@@ -11,7 +11,7 @@ import styles from "@/components/sell-device/sell-device.module.css";
 export const metadata: Metadata = {
   title: "Sælg din telefon, tablet eller computer | PhoneSpot",
   description:
-    "Sælg din brugte telefon, tablet, computer eller konsol, også ny og uåbnet. Fast pris, gratis label og pengene samme dag, vi modtager den. Vejle eller Slagelse.",
+    "Sælg din brugte telefon, tablet, computer eller konsol, også ny og uåbnet. Fast pris, gratis label og pengene samme dag, vi modtager den. Vejle, Esbjerg eller Slagelse.",
   alternates: { canonical: "https://phonespot.dk/saelg-din-enhed" },
   openGraph: {
     title: "Sælg din telefon, tablet eller computer | PhoneSpot",
@@ -52,7 +52,7 @@ const questions = [
   {
     question: "Hvordan afleverer eller sender jeg enheden?",
     answer:
-      "Vælg din foretrukne løsning i formularen. Når der er en aftale, får du oplysninger om aflevering i Vejle, Esbjerg eller Slagelse eller om indsendelse med en forsendelseslabel. Snart kan du også aflevere i vores nye butik i Esbjerg.",
+      "Vælg din foretrukne løsning i formularen. Når der er en aftale, får du oplysninger om aflevering i Vejle, Esbjerg eller Slagelse eller om indsendelse med en forsendelseslabel.",
   },
   {
     question: "Hvordan gør jeg min enhed klar til salg?",
@@ -124,9 +124,9 @@ export default function SaelgDinEnhedPage() {
               <div>
                 <StorefrontIcon kind="pin" />
                 <span>
-                  Aflever i <Link href="/saelg-din-enhed/vejle">Vejle</Link> eller{" "}
-                  <Link href="/saelg-din-enhed/slagelse">Slagelse</Link>, snart også{" "}
-                  <Link href="/saelg-din-enhed/esbjerg">Esbjerg</Link>, eller send med gratis label.
+                  Aflever i <Link href="/saelg-din-enhed/vejle">Vejle</Link>,{" "}
+                  <Link href="/saelg-din-enhed/esbjerg">Esbjerg</Link> eller{" "}
+                  <Link href="/saelg-din-enhed/slagelse">Slagelse</Link>, eller send med gratis label.
                 </span>
               </div>
               <div>
@@ -170,7 +170,7 @@ export default function SaelgDinEnhedPage() {
                 <h3>Gratis label</h3>
                 <p>
                   Siger du ja til tilbuddet, sender vi en gratis fragtlabel. Du
-                  kan også aflevere i Vejle eller Slagelse.
+                  kan også aflevere i Vejle, Esbjerg eller Slagelse.
                 </p>
               </div>
             </li>
@@ -236,7 +236,7 @@ export default function SaelgDinEnhedPage() {
             </article>
             <article>
               <h3>Sælg din MacBook eller laptop</h3>
-              <p>Vi vurderer MacBook Air og MacBook Pro samt bærbare fra blandt andre Lenovo, Dell og HP. Oplys den præcise model og gerne processor, hukommelse og lagerplads. Beskriv batteri, tastatur og skærm, og om opladeren følger med. Du kan aflevere i Vejle eller Slagelse eller sende efter aftale.</p>
+              <p>Vi vurderer MacBook Air og MacBook Pro samt bærbare fra blandt andre Lenovo, Dell og HP. Oplys den præcise model og gerne processor, hukommelse og lagerplads. Beskriv batteri, tastatur og skærm, og om opladeren følger med. Du kan aflevere i Vejle, Esbjerg eller Slagelse eller sende efter aftale.</p>
             </article>
             <article>
               <h3>Sælg dit smartwatch</h3>

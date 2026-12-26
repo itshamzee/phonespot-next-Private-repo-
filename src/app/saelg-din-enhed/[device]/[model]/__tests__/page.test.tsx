@@ -8,7 +8,7 @@ vi.mock("@/components/sell-device/sell-device-wizard", () => ({
 }));
 afterEach(cleanup);
 
-const BANNED = [/foxway/i, /dropship/i, /panserglas/i, /certificerede teknikere/i, /30\+ tests/i, /esbjerg/i, /original kasse/i];
+const BANNED = [/foxway/i, /dropship/i, /panserglas/i, /certificerede teknikere/i, /30\+ tests/i, /original kasse/i];
 const params = (device: string, model: string) => ({ params: Promise.resolve({ device, model }) });
 
 describe("Modelsider under /saelg-din-enhed/[device]/[model]", () => {

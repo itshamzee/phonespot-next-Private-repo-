@@ -126,7 +126,7 @@ export function SellLandingPage({ content, path, crumbs, readMoreLinks = [], rel
             <div className={styles.introDetail}>
               <div>
                 <StorefrontIcon kind="pin" />
-                <span>Gratis label, eller aflever i Vejle eller Slagelse.</span>
+                <span>Gratis label, eller aflever i Vejle, Esbjerg eller Slagelse.</span>
               </div>
               {BUYBACK_PROMISE && (
                 <div>
@@ -205,8 +205,8 @@ export function SellLandingPage({ content, path, crumbs, readMoreLinks = [], rel
           <aside className={styles.stores} aria-labelledby="device-stores-title">
             <StorefrontIcon kind="pin" />
             <h2 id="device-stores-title">Aflever i butikken</h2>
-            <p>Du kan aflevere enheden i Vejle eller Slagelse og få hjælp til at gøre den klar.</p>
-            {[STORES.vejle, STORES.slagelse].map((store) => (
+            <p>Du kan aflevere enheden i Vejle, Esbjerg eller Slagelse og få hjælp til at gøre den klar.</p>
+            {[STORES.vejle, STORES["vejle-gaagade"], STORES.esbjerg, STORES.slagelse].map((store) => (
               <div className={styles.store} key={store.slug}>
                 <h3>{store.name}</h3>
                 <p>

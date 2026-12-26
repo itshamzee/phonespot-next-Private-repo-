@@ -2,9 +2,9 @@
 
 import React, { useState, useMemo, useRef, useEffect } from "react";
 import { StorefrontIcon } from "@/components/ui/storefront-icon";
-import { normalizeStoreId } from "@/lib/stores";
+import { normalizeStoreId, storeLabel } from "@/lib/stores";
 import { getAttribution, normalizeTrackStore, trackLead, trackSellWizardStep } from "@/lib/tracking/events";
-import { STORES, isStoreOpened } from "@/lib/store-config";
+import { STORES, openedStoreIds } from "@/lib/store-config";
 import { customerFacingError } from "@/lib/customer-facing-error";
 import { GuidePricePanel, GuidePriceTeaser } from "@/components/sell-device/guide-price-panel";
 import { formatKroner, type FiksQuotePublic } from "@/lib/fiks/quote-shared";
@@ -2079,17 +2079,12 @@ export function SellDeviceWizard({
                   <option value="" disabled>
                     Vælg butik
                   </option>
-                  <option value="Vejle">
-                    PhoneSpot Vejle — {STORES.vejle.street}
-                  </option>
-                  {isStoreOpened(STORES["vejle-gaagade"]) && (
-                    <option value="Vejle Gågade">
-                      PhoneSpot Vejle C (Gågade) — {STORES["vejle-gaagade"].street}
+                  {/* Alle åbne butikker, så en ny butik kommer med af sig selv. */}
+                  {openedStoreIds().map((id) => (
+                    <option key={id} value={storeLabel(id)}>
+                      {STORES[id].name} — {STORES[id].street}
                     </option>
-                  )}
-                  <option value="Slagelse">
-                    PhoneSpot Slagelse — {STORES.slagelse.street}
-                  </option>
+                  ))}
                 </select>
               </div>
             )}
