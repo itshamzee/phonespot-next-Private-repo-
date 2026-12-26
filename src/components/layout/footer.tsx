@@ -77,7 +77,6 @@ export function Footer() {
             <a href={`mailto:${COMPANY_EMAIL}`}>{COMPANY_EMAIL}</a>
             <div className={styles.locations}>
               {STORE_IDS.map(id => STORES[id]).map(store => <Link key={store.slug} href={`/butik/${store.slug}`}>{store.label} <span aria-hidden="true">↗</span></Link>)}
-              <Link href="/butik/esbjerg">Esbjerg <span aria-hidden="true">↗</span></Link>
             </div>
             <Link className={styles.storeOverview} href="/butik">Butikker og åbningstider</Link>
           </div>
