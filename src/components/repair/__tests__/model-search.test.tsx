@@ -100,6 +100,28 @@ describe("repair model search", () => {
     fireEvent.click(screen.getByRole("button", { name: "Alle mærker" }));
     expect(screen.getByRole("button", { name: "Apple" })).toHaveFocus();
   });
+  it("deler mærkerne op i kategorier og giver MacBook en direkte flise under Computer", () => {
+    const brand = (slug: string, name: string, device_type: string) =>
+      ({ ...brands[0], id: slug, slug, name, device_type }) as (typeof brands)[number];
+    render(
+      <BrandPicker
+        brands={[
+          brand("iphone", "iPhone", "smartphone"),
+          brand("macbook", "MacBook", "laptop"),
+          brand("lenovo", "Lenovo", "laptop"),
+          brand("playstation", "PlayStation", "console"),
+        ]}
+      />,
+    );
+    const computer = screen.getByRole("region", { name: "Computer" });
+    const links = Array.from(computer.querySelectorAll("a")).map((a) => a.getAttribute("href"));
+    expect(links).toEqual(["/reparation/macbook", "/reparation/lenovo"]);
+    expect(computer.querySelector("img")).toHaveAttribute("src", expect.stringContaining("lenovo.svg"));
+    const phones = screen.getByRole("region", { name: "Telefon, tablet og ur" });
+    expect(phones.querySelector("button")).toHaveTextContent("Apple");
+    expect(screen.getByRole("region", { name: "Spillekonsol" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Computer" })).toHaveAttribute("href", "#maerker-computer");
+  });
   it("provides a labelled model filter, reset and help when models are missing", () => {
     render(<ModelGrid brandName="iPhone" models={[]} />);
     expect(

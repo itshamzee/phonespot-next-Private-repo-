@@ -30,6 +30,13 @@ export const PARENT_BRAND_META: Record<string, { name: string; logo?: string }> 
   sony: { name: "Sony", logo: "/images/brands/sony.svg" },
   xiaomi: { name: "Xiaomi", logo: "/images/brands/xiaomi.svg" },
   motorola: { name: "Motorola", logo: "/images/brands/motorola.svg" },
+  lenovo: { name: "Lenovo", logo: "/images/brands/lenovo.svg" },
+  hp: { name: "HP", logo: "/images/brands/hp.svg" },
+  dell: { name: "Dell", logo: "/images/brands/dell.svg" },
+  asus: { name: "Asus", logo: "/images/brands/asus.svg" },
+  acer: { name: "Acer", logo: "/images/brands/acer.svg" },
+  msi: { name: "MSI", logo: "/images/brands/msi.svg" },
+  "microsoft-surface": { name: "Microsoft Surface", logo: "/images/brands/microsoft.svg" },
   playstation: { name: "PlayStation", logo: "/images/brands/playstation.svg" },
   nintendo: { name: "Nintendo", logo: "/images/brands/nintendo.png" },
   xbox: { name: "Xbox", logo: "/images/brands/xbox.png" },
@@ -49,7 +56,7 @@ export const PARENT_BRAND_ORDER = [
   "xiaomi",
   "sony",
   "motorola",
-  // Pc-mærker (se pc-catalog.ts). Ingen logoer: vi er et uafhængigt værksted.
+  // Pc-mærker (se pc-catalog.ts).
   "lenovo",
   "hp",
   "dell",

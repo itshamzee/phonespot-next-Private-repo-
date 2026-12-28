@@ -105,6 +105,39 @@ const DEVICE_TYPE_ICONS: Record<DeviceType, React.ReactNode> = {
   ),
 };
 
+const DESKTOP_ICON = (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={1.5}
+    className="h-6 w-6"
+  >
+    <rect x="3" y="4" width="18" height="12" rx="1.5" />
+    <path d="M9 20h6M12 16v4" />
+  </svg>
+);
+
+const iconFor = (brand: RepairBrand) =>
+  brand.slug === "stationaer-pc" ? DESKTOP_ICON : DEVICE_TYPE_ICONS[brand.device_type];
+
+// Mærkerne deles op efter, hvad kunden står med i hånden. Et mærke med flere
+// enhedstyper (Apple) ligger under telefoner, og dets enheder af en anden type
+// (MacBook) får også en direkte flise i den kategori, de hører til.
+const SECTIONS: { id: string; title: string; types: DeviceType[] }[] = [
+  { id: "telefon", title: "Telefon, tablet og ur", types: ["smartphone", "tablet", "watch"] },
+  { id: "computer", title: "Computer", types: ["laptop"] },
+  { id: "konsol", title: "Spillekonsol", types: ["console"] },
+  { id: "apparat", title: "Husholdningsapparater", types: ["appliance"] },
+];
+
+const sectionOf = (type: DeviceType) =>
+  SECTIONS.find((section) => section.types.includes(type))?.id ?? SECTIONS[0].id;
+
+type Tile =
+  | { kind: "parent"; key: string; collections: RepairBrand[] }
+  | { kind: "brand"; key: string; brand: RepairBrand };
+
 // ---------------------------------------------------------------------------
 // Component
 // ---------------------------------------------------------------------------
@@ -155,6 +188,76 @@ export function BrandPicker({
       (key) => !PARENT_BRAND_ORDER.includes(key),
     ),
   ];
+  const tilesBySection = new Map<string, Tile[]>();
+  const addTile = (section: string, tile: Tile) =>
+    tilesBySection.set(section, [...(tilesBySection.get(section) ?? []), tile]);
+  for (const key of orderedParents) {
+    const collections = parentGroups.get(key)!;
+    const home = sectionOf(
+      (collections.find((c) => c.device_type === "smartphone") ?? collections[0]).device_type,
+    );
+    addTile(home, { kind: "parent", key, collections });
+    if (collections.length > 1)
+      for (const brand of collections)
+        if (sectionOf(brand.device_type) !== home)
+          addTile(sectionOf(brand.device_type), { kind: "brand", key: brand.slug, brand });
+  }
+  // Direkte fliser (MacBook) står først i deres kategori.
+  const sections = SECTIONS.map((section) => ({
+    ...section,
+    tiles: [...(tilesBySection.get(section.id) ?? [])].sort(
+      (a, b) => Number(b.kind === "brand") - Number(a.kind === "brand"),
+    ),
+  })).filter((section) => section.tiles.length > 0);
+  const renderTile = (tile: Tile) => {
+    if (tile.kind === "brand")
+      return (
+        <Link
+          key={tile.key}
+          href={basePath + "/" + tile.brand.slug}
+          className={styles.brandCell}
+        >
+          <span className={styles.deviceIcon}>{iconFor(tile.brand)}</span>
+          <strong>{tile.brand.name}</strong>
+          <span aria-hidden="true">→</span>
+        </Link>
+      );
+    const { key, collections } = tile;
+    const meta = PARENT_BRAND_META[key];
+    const content = (
+      <>
+        {meta?.logo ? (
+          <Image src={meta.logo} alt="" width={40} height={40} />
+        ) : (
+          <span className={styles.deviceIcon}>{iconFor(collections[0])}</span>
+        )}
+        <strong>{meta?.name ?? collections[0].name}</strong>
+        <span aria-hidden="true">→</span>
+      </>
+    );
+    return collections.length === 1 ? (
+      <Link
+        key={key}
+        href={basePath + "/" + collections[0].slug}
+        className={styles.brandCell}
+      >
+        {content}
+      </Link>
+    ) : (
+      <button
+        key={key}
+        ref={(node) => {
+          if (node) brandRefs.current.set(key, node);
+          else brandRefs.current.delete(key);
+        }}
+        type="button"
+        className={styles.brandCell}
+        onClick={() => setSelectedParent(key)}
+      >
+        {content}
+      </button>
+    );
+  };
   const closeSearch = () => {
     inputRef.current?.focus({ preventScroll: true });
     setIsOpen(false);
@@ -314,7 +417,7 @@ export function BrandPicker({
                 href={basePath + "/" + brand.slug}
               >
                 <span className={styles.deviceIcon}>
-                  {DEVICE_TYPE_ICONS[brand.device_type]}
+                  {iconFor(brand)}
                 </span>
                 <span>
                   <strong>{brand.name}</strong>
@@ -325,49 +428,31 @@ export function BrandPicker({
             ))}
           </div>
         </div>
-      ) : (
+      ) : sections.length <= 1 ? (
         <div className={styles.brandGrid}>
-          {orderedParents.map((key) => {
-            const meta = PARENT_BRAND_META[key];
-            const collections = parentGroups.get(key)!;
-            const name = meta?.name ?? collections[0].name;
-            const content = (
-              <>
-                {meta?.logo ? (
-                  <Image src={meta.logo} alt="" width={40} height={40} />
-                ) : (
-                  <span className={styles.deviceIcon}>
-                    {DEVICE_TYPE_ICONS[collections[0].device_type]}
-                  </span>
-                )}
-                <strong>{name}</strong>
-                <span aria-hidden="true">→</span>
-              </>
-            );
-            return collections.length === 1 ? (
-              <Link
-                key={key}
-                href={basePath + "/" + collections[0].slug}
-                className={styles.brandCell}
-              >
-                {content}
-              </Link>
-            ) : (
-              <button
-                key={key}
-                ref={(node) => {
-                  if (node) brandRefs.current.set(key, node);
-                  else brandRefs.current.delete(key);
-                }}
-                type="button"
-                className={styles.brandCell}
-                onClick={() => setSelectedParent(key)}
-              >
-                {content}
-              </button>
-            );
-          })}
+          {sections.flatMap((section) => section.tiles).map(renderTile)}
         </div>
+      ) : (
+        <>
+          <nav aria-label="Kategorier" className={styles.brandJump}>
+            {sections.map((section) => (
+              <a key={section.id} href={"#maerker-" + section.id}>
+                {section.title}
+              </a>
+            ))}
+          </nav>
+          {sections.map((section) => (
+            <section
+              key={section.id}
+              id={"maerker-" + section.id}
+              className={styles.brandSection}
+              aria-labelledby={"maerker-" + section.id + "-titel"}
+            >
+              <h3 id={"maerker-" + section.id + "-titel"}>{section.title}</h3>
+              <div className={styles.brandGrid}>{section.tiles.map(renderTile)}</div>
+            </section>
+          ))}
+        </>
       )}
     </div>
   );

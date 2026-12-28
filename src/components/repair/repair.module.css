@@ -326,6 +326,30 @@
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
 }
+.brandJump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 22px;
+  margin-bottom: 6px;
+  font-size: 13px;
+}
+.brandJump a {
+  color: #1a3d2e;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  padding: 6px 0;
+}
+.brandSection {
+  padding-top: 26px;
+  scroll-margin-top: 90px;
+}
+.brandSection h3 {
+  font-size: 17px;
+  font-weight: 600;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #e4e8e2;
+}
 .brandCell {
   display: flex;
   align-items: center;
