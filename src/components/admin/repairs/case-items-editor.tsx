@@ -117,22 +117,23 @@ export default function CaseItemsEditor({ ticketId, store, modelId, deviceModel,
       {lines.length === 0 && (!items || items.length === 0) ? (
         <p className="m-0 text-sm text-[#5E6A63]">Ingen opgaver eller varer på sagen endnu. Send et tilbud, eller læg varer på sagen i kassen.</p>
       ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[520px] border-collapse text-sm">
-            <thead>
+        <div className="sm:overflow-x-auto">
+          {/* Telefon: hver linje er et lille kort (tabellen foldes ud med block/flex). */}
+          <table className="block w-full border-collapse text-[15px] sm:table sm:min-w-[520px] sm:text-sm">
+            <thead className="hidden sm:table-header-group">
               <tr className="border-b border-[#E2E5E0] text-left text-[13px] font-semibold text-[#5E6A63]">
                 <th className="py-2 font-semibold">Vare</th>
                 {items && <th className="w-44 py-2 font-semibold">Lager</th>}
                 <th className="w-16 py-2 font-semibold">Antal</th>
                 <th className="w-32 py-2 text-right font-semibold">Pris</th>
                 {editable && (
-                  <th className="w-56 py-2 text-right font-semibold">
+                  <th className="w-[268px] py-2 text-right font-semibold">
                     <span className="sr-only">Handlinger</span>
                   </th>
                 )}
               </tr>
             </thead>
-            <tbody>
+            <tbody className="block sm:table-row-group">
               {items
                 ? items.map((it) => {
                     const st = STATUS_LABEL[it.stock_status];
@@ -141,8 +142,8 @@ export default function CaseItemsEditor({ ticketId, store, modelId, deviceModel,
                     const canPrice = canEdit && it.kind !== "part";
                     const priced = it.list_price_oere !== it.unit_price_oere;
                     return (
-                      <tr key={it.id} className={`border-b border-[#EEF0EC] align-top ${it.stock_status === "released" ? "text-[#8A948E] line-through" : ""}`}>
-                        <td className="py-3">
+                      <tr key={it.id} className={`flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-[#EEF0EC] py-3 align-top sm:table-row sm:py-0 ${it.stock_status === "released" ? "text-[#8A948E] line-through" : ""}`}>
+                        <td className="w-full font-medium sm:w-auto sm:py-3 sm:font-normal">
                           {[it.kind === "repair" ? deviceModel : null, it.description].filter(Boolean).join(" · ")}
                           {it.quality_label && <span className="text-[#5E6A63]"> ({it.quality_label})</span>}
                           {it.price_reason && <span className="block text-xs text-[#5E6A63]">Afvigende pris: {it.price_reason}</span>}
@@ -176,17 +177,17 @@ export default function CaseItemsEditor({ ticketId, store, modelId, deviceModel,
                             />
                           )}
                         </td>
-                        <td className="py-3">{st ? <Pill tone={st.tone}>{st.text}</Pill> : <span className="text-[#5E6A63]">Ikke optalt</span>}</td>
-                        <td className="py-3">{it.qty}</td>
-                        <td className="py-3 text-right tabular-nums">
+                        <td className="sm:py-3">{st ? <Pill tone={st.tone}>{st.text}</Pill> : <span className="text-[#5E6A63]">Ikke optalt</span>}</td>
+                        <td className="text-[#5E6A63] sm:py-3 sm:text-inherit">{it.qty}<span className="sm:hidden"> stk.</span></td>
+                        <td className="ml-auto text-right font-semibold tabular-nums sm:py-3 sm:font-normal">
                           {formatKr(it.total_oere)}
                           {priced && it.kind !== "free_text" && it.kind !== "part" && (
                             <span className="block text-xs text-[#5E6A63]">Listepris {formatKrShort(it.list_price_oere * it.qty)}</span>
                           )}
                         </td>
                         {editable && (
-                          <td className="py-3 text-right">
-                            <span className="inline-flex gap-1.5">
+                          <td className="w-full text-right sm:w-auto sm:py-3">
+                            <span className="flex gap-2 *:flex-1 sm:inline-flex sm:gap-1.5 sm:*:flex-none">
                               {canSwap && (
                                 <Btn size="sm" aria-label={`Skift del: ${it.description}`} onClick={() => setSwapFor(swapFor === it.id ? null : it.id)}>
                                   Skift del
@@ -224,10 +225,10 @@ export default function CaseItemsEditor({ ticketId, store, modelId, deviceModel,
                     );
                   })
                 : lines.map((l) => (
-                    <tr key={l.id} className="border-b border-[#EEF0EC]">
-                      <td className="py-3">{[deviceModel, l.name].filter(Boolean).join(" · ")}</td>
-                      <td className="py-3">{l.qty}</td>
-                      <td className="py-3 text-right tabular-nums">{formatKr(l.total_oere)}</td>
+                    <tr key={l.id} className="flex flex-wrap gap-x-3 gap-y-1 border-b border-[#EEF0EC] py-3 sm:table-row sm:py-0">
+                      <td className="w-full sm:w-auto sm:py-3">{[deviceModel, l.name].filter(Boolean).join(" · ")}</td>
+                      <td className="sm:py-3">{l.qty}</td>
+                      <td className="ml-auto text-right tabular-nums sm:py-3">{formatKr(l.total_oere)}</td>
                     </tr>
                   ))}
             </tbody>
@@ -465,7 +466,7 @@ function AddPanel({
               type="button"
               aria-pressed={mode === m}
               onClick={() => onMode(m)}
-              className={`h-8 rounded-lg px-3 text-sm ${mode === m ? "bg-white font-semibold" : "text-[#3D4842]"}`}
+              className={`h-10 rounded-lg px-3 text-sm sm:h-8 ${mode === m ? "bg-white font-semibold" : "text-[#3D4842]"}`}
             >
               {label}
             </button>
@@ -548,7 +549,7 @@ function AddPanel({
 
       {mode === "free" && (
         <form
-          className="grid items-end gap-3 [grid-template-columns:2fr_1fr_auto]"
+          className="grid items-end gap-3 sm:[grid-template-columns:2fr_1fr_auto]"
           onSubmit={async (e) => {
             e.preventDefault();
             if (!freeValid) return;

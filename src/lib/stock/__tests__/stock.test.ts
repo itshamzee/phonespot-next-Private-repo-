@@ -59,8 +59,7 @@ describe("low stock highlight", () => {
     expect(isLow(row(), "slagelse")).toBe(true);
     expect(isLow(row(), "webshop")).toBe(false); // no minimum set
   });
-  it("never flags always-in-stock items or a zero minimum", () => {
-    expect(isLow(row({ alwaysInStock: true, qty: qtys(0, 0, 0) }), "vejle")).toBe(false);
+  it("never flags a zero minimum", () => {
     expect(isLow(row({ min: mins(0, 0, 0) }), "slagelse")).toBe(false);
   });
 });
@@ -79,8 +78,8 @@ describe("Anmod", () => {
     expect(canRequestRow(row({ qty: qtys(0, 0, 0) }), "vejle")).toBe(false);
     expect(canRequestRow(device, null)).toBe(false);
   });
-  it("is not offered for always-in-stock items", () => {
-    expect(canRequestRow(row({ alwaysInStock: true, qty: qtys(0, 5, 5) }), "vejle")).toBe(false);
+  it("is offered for counted items that can also be ordered home", () => {
+    expect(canRequestRow(row({ alwaysInStock: true, qty: qtys(0, 5, 5) }), "vejle")).toBe(true);
   });
 });
 

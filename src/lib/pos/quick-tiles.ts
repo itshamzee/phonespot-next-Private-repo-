@@ -1,4 +1,5 @@
 import { createServerClient } from "@/lib/supabase/client";
+import { ACCESSORY_SUBCATEGORIES } from "@/lib/admin/products/attributes";
 import { isLagersalg } from "@/lib/lagersalg/is-lagersalg";
 
 export type QuickTile = {
@@ -12,7 +13,10 @@ export type QuickTile = {
   sold?: number;
 };
 
-export type TileCategory = { name: string; count: number };
+/** `name` is the subcategory in the database, `label` what the chip says ("Beskyttelsesglas"). */
+export type TileCategory = { name: string; label: string; count: number };
+
+const CATEGORY_LABELS = new Map(ACCESSORY_SUBCATEGORIES.map((c) => [c.value, c.label]));
 
 export const TOP_SELLER_DAYS = 30;
 export const TOP_SELLER_LIMIT = 8;
@@ -100,44 +104,48 @@ export async function topSellingTiles(locationId: string, days = TOP_SELLER_DAYS
 }
 
 /** Accessory categories that have stock at the location (for the category chips). */
-export async function stockedCategories(locationId: string, max = 5): Promise<TileCategory[]> {
+export async function stockedCategories(locationId: string, max = 7): Promise<TileCategory[]> {
   const supabase = createServerClient();
   const { data, error } = await supabase
     .from("sku_stock")
-    .select("product_id, sku_products!inner ( category, is_active )")
+    .select("product_id, sku_products!inner ( subcategory, is_active )")
     .eq("location_id", locationId)
     .gt("quantity", 0)
     .limit(5000);
   if (error) throw new Error(`Kunne ikke hente kategorier: ${error.message}`);
   const counts = new Map<string, number>();
   for (const row of (data ?? []) as unknown as Array<{
-    sku_products: { category: string | null; is_active: boolean | null } | Array<{ category: string | null; is_active: boolean | null }> | null;
+    sku_products: { subcategory: string | null; is_active: boolean | null } | Array<{ subcategory: string | null; is_active: boolean | null }> | null;
   }>) {
     const p = one(row.sku_products);
-    if (!p || p.is_active === false || !p.category) continue;
-    counts.set(p.category, (counts.get(p.category) ?? 0) + 1);
+    if (!p || p.is_active === false) continue;
+    const key = p.subcategory && CATEGORY_LABELS.has(p.subcategory) ? p.subcategory : OTHER;
+    counts.set(key, (counts.get(key) ?? 0) + 1);
   }
   return [...counts.entries()]
-    .map(([name, count]) => ({ name, count }))
+    .map(([name, count]) => ({ name, label: CATEGORY_LABELS.get(name) ?? "Andet", count }))
     .sort((a, b) => b.count - a.count)
     .slice(0, max);
 }
 
-/** Products of one category with stock at the location. */
-export async function categoryTiles(locationId: string, category: string, limit = 40): Promise<QuickTile[]> {
+const OTHER = "other";
+
+/** Products of one category (subcategory) with stock at the location. */
+export async function categoryTiles(locationId: string, category: string, limit = 60): Promise<QuickTile[]> {
   const supabase = createServerClient();
   const { data, error } = await supabase
     .from("sku_stock")
     .select("product_id, sku_products!inner ( id, title, selling_price, sale_price, category, subcategory, attributes, is_active )")
     .eq("location_id", locationId)
     .gt("quantity", 0)
-    .eq("sku_products.category", category)
-    .limit(limit * 3);
+    .limit(5000);
   if (error) throw new Error(`Kunne ikke hente varer: ${error.message}`);
   const tiles: QuickTile[] = [];
   for (const row of (data ?? []) as unknown as Array<{ sku_products: SkuRow | SkuRow[] | null }>) {
     const p = one(row.sku_products);
-    if (p && p.is_active !== false) tiles.push(toTile(p));
+    if (!p || p.is_active === false) continue;
+    const key = p.subcategory && CATEGORY_LABELS.has(p.subcategory) ? p.subcategory : OTHER;
+    if (key === category) tiles.push(toTile(p));
   }
   return tiles.sort((a, b) => a.title.localeCompare(b.title, "da")).slice(0, limit);
 }

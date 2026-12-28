@@ -177,6 +177,7 @@ function subtitle(row: OverviewRow, mine: ScopeSlug | null, grouped = false): st
     parts.push(row.vatScheme === "brugtmoms" ? "brugtmoms" : "25 % moms");
   const min = mine ? row.min[mine] : null;
   if (min && min > 0) parts.push(`min. ${min}`);
+  if (row.alwaysInStock) parts.push("kan bestilles hjem");
   if (row.inTransit > 0) parts.push(`${row.inTransit} på vej`);
   return parts.join(" · ");
 }
@@ -223,34 +224,28 @@ function RowCard({
         {cost ? `Kostpris ${formatKr(row.costPrice)} · ` : ""}Pris{" "}
         {priceLabel(row)}
       </span>
-      {row.alwaysInStock ? (
-        <span className="text-[15px] font-semibold">Altid på lager</span>
-      ) : (
-        <>
-          {mine && (
+      {mine && (
+        <span
+          className={`text-[16px] font-semibold tabular-nums ${isLow(row, mine) ? "text-[#9A5B0A]" : ""}`}
+        >
+          Hos jer: {row.qty[mine]}
+        </span>
+      )}
+      {elsewhere.length > 0 ? (
+        <span className="flex flex-wrap gap-1.5">
+          {elsewhere.map((s) => (
             <span
-              className={`text-[16px] font-semibold tabular-nums ${isLow(row, mine) ? "text-[#9A5B0A]" : ""}`}
+              key={s}
+              className="rounded-full bg-[#E7EFE9] px-2.5 py-1 text-[13px] font-medium tabular-nums text-[#1A3D2E]"
             >
-              Hos jer: {row.qty[mine]}
+              {STOCK_LABELS[s]} {row.qty[s]}
             </span>
-          )}
-          {elsewhere.length > 0 ? (
-            <span className="flex flex-wrap gap-1.5">
-              {elsewhere.map((s) => (
-                <span
-                  key={s}
-                  className="rounded-full bg-[#E7EFE9] px-2.5 py-1 text-[13px] font-medium tabular-nums text-[#1A3D2E]"
-                >
-                  {STOCK_LABELS[s]} {row.qty[s]}
-                </span>
-              ))}
-            </span>
-          ) : (
-            <span className="text-[13px] text-[#5E6A63]">
-              {mine ? "Ingen i de andre butikker" : "Ikke på lager"}
-            </span>
-          )}
-        </>
+          ))}
+        </span>
+      ) : (
+        <span className="text-[13px] text-[#5E6A63]">
+          {mine ? "Ingen i de andre butikker" : "Ikke på lager"}
+        </span>
       )}
       {source && (
         <button
@@ -765,11 +760,9 @@ export function VarerList(props: {
                       <QtyPill
                         key={s}
                         value={
-                          row.alwaysInStock
-                            ? "Altid"
-                            : empty && row.itemType !== "reservedel"
-                              ? "–"
-                              : row.qty[s]
+                          empty && row.itemType !== "reservedel"
+                            ? "–"
+                            : row.qty[s]
                         }
                         own={s === mine}
                         low={isLow(row, s)}

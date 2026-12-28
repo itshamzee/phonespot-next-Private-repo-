@@ -5,7 +5,7 @@ import { parseKr } from "@/lib/pos/money";
 import type { PaymentTerminalKind, PaymentType } from "@/lib/pos/constants";
 import { PAYMENT_LABELS, isIntegratedTerminal } from "@/lib/pos/constants";
 import type { AppliedDepositLine, CartLine, CartTotals, CaseStockSummary, PaymentChoice } from "@/lib/pos/kasse-logic";
-import { lineTotal } from "@/lib/pos/kasse-logic";
+import { canChangePrice, lineTotal } from "@/lib/pos/kasse-logic";
 import { THREE_FOR_TWO_LABEL } from "@/lib/lagersalg/three-for-two";
 import type { CustomerPick } from "./dialogs";
 import { Spinner } from "@/components/admin/ui/spinner";
@@ -79,7 +79,7 @@ export function CartPanel(p: Props) {
           : "";
 
   return (
-    <aside aria-label="Kurv" className="flex min-h-0 flex-col border-t border-[#E2E5E0] bg-white lg:w-[400px] lg:shrink-0 lg:border-l lg:border-t-0">
+    <aside id="kurv" aria-label="Kurv" className="flex flex-none flex-col lg:min-h-0 border-t border-[#E2E5E0] bg-white lg:w-[400px] lg:shrink-0 lg:border-l lg:border-t-0">
       <div className="flex items-center justify-between border-b border-[#E2E5E0] px-5 py-4">
         <b className="text-base">Kurv</b>
         {p.customer ? (
@@ -162,49 +162,71 @@ export function CartPanel(p: Props) {
                   </span>
                 )}
               </div>
-              <div className="mt-1 flex gap-3 text-xs">
-                {l.type === "repair_service" && (
+              <div className="mt-1 flex items-center gap-4 text-[13px]">
+                {canChangePrice(l) && (
                   <button
                     type="button"
-                    className="text-[#1A3D2E] hover:text-[#2D6B45]"
+                    aria-label={`Ret pris på ${l.name}`}
+                    aria-expanded={editing === l.key}
+                    className="m-tap inline-flex min-h-8 items-center font-medium text-[#1A3D2E] hover:text-[#2D6B45]"
                     onClick={() => {
-                      setEditing(l.key);
+                      setEditing(editing === l.key ? null : l.key);
                       setEditValue(fmt(l.price).replace(/\./g, ""));
                     }}
                   >
                     Ret pris
                   </button>
                 )}
-                <button type="button" className="text-[#5E6A63] hover:text-red-600" onClick={() => p.onRemove(l.key)}>
+                <button type="button" className="m-tap inline-flex min-h-8 items-center text-[#5E6A63] hover:text-red-600" onClick={() => p.onRemove(l.key)}>
                   {l.type === "repair_service" ? "Fjern sag" : "Fjern"}
                 </button>
               </div>
               {editing === l.key && (
-                <div className="mt-2 flex items-center gap-2">
+                <form
+                  className="mt-2 flex flex-wrap items-center gap-2"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    const v = parseKr(editValue);
+                    if (v == null || v <= 0) return;
+                    p.onPrice(l.key, v);
+                    setEditing(null);
+                  }}
+                >
                   <input
                     autoFocus
                     inputMode="decimal"
                     value={editValue}
+                    onFocus={(e) => e.currentTarget.select()}
                     onChange={(e) => setEditValue(e.target.value)}
                     onKeyDown={(e) => {
-                      if (e.key === "Enter") {
-                        const v = parseKr(editValue);
-                        if (v != null && v > 0) p.onPrice(l.key, v);
-                        setEditing(null);
-                      }
                       if (e.key === "Escape") {
                         e.stopPropagation();
                         setEditing(null);
                       }
                     }}
                     aria-label="Ny pris i kroner"
-                    className="h-9 w-28 rounded-lg border border-[#C9D0C7] px-2 text-right tabular-nums"
+                    className="h-11 w-28 rounded-lg border border-[#C9D0C7] px-2 text-right text-base tabular-nums"
                   />
-                  <span className="text-xs text-[#5E6A63]">kr. (Enter)</span>
-                </div>
+                  <button type="submit" className="m-press h-11 rounded-lg bg-[#1A3D2E] px-4 text-sm font-semibold text-white hover:bg-[#2D6B45]">
+                    Gem pris
+                  </button>
+                  {l.type === "sku_product" && l.quantity > 1 && <span className="text-xs text-[#5E6A63]">pr. stk.</span>}
+                </form>
               )}
             </div>
-            <span className="tabular-nums">{fmt(lineTotal(l))}</span>
+            <span className="shrink-0 text-right tabular-nums">
+              {fmt(lineTotal(l))}
+              {(l.type === "device" || l.type === "sku_product") && l.listPrice != null && (
+                <button
+                  type="button"
+                  onClick={() => p.onPrice(l.key, l.listPrice!)}
+                  title="Sæt tilbage til varens egen pris"
+                  className="m-tap block text-xs text-[#5E6A63] underline-offset-2 hover:underline"
+                >
+                  Før {fmt(l.listPrice * (l.type === "sku_product" ? l.quantity : 1))}
+                </button>
+              )}
+            </span>
           </div>
         ))}
         {p.applied.map((a) => (

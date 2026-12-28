@@ -4,8 +4,8 @@
  * med `import type`.
  *
  * Regler:
- *  - "Altid på lager"-varer har fyldtal (fx 9999) og tæller hverken i antal,
- *    værdi, "ikke talt" eller forskelle. Antallet af dem rapporteres særskilt.
+ *  - Fyldtal (9999 på gamle "altid på lager"-varer) tæller hverken i antal, værdi,
+ *    "ikke talt" eller forskelle. Er varen talt op, er antallet rigtigt og tæller med.
  *  - Arkiveret tilbehør kan ikke tælles op og holdes ude af antal og værdi, men
  *    rapporteres også. Reservedele er inaktive med vilje og tæller altid med; det
  *    samme gør kladder fra optællingen, der venter på gennemgang (needs_review).
@@ -15,7 +15,7 @@
  */
 
 import type { ScopeSlug } from "@/lib/auth/store-scope";
-import { STOCK_LABELS, isCountStore, searchTokens } from "./rules";
+import { STOCK_LABELS, isCountStore, isFillerQty, searchTokens } from "./rules";
 
 export type ValueType = "accessory" | "part";
 export const VALUE_TYPE_LABELS: Record<ValueType, string> = { accessory: "Tilbehør", part: "Reservedel" };
@@ -168,16 +168,13 @@ export function valueType(p: Pick<ValueProduct, "repair_only" | "category" | "su
   return p.repair_only === true || p.subcategory === "spare-part" || p.category === "spare-part" ? "part" : "accessory";
 }
 
-/**
- * "Altid på lager" er et fyldtal (9999) på tilbehør, der bestilles hjem efter behov.
- * Reservedele tælles fysisk op, så deres antal er rigtige tal, også når flaget er sat.
- */
-export function isFiller(p: Pick<ValueProduct, "always_in_stock" | "repair_only" | "category" | "subcategory">): boolean {
-  return p.always_in_stock === true && valueType(p) !== "part";
+/** "Altid på lager" siger kun, at varen kan bestilles hjem; det er selve tallet, der afslører et fyldtal. */
+export function isFiller(p: Pick<ValueProduct, "always_in_stock">, quantity: number): boolean {
+  return p.always_in_stock === true && isFillerQty(quantity);
 }
 
-export function exclusionOf(p: ValueProduct): "always_in_stock" | "archived" | null {
-  if (isFiller(p)) return "always_in_stock";
+export function exclusionOf(p: ValueProduct, quantity: number): "always_in_stock" | "archived" | null {
+  if (isFiller(p, quantity)) return "always_in_stock";
   if (valueType(p) === "accessory" && !needsReview(p) && (p.is_active === false || p.status === "archived")) return "archived";
   return null;
 }
@@ -225,7 +222,7 @@ function valuedStock(snapshot: ValuationSnapshot, slugs: readonly ScopeSlug[]) {
   const out: { product: ValueProduct; slug: ScopeSlug; quantity: number }[] = [];
   for (const s of snapshot.stock) {
     const product = products.get(s.productId);
-    if (!product || s.quantity <= 0 || !slugs.includes(s.slug) || exclusionOf(product)) continue;
+    if (!product || s.quantity <= 0 || !slugs.includes(s.slug) || exclusionOf(product, s.quantity)) continue;
     out.push({ product, slug: s.slug, quantity: s.quantity });
   }
   return out;
@@ -263,7 +260,7 @@ function figures(snapshot: ValuationSnapshot, slugs: readonly ScopeSlug[]): Valu
   for (const s of snapshot.stock) {
     const product = products.get(s.productId);
     if (!product || s.quantity <= 0 || !slugs.includes(s.slug)) continue;
-    const reason = exclusionOf(product);
+    const reason = exclusionOf(product, s.quantity);
     if (reason === "always_in_stock") {
       excluded.alwaysInStockRows += 1;
       excluded.alwaysInStockUnits += s.quantity;
@@ -285,7 +282,7 @@ function figures(snapshot: ValuationSnapshot, slugs: readonly ScopeSlug[]): Valu
       if (!last || Date.parse(c.createdAt) > Date.parse(last.createdAt)) last = c;
       const product = products.get(c.productId);
       // Forskellen på en fyldtalsvare (9999 -> 3) siger intet om svind.
-      if (!product || isFiller(product)) continue;
+      if (!product || isFiller(product, c.previousQty)) continue;
       netUnits += c.delta;
       const cost = costOf(product);
       if (cost === null) netUnitsWithoutCost += Math.abs(c.delta);
@@ -407,7 +404,7 @@ export function listDifferences(snapshot: ValuationSnapshot, filter: ListFilter)
   for (const c of snapshot.counts) {
     if (c.undoneAt || c.delta === 0 || !filter.slugs.includes(c.slug)) continue;
     const product = products.get(c.productId);
-    if (!product || isFiller(product) || !matches(product, filter)) continue;
+    if (!product || isFiller(product, c.previousQty) || !matches(product, filter)) continue;
     const cost = costOf(product);
     out.push({
       ...listProduct(product),

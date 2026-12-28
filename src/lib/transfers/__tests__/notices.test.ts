@@ -86,6 +86,9 @@ describe("getTransferNotices", () => {
     const { db } = setup([header("T1", "requested")]);
     const sender = await getTransferNotices(KONTOR, "vejle-kontor", db, NOW);
     expect(sender).toMatchObject({ toSend: 1, toReceive: 0, requestFrom: [{ name: "Esbjerg", count: 1 }] });
+    expect(sender.requests).toEqual([
+      { id: "T1", from: "Vejle Kontor", to: "Esbjerg", summary: "2× Skærm iPhone 13", requestedAt: "2026-12-23T10:00:00.000Z" },
+    ]);
     expect(sender.latest?.title).toBe("Esbjerg beder om 2× Skærm iPhone 13");
     const asker = await getTransferNotices(ESBJERG, "esbjerg", db, NOW);
     expect(asker).toMatchObject({ toSend: 0, toReceive: 0, latest: null });

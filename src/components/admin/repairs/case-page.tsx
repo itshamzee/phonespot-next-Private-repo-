@@ -15,7 +15,7 @@ import { ticketLabel } from "@/lib/repairs/ticket-label";
 import { CASE_STORES } from "@/lib/repairs/availability";
 import { STORE_IDS, normalizeStoreId, storeLabel } from "@/lib/stores";
 import type { RepairStatus } from "@/lib/supabase/types";
-import { focusWithoutScroll, revealTop } from "@/lib/reveal";
+import { focusWithoutScroll, scrollInAdmin } from "@/lib/reveal";
 import { Btn, BtnLink, Card, Dl, Pill, apiError, btnClass } from "@/components/admin/repairs/ui";
 import CaseItemsEditor from "@/components/admin/repairs/case-items-editor";
 import type { CaseItemView } from "@/lib/repairs/new-case-types";
@@ -25,6 +25,7 @@ import { SmsThread } from "@/components/admin/repairs/sms-thread";
 import { CaseInfoForm } from "@/components/admin/repairs/case-info-form";
 import { Dialog } from "@/components/admin/ui/dialog";
 import { Skeleton } from "@/components/admin/ui/skeleton";
+import { usePhone } from "@/components/admin/ui/use-phone";
 import { useToast } from "@/components/admin/ui/toast";
 
 /** Er adgangskoden noteret? Selve koden gemmes og vises aldrig her. */
@@ -63,6 +64,8 @@ export default function CasePage({ id }: { id: string }) {
   const [quoteOpen, setQuoteOpen] = useState(false);
   const [quote, setQuote] = useState({ price: "", days: "", notes: "" });
   const [noteText, setNoteText] = useState("");
+  const phone = usePhone();
+  const [moreOpen, setMoreOpen] = useState(false);
   const [editing, setEditing] = useState<"kunde" | "detaljer" | null>(null);
 
   async function savedInfo(warning: string | null) {
@@ -92,7 +95,7 @@ export default function CasePage({ id }: { id: string }) {
   useEffect(() => {
     if (state === "ok" && window.location.hash === "#sms") {
       const el = document.getElementById("sms-composer");
-      revealTop(document.getElementById("sms"));
+      scrollInAdmin(document.getElementById("sms"));
       focusWithoutScroll(el);
     }
   }, [state]);
@@ -207,15 +210,35 @@ export default function CasePage({ id }: { id: string }) {
   const latestPrice = detail.totals.total_oere > 0 ? detail.totals.total_oere / 100 : null;
   const history = detail.history;
 
+  // Står i toppen på computer og under "Flere handlinger" på telefon.
+  const secondaryActions = (
+    <>
+      {t.customer_email?.trim() ? (
+        <a href={`mailto:${t.customer_email}?subject=${encodeURIComponent(`Sag ${label}`)}`} className={btnClass("secondary")}>
+          E-mail
+        </a>
+      ) : (
+        <Btn disabled title="Sagen har ingen e-mailadresse">
+          E-mail
+        </Btn>
+      )}
+      <Btn onClick={() => setPrint("intake-receipt")}>Print</Btn>
+      {detail.group && (
+        <Btn onClick={() => window.open(`/api/pdf/intake-receipt/${id}?group=1`, "_blank")}>Print alle enheder</Btn>
+      )}
+      {!closed && <BtnLink href={`/admin/kasse?sag=${id}&depositum=1`}>Depositum</BtnLink>}
+    </>
+  );
+
   return (
-    <div className="flex flex-col gap-5 px-4 py-6 sm:px-8 sm:py-7">
-      <Link href="/admin/reparationer" className="text-sm text-[#1A3D2E] no-underline hover:underline">
+    <div className="flex flex-col gap-4 sm:gap-5 sm:px-8 sm:py-7">
+      <Link href="/admin/reparationer" className="inline-flex min-h-10 items-center self-start text-sm text-[#1A3D2E] no-underline hover:underline sm:min-h-0">
         ← Sagsstyring
       </Link>
 
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex flex-wrap items-center gap-3.5">
-          <h1 className="m-0 text-[32px] font-bold tracking-[-0.02em] text-[#15211B]">Sag {label}</h1>
+      <div className="contents sm:flex sm:flex-wrap sm:items-center sm:justify-between sm:gap-4">
+        <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2">
+          <h1 className="m-0 text-[26px] font-bold tracking-[-0.02em] text-[#15211B] sm:text-[32px]">Sag {label}</h1>
           <span className="rounded-lg bg-[#EEF0EC] px-2.5 py-1 text-[13px] font-semibold text-[#3D4842]">{tabLabel}</span>
           {t.is_urgent && <Pill tone="amber">Hastesag</Pill>}
           {detail.group && (
@@ -232,29 +255,21 @@ export default function CasePage({ id }: { id: string }) {
             </p>
           )}
         </div>
-        <div className="flex flex-wrap gap-2" role="toolbar" aria-label="Handlinger på sagen">
+        {/* Telefon: de vigtigste knapper bliver stående nederst på skærmen (sidste i rækkefølgen, sticky). */}
+        <div
+          className="sticky -bottom-4 z-20 order-last -mx-4 -mb-4 flex gap-2 border-t border-[#E2E5E0] bg-white px-4 pb-[max(12px,env(safe-area-inset-bottom))] pt-3 max-sm:*:flex-1 sm:static sm:order-none sm:m-0 sm:flex-wrap sm:border-0 sm:bg-transparent sm:p-0"
+          role="toolbar"
+          aria-label="Handlinger på sagen"
+        >
           <Btn
             onClick={() => {
-              revealTop(document.getElementById("sms"));
+              scrollInAdmin(document.getElementById("sms"));
               focusWithoutScroll(document.getElementById("sms-composer"));
             }}
           >
             SMS
           </Btn>
-          {t.customer_email?.trim() ? (
-            <a href={`mailto:${t.customer_email}?subject=${encodeURIComponent(`Sag ${label}`)}`} className={btnClass("secondary")}>
-              E-mail
-            </a>
-          ) : (
-            <Btn disabled title="Sagen har ingen e-mailadresse">
-              E-mail
-            </Btn>
-          )}
-          <Btn onClick={() => setPrint("intake-receipt")}>Print</Btn>
-          {detail.group && (
-            <Btn onClick={() => window.open(`/api/pdf/intake-receipt/${id}?group=1`, "_blank")}>Print alle enheder</Btn>
-          )}
-          {!closed && <BtnLink href={`/admin/kasse?sag=${id}&depositum=1`}>Depositum</BtnLink>}
+          {!phone && secondaryActions}
           {!closed && (
             <BtnLink href={`/admin/kasse?sag=${id}`} variant="primary">
               Betal
@@ -287,72 +302,82 @@ export default function CasePage({ id }: { id: string }) {
       )}
 
       <div className="flex flex-wrap items-center gap-2" aria-label="Flere handlinger">
-        <Btn size="sm" disabled={busy === "urgent"} onClick={() => patchTicket({ is_urgent: !t.is_urgent }, "Hastesag blev ikke ændret.", "urgent")}>
-          {t.is_urgent ? "Fjern hastesag" : "Markér som hastesag"}
-        </Btn>
-        {t.on_hold_reason ? (
-          <Btn size="sm" onClick={() => patchTicket({ on_hold_reason: null }, "Sagen blev ikke fjernet fra hold.", "hold")}>
-            Fjern fra hold ({t.on_hold_reason.toLowerCase()})
-          </Btn>
-        ) : (
-          !closed && (
-            <span className="flex items-center gap-1.5">
-              {holdOpen ? (
-                <>
-                  <select aria-label="Årsag til hold" value={holdReason} onChange={(e) => setHoldReason(e.target.value)} className="h-[34px] rounded-lg border border-[#C9D0C7] bg-white px-2 text-sm">
-                    {HOLD_REASONS.map((r) => (
-                      <option key={r}>{r}</option>
-                    ))}
-                  </select>
-                  <Btn size="sm" variant="primary" onClick={async () => { await patchTicket({ on_hold_reason: holdReason }, "Sagen blev ikke sat på hold.", "hold"); setHoldOpen(false); }}>
-                    Sæt på hold
-                  </Btn>
-                  <Btn size="sm" onClick={() => setHoldOpen(false)}>
-                    Annuller
-                  </Btn>
-                </>
-              ) : (
-                <Btn size="sm" onClick={() => setHoldOpen(true)}>
-                  Sæt på hold
-                </Btn>
-              )}
-            </span>
-          )
-        )}
-        {status === "modtaget" && (
-          <Btn
-            size="sm"
-            onClick={() => {
-              // Tilbudsprisen er sagens pris: start fra sagens nuværende total.
-              if (!quoteOpen && !quote.price && totals.total_oere > 0) setQuote((q) => ({ ...q, price: String(totals.total_oere / 100) }));
-              setQuoteOpen((v) => !v);
-            }}
-          >
-            {quoteOpen ? "Annuller tilbud" : "Send tilbud"}
-          </Btn>
-        )}
         {next && (
-          <Btn size="sm" disabled={busy === "status"} onClick={() => postJson(`/api/repairs/${id}/status`, "PATCH", { status: next }, "Status blev ikke ændret.", "status")}>
+          <Btn size={phone ? "md" : "sm"} className="max-sm:w-full" disabled={busy === "status"} onClick={() => postJson(`/api/repairs/${id}/status`, "PATCH", { status: next }, "Status blev ikke ændret.", "status")}>
             Næste trin: {STATUS_LABELS[next].toLowerCase()}
           </Btn>
         )}
-        <Btn size="sm" disabled={busy === "reklamation"} onClick={reklamation}>
-          Reklamation
-        </Btn>
-        {isOwner && (
-          <select
-            aria-label="Butik"
-            value={normalizeStoreId(t.store_id) ?? ""}
-            onChange={(e) => patchTicket({ store_id: normalizeStoreId(e.target.value) }, "Butikken blev ikke ændret.", "store")}
-            className="h-[34px] rounded-lg border border-[#C9D0C7] bg-white px-2 text-sm"
-          >
-            <option value="">Butik: Generel</option>
-            {STORE_IDS.map((s) => (
-              <option key={s} value={s}>
-                Butik: {storeLabel(s)}
-              </option>
-            ))}
-          </select>
+        {phone && (
+          <Btn className="w-full" aria-expanded={moreOpen} onClick={() => setMoreOpen((v) => !v)}>
+            {moreOpen ? "Skjul handlinger" : "Flere handlinger"}
+          </Btn>
+        )}
+        {(!phone || moreOpen) && (
+          <div className="grid w-full grid-cols-2 gap-2 sm:contents">
+            {phone && secondaryActions}
+            <Btn size="sm" disabled={busy === "urgent"} onClick={() => patchTicket({ is_urgent: !t.is_urgent }, "Hastesag blev ikke ændret.", "urgent")}>
+              {t.is_urgent ? "Fjern hastesag" : "Markér som hastesag"}
+            </Btn>
+            {t.on_hold_reason ? (
+              <Btn size="sm" onClick={() => patchTicket({ on_hold_reason: null }, "Sagen blev ikke fjernet fra hold.", "hold")}>
+                Fjern fra hold ({t.on_hold_reason.toLowerCase()})
+              </Btn>
+            ) : (
+              !closed && (
+                <span className={`flex flex-wrap items-center gap-1.5 *:flex-1 sm:*:flex-none ${holdOpen ? "col-span-2" : ""}`}>
+                  {holdOpen ? (
+                    <>
+                      <select aria-label="Årsag til hold" value={holdReason} onChange={(e) => setHoldReason(e.target.value)} className="h-10 rounded-lg sm:h-[34px] border border-[#C9D0C7] bg-white px-2 text-sm">
+                        {HOLD_REASONS.map((r) => (
+                          <option key={r}>{r}</option>
+                        ))}
+                      </select>
+                      <Btn size="sm" variant="primary" onClick={async () => { await patchTicket({ on_hold_reason: holdReason }, "Sagen blev ikke sat på hold.", "hold"); setHoldOpen(false); }}>
+                        Sæt på hold
+                      </Btn>
+                      <Btn size="sm" onClick={() => setHoldOpen(false)}>
+                        Annuller
+                      </Btn>
+                    </>
+                  ) : (
+                    <Btn size="sm" onClick={() => setHoldOpen(true)}>
+                      Sæt på hold
+                    </Btn>
+                  )}
+                </span>
+              )
+            )}
+            {status === "modtaget" && (
+              <Btn
+                size="sm"
+                onClick={() => {
+                  // Tilbudsprisen er sagens pris: start fra sagens nuværende total.
+                  if (!quoteOpen && !quote.price && totals.total_oere > 0) setQuote((q) => ({ ...q, price: String(totals.total_oere / 100) }));
+                  setQuoteOpen((v) => !v);
+                }}
+              >
+                {quoteOpen ? "Annuller tilbud" : "Send tilbud"}
+              </Btn>
+            )}
+            <Btn size="sm" disabled={busy === "reklamation"} onClick={reklamation}>
+              Reklamation
+            </Btn>
+            {isOwner && (
+              <select
+                aria-label="Butik"
+                value={normalizeStoreId(t.store_id) ?? ""}
+                onChange={(e) => patchTicket({ store_id: normalizeStoreId(e.target.value) }, "Butikken blev ikke ændret.", "store")}
+                className="h-10 rounded-lg sm:h-[34px] border border-[#C9D0C7] bg-white px-2 text-sm"
+              >
+                <option value="">Butik: Generel</option>
+                {STORE_IDS.map((s) => (
+                  <option key={s} value={s}>
+                    Butik: {storeLabel(s)}
+                  </option>
+                ))}
+              </select>
+            )}
+          </div>
         )}
       </div>
 
@@ -398,7 +423,7 @@ export default function CasePage({ id }: { id: string }) {
         </form>
       )}
 
-      <div className="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(340px,1fr))]">
+      <div className="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))]">
         <Card
           title="Detaljer"
           aside={
@@ -537,7 +562,7 @@ export default function CasePage({ id }: { id: string }) {
         </div>
       </Card>
 
-      <div className="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(340px,1fr))]">
+      <div className="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))]">
         <SmsThread
           ticket={t}
           sms={detail.sms}
@@ -646,7 +671,7 @@ export default function CasePage({ id }: { id: string }) {
 function CaseSkeleton() {
   const card = "rounded-xl border border-[#E2E5E0] bg-white p-5";
   return (
-    <div data-skeleton aria-busy="true" aria-label="Henter sag" className="flex flex-col gap-5 px-4 py-6 sm:px-8 sm:py-7">
+    <div data-skeleton aria-busy="true" aria-label="Henter sag" className="flex flex-col gap-4 sm:gap-5 sm:px-8 sm:py-7">
       <Skeleton className="h-4 w-28 rounded-md" />
       <div className="flex flex-wrap items-center justify-between gap-4">
         <Skeleton className="h-10 w-64 rounded-lg" />
@@ -661,7 +686,7 @@ function CaseSkeleton() {
           <Skeleton key={i} className="h-[34px] w-36 rounded-lg" />
         ))}
       </div>
-      <div className="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(340px,1fr))]">
+      <div className="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))]">
         {[0, 1].map((i) => (
           <div key={i} className={card}>
             <Skeleton className="h-5 w-28 rounded-md" />

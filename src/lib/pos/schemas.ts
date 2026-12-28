@@ -41,7 +41,14 @@ const deviceIdentifier = z
   .optional();
 
 export const saleItemSchema = z.discriminatedUnion("type", [
-  z.object({ type: z.literal("device"), deviceId: uuid, repairTicketItemId: uuid.optional(), imei: deviceIdentifier }),
+  z.object({
+    type: z.literal("device"),
+    deviceId: uuid,
+    repairTicketItemId: uuid.optional(),
+    imei: deviceIdentifier,
+    // Price set at the till (up or down). Left out when the unit is sold at its own price.
+    unitPriceOere: oere.min(1).optional(),
+  }),
   z.object({
     type: z.literal("sku_product"),
     skuProductId: uuid,
@@ -50,6 +57,8 @@ export const saleItemSchema = z.discriminatedUnion("type", [
     repairTicketItemId: uuid.optional(),
     // Lagersalg 3 for 2 taken off this line. Recomputed and checked on the server (bundle_mismatch).
     bundleDiscountOere: oere.min(0).optional(),
+    // Unit price set at the till (up or down). Such a line never takes part in 3 for 2.
+    unitPriceOere: oere.min(1).optional(),
   }),
   z.object({
     type: z.literal("free_text"),

@@ -10,6 +10,7 @@ import { SaveBarProvider } from "@/components/admin/shell/save-bar";
 import NewOrdersWatcher from "@/components/admin/new-orders-watcher";
 import { StoreScopeProvider, useStoreScope } from "@/components/admin/shell/store-scope-context";
 import { NewBookingToast, type LatestWebBooking } from "@/components/admin/shell/new-booking-toast";
+import { RequestBanner } from "@/components/admin/shell/request-banner";
 import { TransferToast } from "@/components/admin/shell/transfer-toast";
 import { PopupStack } from "@/components/admin/shell/admin-popup";
 import { COUNTS_REFRESH_EVENT } from "@/lib/transfers/client";
@@ -276,6 +277,8 @@ function AuthedShell({
         <div className="flex h-dvh flex-col overflow-hidden bg-[#F5F6F4] font-body text-[#15211B]">
           <ToastProvider>
             <Topbar email={email} counts={navCounts} transfers={transferNotices} onMenu={() => setSidebarOpen((v) => !v)} onLogout={onLogout} />
+
+            <RequestBanner notices={transferNotices} pathname={pathname} />
 
             <div className="relative flex min-h-0 flex-1">
               {/* Navigation i gang: 2 px streg øverst i indholdskolonnen, absolut placeret.

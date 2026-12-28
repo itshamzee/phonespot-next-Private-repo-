@@ -1,6 +1,6 @@
 import { createServerClient } from "@/lib/supabase/client";
 import { type ScopeSlug, type ScopedStaff } from "@/lib/auth/store-scope";
-import { COUNT_STORE_SLUGS, STOCK_VIEW_SLUGS, canSeeCost, searchTokens, stockColumn, type ItemType, type OverviewResult, type OverviewRow } from "./rules";
+import { COUNT_STORE_SLUGS, STOCK_VIEW_SLUGS, canSeeCost, isFillerQty, searchTokens, stockColumn, type ItemType, type OverviewResult, type OverviewRow } from "./rules";
 
 export * from "./rules";
 
@@ -18,7 +18,9 @@ export function mapOverviewRow(r: Raw): OverviewRow {
   const qty = {} as Record<ScopeSlug, number>;
   const min = {} as Record<ScopeSlug, number | null>;
   for (const slug of STOCK_VIEW_SLUGS) {
-    qty[slug] = num(r[stockColumn("qty", slug)]) ?? 0;
+    // Et fyldtal (9999) er ikke et antal, nogen har talt.
+    const n = num(r[stockColumn("qty", slug)]) ?? 0;
+    qty[slug] = isFillerQty(n) ? 0 : n;
     min[slug] = num(r[stockColumn("min", slug)]);
   }
   return {
@@ -34,7 +36,7 @@ export function mapOverviewRow(r: Raw): OverviewRow {
     costPrice: num(r.cost_price),
     price: num(r.price),
     priceMax: num(r.price_max),
-    // Reservedele tælles op pr. butik; "altid på lager" gælder kun webshoppens tilbehør.
+    // Gælder kun webshoppens tilbehør; butikkernes antal vises altid, som de er talt.
     alwaysInStock: r.always_in_stock === true && r.item_type !== "reservedel",
     qty,
     min,

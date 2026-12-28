@@ -177,7 +177,7 @@ export function InboxScreen() {
   );
 
   return (
-    <div className="-m-4 flex h-[calc(100dvh-3.5rem)] flex-col overflow-hidden bg-[#F5F6F4] text-[#15211B] sm:-mx-6 sm:-my-6 lg:-mx-8 lg:-my-7">
+    <div className="-m-4 flex h-[calc(100dvh-3.5rem-var(--banner-h,0px))] flex-col overflow-hidden bg-[#F5F6F4] text-[#15211B] sm:-mx-6 sm:-my-6 lg:-mx-8 lg:-my-7">
       <h1 className="sr-only">Kundecenter</h1>
       <div className="grid min-h-0 flex-1 grid-cols-1 min-[900px]:grid-cols-[204px_320px_minmax(0,1fr)] min-[1240px]:grid-cols-[204px_340px_minmax(0,1fr)_296px]">
         <div className="hidden min-h-0 flex-col overflow-y-auto border-r border-[#E2E5E0] bg-[#F5F6F4] min-[900px]:flex">

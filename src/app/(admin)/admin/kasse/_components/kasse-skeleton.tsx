@@ -11,7 +11,7 @@ export function KasseSkeleton() {
       data-skeleton
       aria-busy="true"
       aria-label="Indlæser kassen"
-      className="-m-4 flex min-h-[calc(100dvh-3.5rem)] flex-col bg-[#F5F6F4] sm:-m-5 lg:-m-8 lg:h-[calc(100dvh-3.5rem)]"
+      className="-m-4 flex min-h-[calc(100dvh-3.5rem-var(--banner-h,0px))] flex-col bg-[#F5F6F4] sm:-m-5 lg:-m-8 lg:h-[calc(100dvh-3.5rem-var(--banner-h,0px))]"
     >
       <div className="flex min-h-14 items-center gap-5 border-b border-[#E2E5E0] bg-white px-5 py-2">
         <Skeleton className="h-9 w-44 rounded-lg" />

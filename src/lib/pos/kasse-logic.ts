@@ -33,6 +33,8 @@ export type CartLine =
       needsIdentifier?: boolean;
       /** No purchase document (indkøbsbilag) on file: warned about, never blocks the sale. */
       missingPurchaseDocument?: boolean;
+      /** The unit's own price, set when the cashier changed the price on this line. */
+      listPrice?: number;
     }
   | {
       key: string;
@@ -44,6 +46,8 @@ export type CartLine =
       repairTicketItemId?: string;
       /** Lagersalgsvare (udsalg "Ja", not glass): takes part in 3 for 2. The server re-checks it. */
       lagersalg?: boolean;
+      /** The product's own price, set when the cashier changed the price on this line. */
+      listPrice?: number;
     }
   | { key: string; type: "free_text"; name: string; price: number; quantity: number }
   | { key: string; type: "deposit"; ticketId: string; ticketNumber: string; name: string; price: number }
@@ -96,7 +100,10 @@ export function mergeSkuLine(
   if (existing) {
     return lines.map((l) =>
       l === existing && l.type === "sku_product"
-        ? { ...l, quantity: l.quantity + 1, price: sku.priceOere, lagersalg: sku.lagersalg }
+        ? l.listPrice != null
+          ? // A price set by hand stays; only the product's own price is refreshed.
+            { ...l, quantity: l.quantity + 1, listPrice: sku.priceOere, lagersalg: sku.lagersalg }
+          : { ...l, quantity: l.quantity + 1, price: sku.priceOere, lagersalg: sku.lagersalg }
         : l,
     );
   }
@@ -114,6 +121,23 @@ export function lineTotal(l: CartLine): number {
     default:
       return l.price;
   }
+}
+
+/**
+ * May the cashier change the price on this line? Everything except deposits and goods from a
+ * repair case (their price is agreed, and changed, on the case).
+ */
+export function canChangePrice(l: CartLine): boolean {
+  if (l.type === "deposit") return false;
+  return !((l.type === "device" || l.type === "sku_product") && l.repairTicketItemId);
+}
+
+/** New unit price on a line. Goods remember their own price; setting that price again clears the change. */
+export function withPrice(l: CartLine, oere: number): CartLine {
+  if (!canChangePrice(l) || oere <= 0) return l;
+  if (l.type !== "device" && l.type !== "sku_product") return { ...l, price: oere };
+  const list = l.listPrice ?? l.price;
+  return { ...l, price: oere, listPrice: oere === list ? undefined : list };
 }
 
 export function lineIsLocked(l: CartLine): boolean {
@@ -143,7 +167,8 @@ export function bundleForLines(lines: CartLine[]): ThreeForTwoResult {
       key: l.key,
       unitPriceOere: l.price,
       quantity: l.quantity,
-      lagersalg: l.lagersalg === true && !l.repairTicketItemId,
+      // A price set by hand is the final price: no 3 for 2 on top (same rule on the server).
+      lagersalg: l.lagersalg === true && !l.repairTicketItemId && l.listPrice == null,
     });
   }
   return threeForTwo(input);
@@ -258,6 +283,7 @@ export function toSaleItems(lines: CartLine[], applied: AppliedDepositLine[]): S
             deviceId: l.deviceId,
             ...(l.repairTicketItemId ? { repairTicketItemId: l.repairTicketItemId } : {}),
             ...(l.imei ? { imei: l.imei } : {}),
+            ...(l.listPrice != null ? { unitPriceOere: l.price } : {}),
           },
         ];
       case "sku_product": {
@@ -278,6 +304,7 @@ export function toSaleItems(lines: CartLine[], applied: AppliedDepositLine[]): S
             skuProductId: l.skuProductId,
             quantity: l.quantity,
             ...(l.repairTicketItemId ? { repairTicketItemId: l.repairTicketItemId } : {}),
+            ...(l.listPrice != null ? { unitPriceOere: l.price } : {}),
           },
         ];
       }

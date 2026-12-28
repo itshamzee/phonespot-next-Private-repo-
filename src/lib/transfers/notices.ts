@@ -16,6 +16,9 @@ import { cancelKind, declinedText } from "./wording";
 export type StoreCount = { name: string; count: number };
 export type LatestTransferNotice = { id: string; createdAt: string; title: string };
 
+/** En anmodning, der venter på, at afsenderbutikken sender eller afviser. */
+export type OpenRequest = { id: string; from: string; to: string; summary: string; requestedAt: string };
+
 export type TransferNotices = {
   toSend: number;
   toReceive: number;
@@ -23,11 +26,13 @@ export type TransferNotices = {
   requestFrom: StoreCount[];
   /** Butikker der har sendt noget, som ikke er modtaget. */
   incomingFrom: StoreCount[];
+  /** De anmodninger, der har ventet længst (højst 5); vises fast øverst, til de er besvaret. */
+  requests: OpenRequest[];
   /** Nyeste hændelse, medarbejderen ikke selv har lavet. */
   latest: LatestTransferNotice | null;
 };
 
-export const EMPTY_NOTICES: TransferNotices = { toSend: 0, toReceive: 0, requestFrom: [], incomingFrom: [], latest: null };
+export const EMPTY_NOTICES: TransferNotices = { toSend: 0, toReceive: 0, requestFrom: [], incomingFrom: [], requests: [], latest: null };
 
 /** Afslag vises som besked i højst et døgn. */
 const DECLINED_WINDOW_MS = 24 * 60 * 60_000;
@@ -102,8 +107,30 @@ export async function getTransferNotices(
     toReceive: toReceive.length,
     requestFrom: perStore(toSend, "to_location_id"),
     incomingFrom: perStore(toReceive, "from_location_id"),
+    requests: await openRequests(db, toSend, name),
     latest: await latestNotice(db, events, name),
   };
+}
+
+async function openRequests(
+  db: ReturnType<typeof createServerClient>,
+  toSend: Header[],
+  name: (locationId: string) => string,
+): Promise<OpenRequest[]> {
+  const oldest = [...toSend].sort((a, b) => Date.parse(a.requested_at) - Date.parse(b.requested_at)).slice(0, 5);
+  if (oldest.length === 0) return [];
+  const { data } = await db
+    .from("stock_transfer_lines")
+    .select("transfer_id, description, qty")
+    .in("transfer_id", oldest.map((h) => h.id));
+  const lines = (data ?? []) as { transfer_id: string; description: string; qty: number }[];
+  return oldest.map((h) => ({
+    id: h.id,
+    from: name(h.from_location_id),
+    to: name(h.to_location_id),
+    summary: summarizeLines(lines.filter((l) => l.transfer_id === h.id).map((l) => ({ description: l.description, qty: l.qty, sentQty: 0 }))),
+    requestedAt: h.requested_at,
+  }));
 }
 
 /** Tekst til den nyeste hændelse; et afslag, der i virkeligheden er en fortrydelse, springes over. */

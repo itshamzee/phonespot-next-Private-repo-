@@ -150,6 +150,11 @@ export async function POST(req: NextRequest) {
       }
     }
 
+    // Bruges koden allerede af en anden vare, oprettes varen uden, så importen ikke stopper.
+    const { data: eanUsed } = product.ean
+      ? await supabase.from("sku_products").select("id").or(`ean.eq.${product.ean},barcode.eq.${product.ean}`).limit(1)
+      : { data: null };
+
     const { data: taken } = await supabase.from("sku_products").select("slug").like("slug", `${row.slug}%`);
     const [slug] = uniqueSlugs([row.slug], new Set((taken ?? []).map((r) => r.slug as string).filter(Boolean)));
 
@@ -162,6 +167,7 @@ export async function POST(req: NextRequest) {
         attributes: { ...row.attributes, ...copy.attributes },
         product_number: product.articleNumber,
         barcode: product.articleNumber,
+        ean: product.ean && !eanUsed?.length ? product.ean : null,
         specifications: {
           ...(row.specifications as Record<string, unknown>),
           source_url: product.sourceUrl,

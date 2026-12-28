@@ -12,3 +12,10 @@ export function revealTop(el: HTMLElement | null | undefined, offset = 16) {
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   window.scrollTo({ top: window.scrollY + top - offset, behavior: reduce ? "auto" : "smooth" });
 }
+
+/** I admin er det indholdskolonnen, der scroller, ikke vinduet. Derfor virker revealTop ikke dér. */
+export function scrollInAdmin(el: HTMLElement | null | undefined) {
+  if (!el?.scrollIntoView) return;
+  const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+  el.scrollIntoView({ block: "start", behavior: reduce ? "auto" : "smooth" });
+}

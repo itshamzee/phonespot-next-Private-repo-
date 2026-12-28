@@ -264,7 +264,7 @@ function NewCaseForm({ onReset }: { onReset: () => void }) {
 
   return (
     <div className="flex min-h-full flex-wrap" onKeyDown={onRootKeyDown}>
-      <main className="flex min-w-0 flex-[999_1_640px] flex-col gap-4 px-4 py-6 sm:px-8">
+      <main className="flex min-w-0 flex-[999_1_640px] flex-col gap-4 sm:px-8 sm:py-6">
         <Link href="/admin/reparationer" className="text-sm text-[#1A3D2E] no-underline hover:underline">
           ← Sagsstyring
         </Link>

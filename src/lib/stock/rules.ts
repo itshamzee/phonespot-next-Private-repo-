@@ -29,6 +29,17 @@ export function stockColumn(prefix: "qty" | "min", slug: ScopeSlug): string {
   return `${prefix}_${slug.replaceAll("-", "_")}`;
 }
 
+/**
+ * Fyldtal: gamle "altid på lager"-varer står med 9999 (minus solgte), så de aldrig løb tør.
+ * Alt derunder er et rigtigt antal, også når varen kan bestilles hjem (always_in_stock).
+ * Databasen bruger samme grænse i sku_is_counted (20261228100000).
+ */
+export const FILLER_QTY = 9000;
+
+export function isFillerQty(quantity: number): boolean {
+  return quantity >= FILLER_QTY;
+}
+
 export type ItemType = "serievare" | "reservedel" | "tilbehoer";
 
 export type OverviewRow = {
@@ -45,6 +56,7 @@ export type OverviewRow = {
   costPrice: number | null;
   price: number | null;
   priceMax: number | null;
+  /** Kan bestilles hjem og sælges på webshoppen uden lager. Siger intet om, hvad butikkerne har. */
   alwaysInStock: boolean;
   qty: Record<ScopeSlug, number>;
   min: Record<ScopeSlug, number | null>;
@@ -88,22 +100,21 @@ export function searchTokens(raw: string | null | undefined): string[] {
     .slice(0, 6);
 }
 
-/** Er antallet under butikkens minimumsniveau? (tilbehør/reservedele med min. sat; aldrig for altid-på-lager) */
-export function isLow(row: Pick<OverviewRow, "qty" | "min" | "alwaysInStock">, slug: ScopeSlug): boolean {
+/** Er antallet under butikkens minimumsniveau? (tilbehør/reservedele med min. sat) */
+export function isLow(row: Pick<OverviewRow, "qty" | "min">, slug: ScopeSlug): boolean {
   const min = row.min[slug];
-  if (row.alwaysInStock || min === null || min <= 0) return false;
+  if (min === null || min <= 0) return false;
   return row.qty[slug] < min;
 }
 
 /** Hvor kan "Anmod" tilbyde varer fra? Butikker (ikke min egen) med lager. */
-export function requestSources(row: Pick<OverviewRow, "qty" | "alwaysInStock">, mine: ScopeSlug): ScopeSlug[] {
-  if (row.alwaysInStock) return [];
+export function requestSources(row: Pick<OverviewRow, "qty">, mine: ScopeSlug): ScopeSlug[] {
   // Den gamle Vejle-profil er afløst af Kontor og Gågade og kan ikke sende varer.
   return STOCK_VIEW_SLUGS.filter((s) => s !== mine && s !== "vejle" && row.qty[s] > 0);
 }
 
 /** Vis Anmod-knappen når en anden butik har lager — også selv om min butik har noget i forvejen. */
-export function canRequestRow(row: Pick<OverviewRow, "qty" | "alwaysInStock">, mine: ScopeSlug | null): boolean {
+export function canRequestRow(row: Pick<OverviewRow, "qty">, mine: ScopeSlug | null): boolean {
   if (!mine) return false;
   return requestSources(row, mine).length > 0;
 }

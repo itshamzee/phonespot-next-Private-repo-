@@ -55,6 +55,7 @@ export function toRpcItems(items: SaleItem[]) {
           ...(i.repairTicketItemId ? { repair_ticket_item_id: i.repairTicketItemId } : {}),
           // IMEI or serial number from the till, only for a unit without one on file.
           ...(i.imei ? { imei: i.imei } : {}),
+          ...(i.unitPriceOere ? { unit_price_oere: i.unitPriceOere } : {}),
         };
       case "sku_product":
         return {
@@ -63,6 +64,7 @@ export function toRpcItems(items: SaleItem[]) {
           quantity: i.quantity,
           ...(i.repairTicketItemId ? { repair_ticket_item_id: i.repairTicketItemId } : {}),
           ...(i.bundleDiscountOere ? { bundle_discount_oere: i.bundleDiscountOere } : {}),
+          ...(i.unitPriceOere ? { unit_price_oere: i.unitPriceOere } : {}),
         };
       case "free_text":
         return {
@@ -137,7 +139,8 @@ async function bundleContext(items: SaleItem[]): Promise<BundleContext> {
       key: String(i),
       unitPriceOere: price,
       quantity: item.quantity,
-      lagersalg: !!row && isLagersalg(row) && !item.repairTicketItemId,
+      // A price set by hand at the till is the final price: no 3 for 2 on top.
+      lagersalg: !!row && isLagersalg(row) && !item.repairTicketItemId && !item.unitPriceOere,
     });
   });
   const result = threeForTwo(lines);
@@ -169,7 +172,7 @@ async function assertBundle(items: SaleItem[]): Promise<void> {
   items.forEach((item, i) => {
     if (item.type !== "sku_product") return;
     const sent = item.bundleDiscountOere ?? 0;
-    if (sent !== 0 && (item.repairTicketItemId || sent !== unit[i] * item.quantity)) throw bundleMismatch();
+    if (sent !== 0 && (item.repairTicketItemId || item.unitPriceOere || sent !== unit[i] * item.quantity)) throw bundleMismatch();
     want.set(item.skuProductId, (want.get(item.skuProductId) ?? 0) + (expected[i] ?? 0));
     got.set(item.skuProductId, (got.get(item.skuProductId) ?? 0) + sent);
   });

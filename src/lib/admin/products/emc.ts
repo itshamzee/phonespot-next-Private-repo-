@@ -12,6 +12,8 @@ import { decodeEntities, guessAttributes, matchModels, SPEC_LABEL_KEYS, type Sup
 
 export interface EmcProduct extends SupplierProduct {
   sourceUrl: string;
+  /** Stregkoden på æsken, så varen kan scannes i kassen og ved optælling. */
+  ean: string | null;
 }
 
 const HOSTS = new Set(["euromobilecompany.com", "www.euromobilecompany.com"]);
@@ -107,8 +109,24 @@ export function parseEmcProduct(html: string, sourceUrl: string): EmcProduct {
     priceEur: null,
     advisedPriceEur: price(specs.advised_price),
     guess: guessAttributes(title, specs),
+    ean: parseEmcEan(html),
     sourceUrl,
   };
+}
+
+/** Gyldigt GTIN-8/12/13/14 (kontrolciffer). */
+export function isGtin(code: string): boolean {
+  if (!/^(\d{8}|\d{12,14})$/.test(code)) return false;
+  const d = code.padStart(14, "0").split("").map(Number);
+  const sum = d.slice(0, 13).reduce((n, v, i) => n + v * (i % 2 ? 1 : 3), 0);
+  return (10 - (sum % 10)) % 10 === d[13];
+}
+
+/** Stregkoden på æsken står kun i sidens nøgleord. Er der flere mulige, vælger vi ingen. */
+export function parseEmcEan(html: string): string | null {
+  const keywords = html.match(/<meta[^>]*name="keywords"[^>]*content="([^"]*)"/i)?.[1] ?? "";
+  const codes = new Set(keywords.split(",").map((s) => s.trim()).filter(isGtin));
+  return codes.size === 1 ? [...codes][0] : null;
 }
 
 export function parseEmcListing(html: string): { productUrls: string[]; total: number; pages: number } {

@@ -25,6 +25,7 @@ import { ArchiveBookingButton } from "@/components/admin/overview/archive-bookin
 import { MeldKlarDialog } from "@/components/admin/repairs/meld-klar-dialog";
 import { SidePanel } from "@/components/admin/repairs/side-panel";
 import { Skeleton } from "@/components/admin/ui/skeleton";
+import { usePhone } from "@/components/admin/ui/use-phone";
 
 type ListResponse = {
   rows: CaseRow[];
@@ -34,7 +35,9 @@ type ListResponse = {
   pageSize: number;
 };
 
-const COLS = "grid grid-cols-[104px_minmax(0,1fr)_minmax(0,170px)_88px_96px] gap-3";
+// Smal plads (telefon): hver sag er et lille kort i to kolonner. Bred plads: tabelrække.
+const COLS = "@min-[620px]:grid-cols-[104px_minmax(0,1fr)_minmax(0,170px)_88px_96px] @min-[620px]:gap-3";
+const ROW = `grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1 ${COLS}`;
 const EMPTY_COUNTS: CaseCounts = { igang: 0, klar: 0, afventer: 0, web: 0, alle: 0 };
 
 export default function CaseListPage() {
@@ -51,6 +54,7 @@ export default function CaseListPage() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [meldKlarId, setMeldKlarId] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const phone = usePhone();
   const listRef = useRef<HTMLDivElement>(null);
   // Fanen vælges automatisk én gang: fra ?fane= i adressen, ellers "Nye fra web" hvis der er nye.
   const tabSettled = useRef(false);
@@ -154,9 +158,9 @@ export default function CaseListPage() {
 
   return (
     <div className="flex min-h-full flex-col lg:flex-row">
-      <div className="flex min-w-0 flex-1 flex-col gap-5 px-4 py-6 sm:px-8 sm:py-7">
+      <div className="flex min-w-0 flex-1 flex-col gap-4 sm:gap-5 sm:px-8 sm:py-7">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="m-0 text-[32px] font-bold tracking-[-0.02em] text-[#15211B]">Sagsstyring</h1>
+          <h1 className="m-0 text-[26px] font-bold tracking-[-0.02em] text-[#15211B] sm:text-[32px]">Sagsstyring</h1>
           <div className="flex gap-2.5">
             <BtnLink href="/admin/reparationer/ny" variant="primary" className="!h-[42px] !px-[18px] !text-[15px]">
               Ny sag
@@ -176,19 +180,19 @@ export default function CaseListPage() {
           </div>
         )}
 
-        <section className="flex flex-col gap-4 rounded-xl border border-[#E2E5E0] bg-white px-5 py-[18px]">
-          <label className="flex h-10 items-center rounded-lg border border-[#C9D0C7] px-3 focus-within:border-[#2F8F55]">
+        <section className="flex flex-col gap-4 rounded-xl border border-[#E2E5E0] bg-white px-3 py-3 sm:px-5 sm:py-[18px]">
+          <label className="flex h-11 items-center sm:h-10 rounded-lg border border-[#C9D0C7] px-3 focus-within:border-[#2F8F55]">
             <input
               type="search"
               aria-label="Søg i sager"
-              placeholder="Søg på navn, telefon, sagsnummer, beskrivelse, IMEI"
+              placeholder="Søg navn, telefon, sagsnr., IMEI"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               className="flex-1 border-0 bg-transparent text-sm outline-none"
             />
           </label>
 
-          <div role="tablist" aria-label="Sagsfaner" onKeyDown={onTabKey} className="flex flex-wrap gap-1.5 border-b border-[#E2E5E0]">
+          <div role="tablist" aria-label="Sagsfaner" onKeyDown={onTabKey} className="-mx-3 flex gap-1.5 overflow-x-auto border-b border-[#E2E5E0] px-3 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
             {CASE_TABS.map((t) => {
               const active = t.id === tab;
               return (
@@ -201,7 +205,7 @@ export default function CaseListPage() {
                   aria-controls="sager-panel"
                   tabIndex={active ? 0 : -1}
                   onClick={() => changeTab(t.id)}
-                  className={`relative -mb-px h-10 bg-transparent px-3.5 text-sm motion-safe:transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2F8F55] ${
+                  className={`relative h-11 shrink-0 whitespace-nowrap bg-transparent sm:-mb-px sm:h-10 px-3.5 text-sm motion-safe:transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2F8F55] ${
                     active ? "font-semibold text-[#1A3D2E]" : "text-[#3D4842] hover:text-[#1A3D2E]"
                   }`}
                 >
@@ -219,7 +223,7 @@ export default function CaseListPage() {
             })}
           </div>
 
-          <div id="sager-panel" role="tabpanel" aria-labelledby={`tab-${tab}`} aria-busy={loading} className="m-busy overflow-x-auto">
+          <div id="sager-panel" role="tabpanel" aria-labelledby={`tab-${tab}`} aria-busy={loading} className="m-busy @container">
             {error ? (
               <div role="alert" className="flex items-center justify-between gap-3 rounded-lg bg-[#FDECEC] p-3 text-sm text-[#B42318]">
                 <span>{error}</span>
@@ -234,8 +238,8 @@ export default function CaseListPage() {
                 {debounced.trim() ? `Ingen sager matcher "${debounced.trim()}" i denne fane.` : "Ingen sager i denne fane."}
               </p>
             ) : (
-              <div ref={listRef} role="grid" aria-label="Sager" className="min-w-[620px] text-sm">
-                <div role="row" className={`${COLS} px-2 pb-2 text-[13px] font-semibold text-[#5E6A63]`}>
+              <div ref={listRef} role="grid" aria-label="Sager" className="text-sm">
+                <div role="row" className={`hidden @min-[620px]:grid ${COLS} px-2 pb-2 text-[13px] font-semibold text-[#5E6A63]`}>
                   <span role="columnheader">#</span>
                   <span role="columnheader">Opgave</span>
                   <span role="columnheader">Kunde</span>
@@ -260,12 +264,16 @@ export default function CaseListPage() {
                           data-archive-row
                           aria-selected={isSel}
                           tabIndex={isSel || (!selectedId && row.id === ids[0]) ? 0 : -1}
-                          onClick={() => select(row.id)}
-                          className={`${COLS} m-busy cursor-pointer items-center border-b border-[#EEF0EC] px-2 py-3 outline-none motion-safe:transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#2F8F55] ${
+                          onClick={() => {
+                            // På telefonen åbnes sagen direkte; sidepanelet ville bare være et ekstra tryk.
+                            if (phone) router.push(`/admin/reparationer/${row.id}`);
+                            else select(row.id);
+                          }}
+                          className={`${ROW} m-busy cursor-pointer items-center border-b border-[#EEF0EC] px-1 py-3.5 active:bg-[#F1F8F3] @min-[620px]:px-2 @min-[620px]:py-3 outline-none motion-safe:transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#2F8F55] ${
                             isSel ? "bg-[#F1F8F3]" : "hover:bg-[#FAFBF9]"
                           }`}
                         >
-                          <span role="gridcell">
+                          <span role="gridcell" className="order-1 @min-[620px]:order-none">
                             <Link
                               href={`/admin/reparationer/${row.id}`}
                               onClick={(e) => e.stopPropagation()}
@@ -274,7 +282,7 @@ export default function CaseListPage() {
                               {row.label}
                             </Link>
                           </span>
-                          <span role="gridcell" className="min-w-0">
+                          <span role="gridcell" className="order-3 col-span-2 min-w-0 text-[16px] font-semibold leading-snug @min-[620px]:order-none @min-[620px]:col-span-1 @min-[620px]:text-sm @min-[620px]:font-normal">
                             {row.title}
                             {row.group_with && row.group_with.length > 0 && (
                               <span className="block text-xs text-[#5E6A63]" data-testid="group-with">
@@ -300,14 +308,14 @@ export default function CaseListPage() {
                               </span>
                             )}
                           </span>
-                          <span role="gridcell" className="min-w-0 truncate">
+                          <span role="gridcell" className="order-4 min-w-0 truncate text-[#3D4842] @min-[620px]:order-none @min-[620px]:text-inherit">
                             {row.customer_name}
                             {row.customer_phone && ` · ${formatPhone(row.customer_phone)}`}
                           </span>
-                          <span role="gridcell" className="tabular-nums">
+                          <span role="gridcell" className="order-2 text-right tabular-nums @min-[620px]:order-none @min-[620px]:text-left">
                             {pickupCell(row, group.key)}
                           </span>
-                          <span role="gridcell">
+                          <span role="gridcell" className="order-5 @min-[620px]:order-none">
                             {closed ? null : row.is_web_booking ? (
                               <span className="flex flex-col gap-1.5">
                                 <BtnLink href={`/admin/reparationer/${row.id}`} size="sm" className="w-full" onClick={(e) => e.stopPropagation()}>
@@ -408,9 +416,9 @@ export default function CaseListPage() {
 /** Første indlæsning: rækker i listens egne mål, så panelet ikke står tomt. */
 function CaseListSkeleton() {
   return (
-    <div data-skeleton aria-label="Henter sager" className="min-w-[620px]">
+    <div data-skeleton aria-label="Henter sager">
       <span className="sr-only">Henter sager...</span>
-      <div className={`${COLS} px-2 pb-2`}>
+      <div className={`hidden @min-[620px]:grid ${COLS} px-2 pb-2`}>
         <Skeleton className="h-3.5 w-6 rounded" />
         <Skeleton className="h-3.5 w-16 rounded" />
         <Skeleton className="h-3.5 w-12 rounded" />
@@ -419,7 +427,7 @@ function CaseListSkeleton() {
       </div>
       <Skeleton className="h-8 w-full" />
       {[0, 1, 2, 3, 4, 5].map((i) => (
-        <div key={i} className={`${COLS} items-center border-b border-[#EEF0EC] px-2 py-3`}>
+        <div key={i} className={`${ROW} items-center border-b border-[#EEF0EC] px-2 py-3`}>
           <Skeleton className="h-4 w-20 rounded-md" />
           <Skeleton className="h-4 w-4/5 rounded-md" />
           <Skeleton className="h-4 w-3/4 rounded-md" />

@@ -17,7 +17,7 @@ const variants: Record<BtnVariant, string> = {
 };
 
 export function btnClass(variant: BtnVariant = "secondary", size: "md" | "sm" = "md", extra = ""): string {
-  return `${base} ${variants[variant]} ${size === "md" ? "h-10 px-3.5" : "h-[34px] px-3"} ${extra}`;
+  return `${base} ${variants[variant]} ${size === "md" ? "h-11 px-3.5 sm:h-10" : "h-10 px-3 sm:h-[34px]"} ${extra}`;
 }
 
 export function Btn({
@@ -53,7 +53,7 @@ export function BtnLink({
 
 export function Card({ title, aside, children, id }: { title?: string; aside?: ReactNode; children: ReactNode; id?: string }) {
   return (
-    <section id={id} className="rounded-xl border border-[#E2E5E0] bg-white px-5 py-[18px]">
+    <section id={id} className="rounded-xl border border-[#E2E5E0] bg-white px-4 py-4 sm:px-5 sm:py-[18px]">
       {(title || aside) && (
         <div className="mb-3 flex items-center justify-between gap-3">
           {title && <h2 className="m-0 text-[17px] font-semibold text-[#15211B]">{title}</h2>}
@@ -67,7 +67,10 @@ export function Card({ title, aside, children, id }: { title?: string; aside?: R
 
 export function Dl({ rows, labelWidth = "150px" }: { rows: [string, ReactNode][]; labelWidth?: string }) {
   return (
-    <dl className="m-0 grid gap-y-2 text-sm" style={{ gridTemplateColumns: `${labelWidth} 1fr` }}>
+    <dl
+      className="m-0 grid grid-cols-[104px_minmax(0,1fr)] gap-x-2 gap-y-2.5 text-[15px] sm:grid-cols-[var(--label)_minmax(0,1fr)] sm:gap-x-0 sm:gap-y-2 sm:text-sm"
+      style={{ "--label": labelWidth } as React.CSSProperties}
+    >
       {rows.map(([k, v]) => (
         <div key={k} className="contents">
           <dt className="text-[#5E6A63]">{k}</dt>

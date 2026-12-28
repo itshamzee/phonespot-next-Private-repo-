@@ -27,6 +27,7 @@ import {
   terminalBodyExtras,
   toSaleItems,
   usesCardTerminal,
+  withPrice,
   type CartLine,
   type CaseContext,
   type PaymentChoice,
@@ -50,6 +51,7 @@ import {
   type CustomerPick,
   type DoneSale,
 } from "./dialogs";
+import { scrollInAdmin } from "@/lib/reveal";
 import { clock, fmt, fmtKr } from "./format";
 import { newPaymentLine, paymentLinesToInput } from "./payment-lines";
 
@@ -81,6 +83,9 @@ type LookupSku = {
   sale_price: number | null;
   category: string | null;
   lagersalg: boolean;
+  barcode?: string | null;
+  /** Antal i butikken; null når den ikke er talt op her. */
+  in_store?: number | null;
 };
 type Lookup = { devices: LookupDevice[]; skuProducts: LookupSku[] };
 
@@ -136,7 +141,7 @@ const CHIP_QUICK = "__quick";
 const CHIP_DEVICES = "__devices";
 
 const tileClass =
-  "m-press flex h-[108px] flex-col justify-between rounded-xl border border-[#E2E5E0] bg-white p-3.5 text-left transition-colors hover:border-[#1A3D2E]/40 hover:bg-[#FBFCFB] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#1A3D2E]";
+  "m-press flex min-h-[108px] flex-col justify-between rounded-xl border border-[#E2E5E0] bg-white p-3.5 text-left transition-colors hover:border-[#1A3D2E]/40 hover:bg-[#FBFCFB] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#1A3D2E]";
 
 function effectiveSkuPrice(s: { selling_price: number; sale_price: number | null }) {
   return s.sale_price != null && s.sale_price < s.selling_price ? s.sale_price : s.selling_price;
@@ -518,7 +523,7 @@ export function KasseScreen() {
   }
 
   function setPrice(key: string, oere: number) {
-    setLines((prev) => prev.map((l) => (l.key === key && l.type === "repair_service" ? { ...l, price: oere } : l)));
+    setLines((prev) => prev.map((l) => (l.key === key ? withPrice(l, oere) : l)));
   }
 
   /* ----- Scan / search ----- */
@@ -829,7 +834,7 @@ export function KasseScreen() {
   const showResults = !!caseHit || !!caseHitError || (lookup && (lookup.devices.length > 0 || lookup.skuProducts.length > 0));
 
   return (
-    <div className="-m-4 flex min-h-[calc(100dvh-3.5rem)] flex-col bg-[#F5F6F4] text-[#15211B] sm:-m-5 lg:-m-8 lg:h-[calc(100dvh-3.5rem)]">
+    <div className="-m-4 flex min-h-[calc(100dvh-3.5rem-var(--banner-h,0px))] flex-col bg-[#F5F6F4] text-[#15211B] sm:-m-5 lg:-m-8 lg:h-[calc(100dvh-3.5rem-var(--banner-h,0px))]">
       {/* Header */}
       <header className="flex min-h-14 flex-wrap items-center gap-x-5 gap-y-2 border-b border-[#E2E5E0] bg-white px-5 py-2">
         <span className="flex h-9 items-center gap-2 rounded-lg border border-[#E2E5E0] bg-[#F5F6F4] px-3 text-sm font-semibold">
@@ -864,7 +869,7 @@ export function KasseScreen() {
           )}
         </span>
         {openSession && (
-          <span className="text-[13px] text-[#5E6A63]">
+          <span className="hidden sm:inline text-[13px] text-[#5E6A63]">
             Åbnet {clock(openSession.openedAt)}
             {openSession.openedByName ? ` af ${openSession.openedByName}` : ""} · startbeholdning {fmtKr(openSession.openingFloat)}
           </span>
@@ -920,7 +925,7 @@ export function KasseScreen() {
         <div className="flex flex-1 items-center justify-center p-6 text-sm text-[#5E6A63]">Der er ingen kasse på denne butik.</div>
       ) : (
         <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
-          <main className="flex min-w-0 flex-1 flex-col gap-4 overflow-y-auto p-5">
+          <main className="flex min-w-0 flex-none flex-col gap-4 p-4 lg:flex-1 lg:overflow-y-auto lg:p-5">
             {/* Scan / search */}
             <div className="relative">
               <label className="flex h-12 items-center gap-2 rounded-[10px] border-2 border-[#1A3D2E] bg-white px-3.5">
@@ -1010,9 +1015,11 @@ export function KasseScreen() {
                       className="m-row-in flex w-full items-center justify-between gap-3 border-b border-[#EEF0EC] px-4 py-3 text-left text-sm hover:bg-[#F5F6F4]"
                       onClick={() => addSku({ id: s.id, title: s.title, priceOere: effectiveSkuPrice(s), lagersalg: s.lagersalg === true })}
                     >
-                      <span>
+                      <span className="min-w-0">
                         <b>{s.title}</b>
-                        {s.ean && <span className="block text-[#5E6A63]">{s.ean}</span>}
+                        <span className="block text-[#5E6A63]">
+                          {[s.in_store != null ? `${s.in_store} i butikken` : "Ikke talt op her", s.barcode || s.ean].filter(Boolean).join(" · ")}
+                        </span>
                       </span>
                       <span className="tabular-nums">{fmt(effectiveSkuPrice(s))}</span>
                     </button>
@@ -1022,10 +1029,10 @@ export function KasseScreen() {
             </div>
 
             {/* Category chips */}
-            <div role="tablist" aria-label="Kategorier" className="flex flex-wrap gap-2">
+            <div role="tablist" aria-label="Kategorier" className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
               {[
                 { id: CHIP_QUICK, label: "Hurtigvalg" },
-                ...categories.map((c) => ({ id: c.name, label: c.name })),
+                ...categories.map((c) => ({ id: c.name, label: c.label })),
                 { id: CHIP_DEVICES, label: "Enheder" },
               ].map((c) => (
                 <button
@@ -1034,7 +1041,7 @@ export function KasseScreen() {
                   role="tab"
                   aria-selected={chip === c.id}
                   onClick={() => setChip(c.id)}
-                  className={`m-press m-tap h-[38px] rounded-full px-4 text-sm ${
+                  className={`m-press m-tap h-[42px] shrink-0 whitespace-nowrap rounded-full sm:h-[38px] px-4 text-sm ${
                     chip === c.id ? "bg-[#1A3D2E] font-semibold text-white" : "border border-[#C9D0C7] bg-white hover:bg-[#FBFCFB]"
                   }`}
                 >
@@ -1044,7 +1051,7 @@ export function KasseScreen() {
             </div>
 
             {/* Tiles */}
-            <div className="grid grid-cols-[repeat(auto-fill,minmax(170px,1fr))] gap-3">
+            <div className="grid grid-cols-2 sm:grid-cols-[repeat(auto-fill,minmax(170px,1fr))] gap-3">
               {chip === CHIP_QUICK && (
                 <>
                   <button
@@ -1131,6 +1138,18 @@ export function KasseScreen() {
               <p className="text-sm text-[#5E6A63]">Ingen varer på lager i denne kategori.</p>
             )}
           </main>
+
+          {/* Telefon: kurven ligger under varerne, så beløbet står fast nederst og hopper ned til den. */}
+          {lines.length > 0 && (
+            <button
+              type="button"
+              onClick={() => scrollInAdmin(document.getElementById("kurv"))}
+              className="sticky -bottom-4 z-10 flex h-14 w-full shrink-0 items-center justify-between bg-[#1A3D2E] px-5 text-[15px] font-semibold text-white lg:hidden"
+            >
+              <span>Gå til kurv ({lines.reduce((n, l) => n + ("quantity" in l ? l.quantity : 1), 0)})</span>
+              <span className="tabular-nums">{fmtKr(totals.total)}</span>
+            </button>
+          )}
 
           <CartPanel
             lines={lines}

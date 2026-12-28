@@ -468,3 +468,14 @@ main[data-page-enter] {
     scale: none;
   }
 }
+
+/* Admin: bjælken "X beder om varer" (request-banner.tsx) fylder øverst. Sider, der fylder hele
+   skærmen (kasse, indbakke), trækker dens højde fra, så bunden ikke skubbes ud. */
+body:has([data-request-banner]) {
+  --banner-h: 76px;
+}
+@media (min-width: 640px) {
+  body:has([data-request-banner]) {
+    --banner-h: 60px;
+  }
+}

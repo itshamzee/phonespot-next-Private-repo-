@@ -247,7 +247,7 @@ function Left({
         <li>Varer, der er på vej mellem to butikker.</li>
         <li>Enheder, der ikke er sat til salg endnu, og enheder, der sendes direkte fra leverandøren.</li>
         {excluded.alwaysInStockUnits > 0 && (
-          <li>Varer, der står som altid på lager. Deres antal er ikke et rigtigt tal ({plural(excluded.alwaysInStockRows, "vare", "varer")}).</li>
+          <li>Gamle varer med et opdigtet antal (9999), som aldrig er talt op ({plural(excluded.alwaysInStockRows, "vare", "varer")}).</li>
         )}
         {excluded.archivedUnits > 0 && <li>Udgået tilbehør: {int(excluded.archivedUnits)} stk.</li>}
         {other.map((l) => (

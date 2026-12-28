@@ -95,6 +95,17 @@ describe("sammendrag", () => {
     expect(s.excluded).toEqual({ alwaysInStockRows: 1, alwaysInStockUnits: 9999, archivedRows: 1, archivedUnits: 4 });
   });
 
+  it("tæller en optalt vare med, selv om den kan bestilles hjem (Esbjerg 28/12)", () => {
+    const s = snapshot();
+    const p = s.products.find((x) => x.title === "Fyldtal")!;
+    p.cost_price = 1500;
+    s.stock.find((x) => x.productId === p.id)!.quantity = 6;
+    const l = buildSummary(s, { isOwner: true, slugs: COUNT_STORE_SLUGS, otherSlugs: ["vejle", "webshop"] }).locations.find((x) => x.slug === "slagelse")!;
+    expect(l.accessories).toEqual({ units: 16, products: 4 });
+    expect(l.excluded.alwaysInStockUnits).toBe(0);
+    expect(l.costValueOere).toBe(3 * 1000 + 1 * 20000 + 6 * 1500);
+  });
+
   it("regner kun værdi med varer der har kostpris, og tæller resten som manglende", () => {
     const s = slagelse();
     expect(s.costValueOere).toBe(3 * 1000 + 1 * 20000);

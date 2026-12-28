@@ -1,7 +1,7 @@
 import { readFileSync } from "fs";
 import { join } from "path";
 import { describe, expect, it } from "vitest";
-import { danishCopy, isEmcUrl, listingPageUrl, packSize, parseEmcListing, parseEmcProduct, suggestedPriceOere } from "../emc";
+import { danishCopy, isEmcUrl, listingPageUrl, packSize, parseEmcEan, parseEmcListing, parseEmcProduct, suggestedPriceOere } from "../emc";
 
 const html = readFileSync(join(__dirname, "fixtures/emc-product.html"), "utf8");
 const url = "https://euromobilecompany.com/en/accessories/cases-and-covers/rixus-snapgrip-360-case-for-apple-iphone-17-pro-18-pro-deep-purple-39171";
@@ -54,6 +54,18 @@ describe("parseEmcProduct, billeder", () => {
       `${base}/akeneo/d019f13955-a00002633-rixus-case-1024x1024.jpg`,
       `${base}/akeneo/7e0fb9eb55-a00002633-1_rixus-case-1024x1024.jpg`,
     ]);
+  });
+});
+
+describe("parseEmcEan", () => {
+  const page = (keywords: string) => `<meta name="keywords" content="${keywords}">`;
+  it("læser stregkoden blandt nøgleordene", () => {
+    expect(parseEmcEan(page("RIX02647, 8721258106147, Rixus"))).toBe("8721258106147");
+  });
+  it("vælger ingen ved forkert kontrolciffer, flere koder eller intet", () => {
+    expect(parseEmcEan(page("RIX02647, 8721258106148"))).toBeNull();
+    expect(parseEmcEan(page("8721258106147, 8721258107076"))).toBeNull();
+    expect(parseEmcEan("<html></html>")).toBeNull();
   });
 });
 
