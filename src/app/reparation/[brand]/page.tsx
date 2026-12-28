@@ -27,7 +27,8 @@ import styles from "@/components/repair/repair.module.css";
 import { localServiceKeyForBrand } from "@/lib/local-service-pages";
 import { getPcBrand } from "@/lib/repairs/pc-catalog";
 import { pcHubHeading, pcHubMeta } from "@/lib/repairs/pc-hub-content";
-import { PcSeriesList } from "@/components/repair/pc-series-list";
+import { PcSeriesList, pcBookingHref } from "@/components/repair/pc-series-list";
+import { PC_PHOTOS, PcFacts, PcHero, PcJump, PcSplit } from "@/components/repair/pc-sections";
 
 export const revalidate = 3600;
 
@@ -122,19 +123,50 @@ export default async function BrandPage({ params }: Props) {
       <JsonLd data={faqJsonLd(content.faqs)} />
       <div className={styles.container}>
         <Breadcrumb trail={[{ name: "Reparation", href: "/reparation" }, { name: brand.name }]} />
-        <header className={styles.header}>
-          <span className={styles.eyebrow}>Reparation · {brand.name}</span>
-          <h1>{pcHubHeading(brand.slug) ?? `${content.label}-reparation i ${storeTowns()}.`}</h1>
-          <p className={hub.answer}>{content.answer(fromPrice ? formatKr(fromPrice) : null)}</p>
-          <div className={hub.body}>
-            {content.body.map((p) => (
-              <p key={p}>{p}</p>
-            ))}
-          </div>
-        </header>
+        {pcBrand ? (
+          <>
+            <PcHero
+              title={pcHubHeading(brand.slug) ?? `${content.label}-reparation i ${storeTowns()}.`}
+              lead={content.answer(null)}
+              photo={pcBrand.slug === "stationaer-pc" ? PC_PHOTOS.desktop : PC_PHOTOS.keyboard}
+              primary={{ href: pcBookingHref(pcBrand.slug), label: `Book tid til ${pcBrand.label}` }}
+              secondary={{ href: "#find-din-model", label: "Vælg din serie" }}
+            />
+            <PcFacts towns={storeTowns()} />
+            <PcJump
+              items={[
+                { href: "#find-din-model", label: "Serier" },
+                { href: "#reparationer", label: "Det reparerer vi" },
+                { href: "#by", label: "Butikker" },
+                { href: "#faq", label: "Spørgsmål" },
+              ]}
+            />
+          </>
+        ) : (
+          <header className={styles.header}>
+            <span className={styles.eyebrow}>Reparation · {brand.name}</span>
+            <h1>{pcHubHeading(brand.slug) ?? `${content.label}-reparation i ${storeTowns()}.`}</h1>
+            <p className={hub.answer}>{content.answer(fromPrice ? formatKr(fromPrice) : null)}</p>
+            <div className={hub.body}>
+              {content.body.map((p) => (
+                <p key={p}>{p}</p>
+              ))}
+            </div>
+          </header>
+        )}
         <CommonRepairs categories={categories} notes={content.categoryNotes} label={content.label} />
         {pcBrand ? (
-          <PcSeriesList brand={pcBrand} />
+          <>
+            <PcSeriesList brand={pcBrand} />
+            <PcSplit
+              photo={pcBrand.slug === "stationaer-pc" ? PC_PHOTOS.store : PC_PHOTOS.opened}
+              title={`Godt at vide om ${content.label}.`}
+            >
+              {content.body.map((p) => (
+                <p key={p}>{p}</p>
+              ))}
+            </PcSplit>
+          </>
         ) : (
           <section id="find-din-model" className={styles.section} aria-labelledby="find-model">
             <h2 id="find-model">Find din model</h2>

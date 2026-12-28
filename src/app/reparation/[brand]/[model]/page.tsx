@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 
 import { JsonLd } from "@/components/seo/json-ld";
 import { STORES, notYetOpenStores, openedStoreIds, repairPagePath, storeTown, storeTowns } from "@/lib/store-config";
+import Image from "next/image";
 import { DeviceImage } from "@/components/repair/device-image";
 import { RepairCart } from "@/components/repair/repair-cart";
 import { RepairPriceTable } from "@/components/repair/repair-price-table";
@@ -29,6 +30,9 @@ import { buildRepairModelAnswer } from "@/lib/repairs/model-answer";
 import { getPcModelPage } from "@/lib/repairs/pc-hub-content";
 import { PC_OTHER_MODEL_SLUG } from "@/lib/repairs/pc-catalog";
 import { PcServiceList } from "@/components/repair/pc-service-list";
+import { pcBookingHref } from "@/components/repair/pc-series-list";
+import { PC_PHOTOS, PcFacts } from "@/components/repair/pc-sections";
+import pc from "@/components/repair/pc.module.css";
 
 export const revalidate = 3600;
 
@@ -334,7 +338,7 @@ export default async function ModelPricePage({ params }: Props) {
           </ol>
         </nav>
         <header className={styles.header}>
-          <div className={styles.modelHeader}>
+          <div className={pcPage ? pc.seriesTop : styles.modelHeader}>
             {model.image_url && (
               <div className={styles.modelHeaderPhoto}>
                 <DeviceImage
@@ -382,9 +386,26 @@ export default async function ModelPricePage({ params }: Props) {
                   reparationer til og med 30. november.
                 </p>
               )}
+              {pcPage && (
+                <Link href={pcBookingHref(brand.slug, model.slug)} className={pc.bookButton}>
+                  Book tid til {model.name}
+                </Link>
+              )}
             </div>
+            {pcPage && (
+              <div className={pc.seriesPhoto}>
+                <Image
+                  src={(brand.slug === "stationaer-pc" ? PC_PHOTOS.desktop : PC_PHOTOS.opened).src}
+                  alt={(brand.slug === "stationaer-pc" ? PC_PHOTOS.desktop : PC_PHOTOS.opened).alt}
+                  fill
+                  priority
+                  sizes="(max-width: 900px) 100vw, 520px"
+                />
+              </div>
+            )}
           </div>
-          {services.length > 0 && (
+          {services.length > 0 && pcPage && <PcFacts towns={storeTowns()} />}
+          {services.length > 0 && !pcPage && (
             <ul className={sectionStyles.trustLine} aria-label="Derfor PhoneSpot">
               {trust.map((item) => (
                 <li key={item.title}>

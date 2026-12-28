@@ -8,11 +8,26 @@ import {
   SITE,
   breadcrumbJsonLd,
   faqJsonLd,
-  hubStyles as hub,
   serviceJsonLd,
 } from "@/components/repair/brand-hub";
 import styles from "@/components/repair/repair.module.css";
+import pc from "@/components/repair/pc.module.css";
+import {
+  DESKTOP_ICON,
+  LAPTOP_ICON,
+  PC_PHOTOS,
+  PcFacts,
+  PcHero,
+  PcJump,
+  PcPart,
+  PcPhotos,
+  PcRepairs,
+  PcSplit,
+  PcSteps,
+  PcTiles,
+} from "@/components/repair/pc-sections";
 import { pcBookingHref } from "@/components/repair/pc-series-list";
+import { PARENT_BRAND_META } from "@/lib/repairs/parent-brands";
 import { fitTitle } from "@/lib/repairs/hub-meta";
 import { PC_BRANDS, PC_SERVICES } from "@/lib/repairs/pc-catalog";
 import { PC_QUOTE_LINE, PC_WARRANTY_LINE } from "@/lib/repairs/pc-hub-content";
@@ -132,103 +147,90 @@ export default function ComputerRepairPage() {
       <JsonLd data={faqJsonLd(FAQS)} />
       <div className={styles.container}>
         <Breadcrumb trail={[{ name: "Reparation", href: "/reparation" }, { name: "Computer" }]} />
-        <header className={styles.header}>
-          <span className={styles.eyebrow}>Reparation · Bærbar og stationær pc</span>
-          <h1>Computerreparation i {towns}.</h1>
-          <p className={hub.answer}>{answer}</p>
-          <div className={hub.body}>
-            <p>
-              En bærbar, der er blevet langsom, har fået en knust skærm eller ikke
-              længere holder strøm, kan næsten altid repareres. Ofte er det én del,
-              der skal skiftes, og så kører computeren flere år endnu.
-            </p>
-            <p>
-              Der findes tusindvis af pc-modeller, og delene er forskellige fra
-              model til model. Derfor har vi faste priser på MacBook, mens du på
-              andre computere får en fast pris, når vi har set den. Vælg dit mærke
-              herunder, eller <Link href="/reparation/booking" className={styles.textLink}>book en tid med det samme</Link>.
-            </p>
-          </div>
-        </header>
+        <PcHero
+          title={`Computerreparation i ${towns}.`}
+          lead={answer}
+          photo={PC_PHOTOS.opened}
+          primary={{ href: "/reparation/booking", label: "Book en tid" }}
+          secondary={{ href: "#maerker", label: "Vælg dit mærke" }}
+        />
+        <PcFacts towns={towns} />
+        <PcJump
+          items={[
+            { href: "#maerker", label: "Mærker" },
+            { href: "#reparationer", label: "Det reparerer vi" },
+            { href: "#forloeb", label: "Sådan foregår det" },
+            { href: "#by", label: "Butikker" },
+            { href: "#faq", label: "Spørgsmål" },
+          ]}
+        />
 
-        <section className={hub.block} aria-labelledby="maerker">
-          <div>
-            <h2 id="maerker">Vælg dit mærke</h2>
-            <p>
-              Vælg mærket for at se serierne og booke en tid. Står dit mærke ikke
-              her, så vælg Bærbar.
-            </p>
-          </div>
-          <ul className={hub.rows}>
-            {PC_BRANDS.map((brand) => (
-              <li key={brand.slug}>
-                <Link href={`/reparation/${brand.slug}`}>
-                  <strong>
-                    {brand.slug === "baerbar"
-                      ? "Bærbar fra et andet mærke"
-                      : brand.name}
-                  </strong>
-                </Link>
-                <span className={hub.price}>{QUOTE_ONLY_LABEL}</span>
-                <p>
-                  {brand.series
-                    .map((s) => s.name.replace(`${brand.name} `, ""))
-                    .join(", ")}
-                </p>
-              </li>
-            ))}
-            <li>
-              <Link href="/reparation/macbook">
-                <strong>Apple MacBook</strong>
-              </Link>
-              <span className={hub.price}>
-                Faste priser
-              </span>
-              <p>MacBook Air og MacBook Pro. Faste priser pr. model.</p>
-            </li>
-          </ul>
-        </section>
+        <PcPart
+          id="maerker"
+          title="Vælg dit mærke"
+          intro="Vælg mærket for at se serierne og booke en tid. Står dit mærke ikke her, så vælg Bærbar fra et andet mærke."
+        >
+          <PcTiles
+            tiles={[
+              ...PC_BRANDS.map((brand) => ({
+                href: `/reparation/${brand.slug}`,
+                name: brand.slug === "baerbar" ? "Bærbar fra et andet mærke" : brand.name,
+                text: brand.series.map((s) => s.name.replace(`${brand.name} `, "")).join(", "),
+                logo: PARENT_BRAND_META[brand.slug]?.logo,
+                icon: brand.slug === "stationaer-pc" ? DESKTOP_ICON : LAPTOP_ICON,
+              })),
+              {
+                href: "/reparation/macbook",
+                name: "Apple MacBook",
+                text: "MacBook Air og MacBook Pro. Faste priser pr. model.",
+                icon: LAPTOP_ICON,
+              },
+            ]}
+          />
+        </PcPart>
 
-        <section className={hub.block} aria-labelledby="reparationer">
-          <div>
-            <h2 id="reparationer">Det reparerer vi</h2>
-            <p>
-              Er du i tvivl om, hvad der er galt, så vælg Tænder ikke, når du
-              booker, og beskriv fejlen. Så finder vi årsagen.
-            </p>
-            <p className={hub.linkLine}>
-              <Link href="/reparation/booking">Book en tid</Link>
-            </p>
-          </div>
-          <ul className={hub.rows}>
-            {PC_SERVICES.map((service) => (
-              <li key={service.slug}>
-                <strong>{service.name}</strong>
-                <span className={hub.price}>{QUOTE_ONLY_LABEL}</span>
-                <p>{service.description}</p>
-                <p>{service.note}</p>
-              </li>
-            ))}
-          </ul>
-        </section>
+        <PcPart
+          id="reparationer"
+          title="Det reparerer vi"
+          intro={
+            <>
+              {QUOTE_ONLY_LABEL} på alle reparationer. Er du i tvivl om, hvad der er
+              galt, så vælg Tænder ikke, når du booker, og beskriv fejlen.
+            </>
+          }
+        >
+          <PcPhotos
+            photos={[
+              { ...PC_PHOTOS.fan, title: "Rens og køling", text: "Støv i blæseren gør computeren varm og langsom." },
+              { ...PC_PHOTOS.keyboard, title: "Tastatur", text: "Enkelte taster eller hele tastaturet." },
+              { ...PC_PHOTOS.ram, title: "SSD og RAM", text: "Mere plads og fart i en ældre computer." },
+            ]}
+          />
+          <PcRepairs repairs={PC_SERVICES} />
+          <Link href="/reparation/booking" className={pc.bookButton}>
+            Book en tid
+          </Link>
+        </PcPart>
 
-        <section className={hub.block} aria-labelledby="forloeb">
-          <div>
-            <h2 id="forloeb">Sådan foregår det</h2>
-            <p>Du kender prisen, før vi går i gang.</p>
-          </div>
-          <ul className={hub.rows}>
-            {STEPS.map((step, index) => (
-              <li key={step.title}>
-                <strong>
-                  {index + 1}. {step.title}
-                </strong>
-                <span />
-                <p>{step.text}</p>
-              </li>
-            ))}
-          </ul>
-        </section>
+        <PcPart id="forloeb" title="Sådan foregår det" intro="Du kender prisen, før vi går i gang.">
+          <PcSteps steps={STEPS} />
+        </PcPart>
+
+        <PcSplit photo={PC_PHOTOS.store} title="Én del skiftet, og computeren kører videre.">
+          <p>
+            En bærbar, der er blevet langsom, har fået en knust skærm eller ikke
+            længere holder strøm, kan næsten altid repareres. Ofte er det én del,
+            der skal skiftes, og så kører computeren flere år endnu.
+          </p>
+          <p>
+            Der findes tusindvis af pc-modeller, og delene er forskellige fra
+            model til model. Derfor har vi faste priser på MacBook, mens du på
+            andre computere får en fast pris, når vi har set den.
+          </p>
+          <p>
+            <Link href="/reparation/booking">Book en tid med det samme</Link>
+          </p>
+        </PcSplit>
 
         <CityLinks
           label="Computer"

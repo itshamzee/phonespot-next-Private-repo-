@@ -1,6 +1,6 @@
 import Link from "next/link";
-import hub from "@/components/repair/brand-hub.module.css";
-import { QUOTE_ONLY_LABEL } from "@/lib/repairs/quote-only";
+import pc from "@/components/repair/pc.module.css";
+import { PcPart, PcRepairs } from "@/components/repair/pc-sections";
 import { pcBookingHref } from "@/components/repair/pc-series-list";
 
 type Service = {
@@ -26,32 +26,23 @@ export function PcServiceList({
   modelName: string;
 }) {
   return (
-    <div className={hub.block} style={{ borderTop: 0 }}>
-      <div>
-        <h2>Hvad er der galt?</h2>
-        <p>
-          Vælg det, der passer bedst, og book en tid. Vi ser på computeren ved
-          disken og giver dig en fast pris, før vi går i gang.
-        </p>
-        <p className={hub.linkLine}>
-          <Link href={pcBookingHref(brandSlug, modelSlug)}>Book tid til {modelName}</Link>
-        </p>
-      </div>
-      <ul className={hub.rows}>
-        {services.map((service) => (
-          <li key={service.slug}>
-            <strong>{service.name}</strong>
-            <span className={hub.price}>{QUOTE_ONLY_LABEL}</span>
-            {service.description && <p>{service.description}</p>}
-            {service.info_note && <p>{service.info_note}</p>}
-            <p className={hub.linkLine} style={{ marginTop: 4 }}>
-              <Link href={pcBookingHref(brandSlug, modelSlug, service.slug)}>
-                Book {service.name.charAt(0).toLocaleLowerCase("da-DK") + service.name.slice(1)}
-              </Link>
-            </p>
-          </li>
-        ))}
-      </ul>
-    </div>
+    <PcPart
+      id="hvad-er-der-galt"
+      title="Hvad er der galt?"
+      intro="Vælg det, der passer bedst, og book en tid. Vi ser på computeren ved disken og giver dig en fast pris, før vi går i gang."
+    >
+      <PcRepairs
+        repairs={services.map((service) => ({
+          slug: service.slug,
+          name: service.name,
+          description: service.description,
+          note: service.info_note,
+          bookHref: pcBookingHref(brandSlug, modelSlug, service.slug),
+        }))}
+      />
+      <Link href={pcBookingHref(brandSlug, modelSlug)} className={pc.bookButton}>
+        Book tid til {modelName}
+      </Link>
+    </PcPart>
   );
 }

@@ -1,0 +1,471 @@
+/* Computerreparation: fælles flader for /reparation/computer, pc-mærkernes
+   sider og seriesiderne. Samme grønne, hvide og varme grå som resten af
+   reparationsområdet. */
+
+.hero {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  background: #1a3d2e;
+  color: white;
+  border-radius: 14px;
+  overflow: hidden;
+}
+.heroCopy {
+  padding: 48px 44px;
+  align-self: center;
+}
+.heroCopy h1 {
+  font-size: clamp(32px, 3.7vw, 50px);
+  line-height: 1.06;
+  letter-spacing: -0.045em;
+  font-weight: 650;
+  margin: 0 0 18px;
+  max-width: 14em;
+  text-wrap: balance;
+}
+.heroCopy p {
+  font-size: 16px;
+  line-height: 1.65;
+  color: #dfe8e1;
+  max-width: 30em;
+  margin: 0 0 26px;
+}
+.heroActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+}
+.heroActions a {
+  font-size: 14px;
+  min-height: 46px;
+  display: inline-flex;
+  align-items: center;
+}
+.heroActions a:first-child {
+  background: white;
+  color: #1a3d2e;
+  padding: 12px 22px;
+  border-radius: 8px;
+  font-weight: 650;
+  transition: background-color 150ms ease, scale 150ms ease;
+}
+.heroActions a:first-child:active {
+  scale: 0.97;
+}
+.heroActions a:last-child {
+  color: white;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.heroActions a:focus-visible {
+  outline-color: white !important;
+}
+@media (hover: hover) and (pointer: fine) {
+  .heroActions a:first-child:hover {
+    background: #e9f0eb;
+  }
+}
+.heroPhoto {
+  position: relative;
+  min-height: 380px;
+}
+.heroPhoto img {
+  object-fit: cover;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0 32px;
+  list-style: none;
+  margin: 0;
+  padding: 22px 4px;
+  border-bottom: 1px solid #dce1db;
+}
+.facts li {
+  font-size: 14px;
+  line-height: 1.5;
+  color: #626a65;
+}
+.facts strong {
+  display: block;
+  color: #242726;
+  font-weight: 650;
+  font-size: 15px;
+}
+
+.jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 26px;
+  padding: 16px 4px;
+  font-size: 14px;
+  border-bottom: 1px solid #dce1db;
+}
+.jump a {
+  color: #1a3d2e;
+  font-weight: 600;
+  padding: 8px 0;
+  text-decoration: underline;
+  text-decoration-color: #1a3d2e55;
+  text-underline-offset: 5px;
+}
+.jump a:hover {
+  text-decoration-color: #1a3d2e;
+}
+
+.part {
+  padding: 52px 0;
+  border-bottom: 1px solid #dce1db;
+  scroll-margin-top: 90px;
+}
+.partHead {
+  max-width: 640px;
+  margin-bottom: 28px;
+}
+.partHead h2 {
+  font-size: clamp(26px, 2.6vw, 34px);
+  letter-spacing: -0.035em;
+  font-weight: 650;
+  line-height: 1.15;
+  margin: 0 0 10px;
+}
+.partHead p {
+  color: #626a65;
+  font-size: 16px;
+  line-height: 1.65;
+  margin: 0;
+}
+
+/* Mærker og serier: fliser med navn og en linje om, hvad der hører under. */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.tiles a {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 4px 16px;
+  height: 100%;
+  min-height: 92px;
+  padding: 18px 20px;
+  background: white;
+  border: 1px solid #dde2dc;
+  border-radius: 10px;
+  color: #242726;
+  text-decoration: none;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+.tiles a:active {
+  scale: 0.99;
+}
+@media (hover: hover) and (pointer: fine) {
+  .tiles a:hover {
+    border-color: #1a3d2e;
+    background: #f4f7f2;
+  }
+}
+.tiles img,
+.tileIcon {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+  flex: none;
+  color: #1a3d2e;
+}
+.tileText strong {
+  display: block;
+  font-size: 16px;
+  font-weight: 650;
+}
+.tileText small {
+  display: block;
+  margin-top: 3px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #626a65;
+}
+.tiles a > span:last-child {
+  color: #1a3d2e;
+}
+.tilesWide {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.tilesWide a {
+  grid-template-columns: 1fr auto;
+}
+
+/* Tre billeder fra indersiden af en computer. Det første er bredest. */
+.photos {
+  display: grid;
+  grid-template-columns: 1.7fr 1fr 1fr;
+  gap: 12px;
+  margin: 0 0 34px;
+}
+.photos figure {
+  margin: 0;
+}
+.photos figure > div {
+  position: relative;
+  height: 300px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #e9ece7;
+}
+.photos img {
+  object-fit: cover;
+}
+.photos figcaption {
+  margin-top: 10px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #626a65;
+}
+.photos figcaption strong {
+  color: #242726;
+  font-weight: 650;
+}
+
+/* Reparationerne i to spalter: navn, hvad vi gør, og et link til booking. */
+.repairs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 56px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.repairs li {
+  padding: 20px 0;
+  border-top: 1px solid #dce1db;
+}
+.repairs h3 {
+  font-size: 18px;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  margin: 0 0 6px;
+}
+.repairs p {
+  margin: 0;
+  color: #626a65;
+  font-size: 15px;
+  line-height: 1.6;
+  max-width: 34em;
+}
+.repairs .note {
+  margin-top: 6px;
+  font-size: 14px;
+}
+.repairs a {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 4px 0;
+  font-size: 14px;
+  font-weight: 650;
+  color: #1a3d2e;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 28px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  counter-reset: step;
+}
+.steps li {
+  counter-increment: step;
+  padding-top: 16px;
+  border-top: 2px solid #1a3d2e;
+}
+.steps li::before {
+  content: counter(step);
+  display: block;
+  font-size: 15px;
+  font-weight: 650;
+  color: #1a3d2e;
+  margin-bottom: 10px;
+}
+.steps h3 {
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  margin: 0 0 6px;
+}
+.steps p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: #626a65;
+}
+
+/* Tekst ved siden af et billede fra butikken. */
+.split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 56px;
+  align-items: center;
+}
+.splitPhoto {
+  position: relative;
+  min-height: 380px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #e9ece7;
+}
+.splitPhoto img {
+  object-fit: cover;
+  object-position: center 30%;
+}
+.split h2 {
+  font-size: clamp(26px, 2.6vw, 34px);
+  letter-spacing: -0.035em;
+  font-weight: 650;
+  line-height: 1.15;
+  margin: 0 0 14px;
+  text-wrap: balance;
+}
+.split p {
+  color: #4f5752;
+  font-size: 16px;
+  line-height: 1.7;
+  margin: 0 0 14px;
+  max-width: 34em;
+}
+.split a {
+  color: #1a3d2e;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* Seriesidens top: tekst og billede side om side. */
+.seriesTop {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 44px;
+  align-items: center;
+}
+.seriesPhoto {
+  position: relative;
+  min-height: 300px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #e9ece7;
+}
+.seriesPhoto img {
+  object-fit: cover;
+}
+.bookButton {
+  display: inline-flex;
+  align-items: center;
+  min-height: 46px;
+  margin-top: 22px;
+  padding: 12px 22px;
+  border-radius: 8px;
+  background: #1a3d2e;
+  color: white;
+  font-size: 14px;
+  font-weight: 650;
+  transition: background-color 150ms ease, scale 150ms ease;
+}
+.bookButton:active {
+  scale: 0.97;
+}
+@media (hover: hover) and (pointer: fine) {
+  .bookButton:hover {
+    background: #24523e;
+  }
+}
+
+@media (max-width: 900px) {
+  .hero,
+  .split,
+  .seriesTop {
+    grid-template-columns: 1fr;
+  }
+  .split,
+  .seriesTop {
+    gap: 26px;
+  }
+  .heroCopy {
+    padding: 34px 26px;
+  }
+  .heroPhoto {
+    min-height: 240px;
+    order: -1;
+  }
+  .splitPhoto,
+  .seriesPhoto {
+    min-height: 240px;
+  }
+  .tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .photos figure > div {
+    height: 220px;
+  }
+}
+@media (max-width: 600px) {
+  .part {
+    padding: 38px 0;
+  }
+  .facts {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    padding: 18px 2px;
+  }
+  .jump {
+    gap: 0 20px;
+    padding: 10px 2px;
+  }
+  .tiles,
+  .tilesWide,
+  .repairs,
+  .steps {
+    grid-template-columns: 1fr;
+  }
+  .tiles a {
+    min-height: 76px;
+    padding: 14px 16px;
+  }
+  .photos {
+    grid-template-columns: 1fr 1fr;
+  }
+  .photos figure:first-child {
+    grid-column: 1 / -1;
+  }
+  .photos figure > div {
+    height: 170px;
+  }
+  .photos figure:first-child > div {
+    height: 210px;
+  }
+  .steps {
+    gap: 20px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .heroActions a:first-child,
+  .tiles a,
+  .bookButton {
+    transition: none;
+  }
+  .heroActions a:first-child:active,
+  .tiles a:active,
+  .bookButton:active {
+    scale: none;
+  }
+}
