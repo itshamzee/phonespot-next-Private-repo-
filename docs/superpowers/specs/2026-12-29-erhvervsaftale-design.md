@@ -84,6 +84,12 @@ Vej 1 bygges i to trin, så det første kan gå live uden at vente på det hele.
 
 ## Trin 1: aftalen kan sælges (personalet håndterer resten i admin)
 
+**Sådan genkendes virksomheden i trin 1**
+
+- Når aftalen er godkendt, får kontaktpersonen et login-link pr. mail (det eksisterende /konto-login, ét login pr. virksomhed). Logget ind ser de én ting: "Bestil afhentning", som opretter en reparationssag med `customer_id` sat, så rabat og faktura hænger sammen.
+- Virksomheden kan også ringe eller komme ind; butikken finder kunden på sagen, og rabatten følger kunden.
+- Køb af brugte enheder på aftalen sker i trin 1 gennem butikken (kassen med betalingsmåden Faktura og rabatten lagt på af personalet inden for bundprisen). Webshoppens kasse får ikke fakturabetaling i trin 1.
+
 **Privat/Erhverv-skift**
 
 - To links øverst til højre i toplinjen i `src/components/layout/header.tsx` (og i mobilmenuen): Privat og Erhverv.
@@ -105,12 +111,13 @@ Vej 1 bygges i to trin, så det første kan gå live uden at vente på det hele.
 - E-mailen skal bekræftes via link, før noget oprettes. Der kobles aldrig et login på en eksisterende kunde ud fra e-mail alene.
 - Virksomheden gemmes som `customers` med `type = 'erhverv'` (felterne company_name, cvr, ean, invoice_email findes). Aftalen gemmes i en ny tabel `business_agreements` (kunde, status afventer/godkendt/afvist/spærret, rabatsats, kreditramme, betalingsdage, hjemmebutik, kontaktperson hos os).
 - Personalet godkender i admin. Den eksisterende skærm /admin/b2b bygges om til "Erhvervskunder" under Kunder (ikke et nyt menupunkt). Ved godkendelse sendes en velkomstmail med vilkårene.
-- Den gamle tabel `b2b_customers` bruges ikke længere. Findes der rækker, flyttes de over.
+- Den gamle tabel `b2b_customers` (6 rækker i produktion 29/12, reservedelsforhandlere) bruges ikke længere. Rækkerne flyttes ikke automatisk og får ingen aftale; ejeren ser listen og vælger, hvem der skal inviteres.
 
 **Rabat**
 
 - Rabatten hægtes på i `priceFromCatalog` (`src/lib/repair/catalog-pricing.ts`), når kunden er en godkendt erhvervskunde, og i `computeCaseTotals` (`src/lib/repairs/case-money.ts`) for sager oprettet i admin. Serveren regner; klientens tal bruges ikke.
 - Sager oprettet ved disken får rabatten automatisk, når kunden på sagen har en godkendt aftale. Personalet kan stadig rette prisen med begrundelse.
+- Rabatten gælder kun reparationslinjer, ikke enheder eller tilbehør på samme sag. En linje, hvor personalet har rettet prisen i hånden, får ikke erhvervsrabat oveni.
 
 **Afhentning**
 
@@ -118,17 +125,20 @@ Vej 1 bygges i to trin, så det første kan gå live uden at vente på det hele.
 - Ny admin-liste "Afhentninger i dag" pr. butik under Reparationer: hent, afleveret på værksted, klar, bragt retur. Butikken får besked med det samme (samme faste bjælke som lageranmodninger).
 - Butikken vælges ud fra byen i bylisten. Byer på strækningen Esbjerg-Vejle går til Vejle.
 - Ingen tidsvinduer eller kapacitetsstyring i trin 1. Bliver en dag fuld, ringer butikken og aftaler en anden.
+- Systemet lover ikke "samme dag" automatisk. Ved bestilling står der "Vi bekræfter tidspunktet inden for en time", og butikken bekræfter pr. sms eller opkald. Gælder alle fire butikker fra start.
 
 **Faktura og kredit**
 
 - En sag for en godkendt erhvervskunde kan afsluttes med betalingsmåden "Faktura" (findes i kassen og sætter `payment_status = 'pending'`).
 - Den 1. i måneden samler et job forrige måneds ubetalte sager og ordrer pr. virksomhed i en ny tabel `business_invoices` med linjer (den eksisterende `invoices` kræver præcis én ordre og kan ikke bruges). Personalet får en liste og opretter fakturaen i Dinero ud fra den, indtil Dinero-koblingen i trin 2 er klar.
-- Kreditrammen tjekkes, når en sag afsluttes på faktura. Er den brugt, kan sagen kun afsluttes med betaling.
+- Kreditrammen tjekkes, når en sag afsluttes på faktura. Alt ubetalt tæller med, også afsluttede sager, der endnu ikke er kommet på en månedsfaktura. Er rammen brugt, kan sagen kun afsluttes med betaling. Kun ejeren kan hæve rammen.
+- Kassens dagsopgørelse til Dinero bogfører allerede fakturasalg på en debitorkonto (`src/lib/pos/dinero-mapping.ts`, kontonummeret er endnu en pladsholder). Månedsfakturaen må derfor ikke bogføre omsætningen én gang til. Hvordan det skal konteres, afklares med bogholderen, før fakturadelen bygges.
 - Personalet markerer en faktura som betalt. Forfaldne fakturaer står i en liste i admin.
 
 **Slettebevis**
 
 - PDF pr. opkøbt enhed med IMEI/serienummer, dato, metode og medarbejder. IMEI pr. enhed findes allerede på opkøb.
+- Der findes ingen registrering af sletning i dag. Opkøbsflowet får et trin, hvor medarbejderen markerer hver enhed som slettet og vælger metode. Beviset kan først udstedes, når det er gjort. Hvilken metode I bruger, er et spørgsmål til ejeren (se nedenfor).
 
 ## Trin 2: virksomheden klarer sig selv
 
@@ -160,6 +170,10 @@ Vej 1 bygges i to trin, så det første kan gå live uden at vente på det hele.
 - Søgemaskiner ser altid privatvisningen på de almindelige sider.
 - Erhvervskunder ligger under Kunder i admin, ikke som nyt menupunkt.
 - Den gamle reservedelsportal fjernes.
+- Trin 1 har et enkelt login pr. virksomhed til at bestille afhentning; resten af kontoen kommer i trin 2.
+- Brugte enheder på aftalen sælges gennem butikken i trin 1.
+- Rabatten gælder kun reparationslinjer, og butikken bekræfter "samme dag" manuelt.
+- Alt ubetalt tæller mod kreditrammen, og kun ejeren kan hæve den.
 
 ## Åbent hos ejeren
 
@@ -167,6 +181,8 @@ Vej 1 bygges i to trin, så det første kan gå live uden at vente på det hele.
 2. Kreditvurdering: er et aktivt CVR-nummer nok til 10.000 kr., eller skal noget tjekkes?
 3. Gælder livstidsgarantien også computere for erhverv (uafklaret for private siden 26/12)?
 4. Hvem er den faste kontaktperson, og hvilket telefonnummer står på erhvervssiden?
+5. Hvordan sletter I data på opkøbte enheder i dag (nulstilling på enheden eller et sletteværktøj)? Det er det, slettebeviset dokumenterer.
+6. Bogholderen: hvordan skal månedsfakturaen konteres, når dagsopgørelsen allerede har bogført salget som debitor?
 
 ## Overladt til den, der bygger
 
