@@ -29,6 +29,7 @@ import { consolePricesFrom, getConsoleModelPage } from "@/lib/repairs/console-mo
 import { buildRepairModelAnswer } from "@/lib/repairs/model-answer";
 import { getPcModelPage } from "@/lib/repairs/pc-hub-content";
 import { PC_OTHER_MODEL_SLUG } from "@/lib/repairs/pc-catalog";
+import { modelNumbersFor } from "@/lib/repairs/model-numbers";
 import { PcServiceList } from "@/components/repair/pc-service-list";
 import { pcBookingHref } from "@/components/repair/pc-series-list";
 import { PC_PHOTOS, PcFacts } from "@/components/repair/pc-sections";
@@ -116,13 +117,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   // Titler over ca. 60 tegn bliver klippet i Google, så den lokale del og
   // prisen forsvinder. Vælg den længste variant, der kan stå fuldt ud.
   const from = `fra ${cheapest.price_dkk.toLocaleString("da-DK")} kr.`;
+  const numbers = modelNumbersFor(brand.slug, model.slug);
   return {
     title: fitTitle([
       `${model.name} reparation i ${storeTowns()} — ${from} | PhoneSpot`,
       `${model.name} reparation i ${storeTowns()} — ${from}`,
       `${model.name} reparation ${from} | PhoneSpot`,
     ]),
-    description: `${model.name} reparation i ${storeTowns()}. ${copy.topics} fra ${cheapest.price_dkk.toLocaleString("da-DK")} kr. Se priser og oplysninger om hver reparation hos PhoneSpot.`,
+    description: `${model.name}${numbers.length ? ` (${numbers.join(", ")})` : ""} reparation i ${storeTowns()}. ${copy.topics} fra ${cheapest.price_dkk.toLocaleString("da-DK")} kr. Se priser og oplysninger om hver reparation hos PhoneSpot.`,
     alternates: {
       canonical: `https://phonespot.dk/reparation/${brand.slug}/${model.slug}`,
     },
@@ -210,6 +212,7 @@ export default async function ModelPricePage({ params }: Props) {
   const openStores = openedStoreIds().map((id) => STORES[id]);
   const storeCities = [...new Set(openStores.map((store) => storeTown(store)))];
   // Svar-først og FAQ pr. model ud fra prislisten (konsoller har egen tekst).
+  const modelNumbers = modelNumbersFor(brand.slug, model.slug);
   const modelAnswer = customPage
     ? null
     : buildRepairModelAnswer({
@@ -355,6 +358,11 @@ export default async function ModelPricePage({ params }: Props) {
                 {customPage ? customPage.eyebrow : "Reparation hos PhoneSpot"}
               </span>
               <h1>{customPage ? customPage.h1 : model.name}</h1>
+              {modelNumbers.length > 0 && (
+                <span className={styles.modelNumberLine}>
+                  {modelNumbers.length === 1 ? "Modelnummer" : "Modelnumre"}: {modelNumbers.join(", ")}
+                </span>
+              )}
               <p>
                 {customPage
                   ? customPage.answer

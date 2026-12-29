@@ -17,7 +17,7 @@ describe("Reparationssiden", () => {
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Mobilreparation.");
     expect(document.body.textContent).toContain("Skærmskift koster fra 999 kr. og batteriskift fra 699 kr.");
     expect(screen.getByRole("link", { name: "Find model og pris" })).toHaveAttribute("href", "#find-din-pris");
-    fireEvent.change(screen.getByRole("textbox", { name: "Søg efter model" }), { target: { value: "iPhone 15" } });
+    fireEvent.change(screen.getByRole("textbox", { name: "Søg efter model eller modelnummer" }), { target: { value: "iPhone 15" } });
     expect(screen.getByRole("link", { name: /iPhone 15 iPhone/ })).toHaveAttribute("href", "/reparation/iphone/iphone-15");
   });
   it("bevarer canonical, FAQ og brødkrummer samt beskrivelser af reparationerne", async () => {

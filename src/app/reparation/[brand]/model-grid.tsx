@@ -3,6 +3,12 @@ import { useId, useRef, useState } from "react";
 import Link from "next/link";
 import { DeviceImage } from "@/components/repair/device-image";
 import type { DeviceType } from "@/lib/supabase/types";
+import {
+  MODEL_NUMBER_BRANDS,
+  matchedModelNumber,
+  modelNumberHelp,
+  modelNumbersFor,
+} from "@/lib/repairs/model-numbers";
 import styles from "@/components/repair/repair.module.css";
 export type ModelCardData = {
   slug: string;
@@ -41,6 +47,11 @@ function ModelCard({
         )}
       </div>
       <strong>{model.name}</strong>
+      {modelNumbersFor(model.brandSlug, model.slug).length > 0 && (
+        <small className={styles.modelNumbers}>
+          {modelNumbersFor(model.brandSlug, model.slug).join(" · ")}
+        </small>
+      )}
       <span className={styles.modelPrice}>
         {model.cheapestPrice != null && model.cheapestPrice > 0
           ? `Fra ${model.cheapestPrice.toLocaleString("da-DK")} kr.`
@@ -64,9 +75,13 @@ export function ModelGrid({
   const [search, setSearch] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
   const id = useId();
-  const filtered = models.filter((m) =>
-    m.name.toLowerCase().includes(search.trim().toLowerCase()),
+  const q = search.trim().toLowerCase();
+  const filtered = models.filter(
+    (m) => m.name.toLowerCase().includes(q) || matchedModelNumber(m.brandSlug, m.slug, q),
   );
+  const brandSlug = models[0]?.brandSlug ?? "";
+  const hasNumbers = MODEL_NUMBER_BRANDS.has(brandSlug);
+  const numberHelp = modelNumberHelp(brandSlug);
   const groups = new Map<string, ModelCardData[]>();
   for (const model of filtered) {
     const key = search.trim() ? "" : (model.series ?? "");
@@ -75,7 +90,7 @@ export function ModelGrid({
   return (
     <div className={styles.modelGrid}>
       <div className={styles.search}>
-        <label htmlFor={id}>Søg efter model</label>
+        <label htmlFor={id}>{hasNumbers ? "Søg efter model eller modelnummer" : "Søg efter model"}</label>
         <div className={styles.searchField}>
           <svg
             aria-hidden="true"
@@ -93,7 +108,7 @@ export function ModelGrid({
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder={`Find din ${brandName}-model`}
+            placeholder={hasNumbers ? "Modelnavn eller modelnummer, fx A2338" : `Find din ${brandName}-model`}
           />
           {search && (
             <button
@@ -112,12 +127,13 @@ export function ModelGrid({
           {filtered.length} {filtered.length === 1 ? "model" : "modeller"}{" "}
           fundet
         </p>
+        {numberHelp && <p className={styles.hint}>{numberHelp}</p>}
       </div>
       {filtered.length === 0 ? (
         <div className={styles.empty}>
           <p>
             {search
-              ? `Ingen modeller fundet for “${search}”. Prøv et andet modelnavn.`
+              ? `Ingen modeller fundet for “${search}”. Prøv et andet modelnavn${hasNumbers ? ", eller skriv til os med modelnummeret" : ""}.`
               : "Vi kan ikke vise modeller lige nu."}
           </p>
           <Link href="/kontakt">Få hjælp til din model</Link>

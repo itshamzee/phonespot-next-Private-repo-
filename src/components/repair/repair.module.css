@@ -1687,3 +1687,17 @@
     scale: none;
   }
 }
+
+/* Apples modelnummer (A-nummer) på modelkort og modelside */
+.modelNumbers {
+  display: block;
+  color: #626a65;
+  font-size: 12px;
+  margin-top: 2px;
+}
+.modelNumberLine {
+  display: block;
+  color: #626a65;
+  font-size: 13px;
+  margin: -6px 0 12px;
+}

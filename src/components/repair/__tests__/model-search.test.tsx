@@ -54,11 +54,45 @@ const models: (RepairModel & { brand_slug: string; brand_name: string })[] = [
   },
 ];
 describe("repair model search", () => {
+  it("finder MacBook på modelnummeret A2338 og viser nummeret", () => {
+    const macbook = (id: string, name: string, slug: string) => ({
+      ...models[0],
+      id,
+      name,
+      slug,
+      brand_id: "macbook",
+      brand_slug: "macbook",
+      brand_name: "MacBook",
+    });
+    render(
+      <BrandPicker
+        brands={brands}
+        models={[
+          ...models,
+          macbook("m1", 'MacBook Pro 13" M1', "macbook-pro-13-m1"),
+          macbook("m2", 'MacBook Pro 13" M2', "macbook-pro-13-m2"),
+          macbook("air", 'MacBook Air 13" M1', "macbook-air-13-m1"),
+        ]}
+      />,
+    );
+    const search = screen.getByRole("textbox", { name: "Søg efter model eller modelnummer" });
+    fireEvent.focus(search);
+    fireEvent.change(search, { target: { value: "a 2338" } });
+    const links = screen
+      .getByRole("navigation", { name: "Søgeresultater" })
+      .querySelectorAll("a");
+    expect(Array.from(links).map((a) => a.getAttribute("href"))).toEqual([
+      "/reparation/macbook/macbook-pro-13-m1",
+      "/reparation/macbook/macbook-pro-13-m2",
+    ]);
+    expect(links[0].textContent).toContain("Modelnummer A2338");
+  });
+
   it("opens matching routes with keyboard, navigates results and closes with Escape", () => {
     render(
       <BrandPicker brands={brands} models={models} basePath="/reservedele" />,
     );
-    const search = screen.getByRole("textbox", { name: "Søg efter model" });
+    const search = screen.getByRole("textbox", { name: "Søg efter model eller modelnummer" });
     fireEvent.focus(search);
     fireEvent.change(search, { target: { value: "iPhone 15" } });
     fireEvent.keyDown(search, { key: "ArrowDown" });
@@ -77,7 +111,7 @@ describe("repair model search", () => {
   });
   it("offers help for missing matches and can clear a search", () => {
     render(<BrandPicker brands={brands} models={models} />);
-    const search = screen.getByRole("textbox", { name: "Søg efter model" });
+    const search = screen.getByRole("textbox", { name: "Søg efter model eller modelnummer" });
     fireEvent.focus(search);
     fireEvent.change(search, { target: { value: "unknown" } });
     expect(screen.getByRole("link", { name: /Få hjælp/ })).toHaveAttribute(

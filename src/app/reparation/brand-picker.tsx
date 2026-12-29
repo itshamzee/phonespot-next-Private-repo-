@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { flushSync } from "react-dom";
 import styles from "@/components/repair/repair.module.css";
+import { matchedModelNumber } from "@/lib/repairs/model-numbers";
 import { PARENT_BRAND_MAP, PARENT_BRAND_META, PARENT_BRAND_ORDER } from "@/lib/repairs/parent-brands";
 import type {
   DeviceType,
@@ -172,9 +173,16 @@ export function BrandPicker({
   }, [selectedParent]);
   const searchResults = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return q.length < 2
-      ? []
-      : models.filter((m) => m.name.toLowerCase().includes(q)).slice(0, 8);
+    if (q.length < 2) return [];
+    // Navnetræf først, derefter træf på Apples modelnummer (fx A2338).
+    const byName = models.filter((m) => m.name.toLowerCase().includes(q));
+    const byNumber = models.filter(
+      (m) => !byName.includes(m) && matchedModelNumber(m.brand_slug, m.slug, q),
+    );
+    return [...byName, ...byNumber].slice(0, 8).map((m) => ({
+      ...m,
+      modelNumber: matchedModelNumber(m.brand_slug, m.slug, q),
+    }));
   }, [query, models]);
   const showResults = isOpen && query.trim().length >= 2;
   const parentGroups = new Map<string, RepairBrand[]>();
@@ -272,7 +280,7 @@ export function BrandPicker({
             setIsOpen(false);
         }}
       >
-        <label htmlFor={id}>Søg efter model</label>
+        <label htmlFor={id}>Søg efter model eller modelnummer</label>
         <div className={styles.searchField}>
           <svg
             aria-hidden="true"
@@ -290,7 +298,7 @@ export function BrandPicker({
             type="text"
             autoComplete="off"
             value={query}
-            placeholder="Fx iPhone 15 Pro eller Galaxy S24"
+            placeholder="Fx iPhone 15 Pro, Galaxy S24 eller A2338"
             aria-controls={showResults ? id + "-results" : undefined}
             aria-describedby={id + "-hint"}
             onChange={(e) => {
@@ -328,7 +336,7 @@ export function BrandPicker({
           )}
         </div>
         <p id={id + "-hint"} className={styles.hint}>
-          Skriv mindst 2 tegn, eller vælg et mærke nedenfor.
+          Skriv mindst 2 tegn, eller vælg et mærke nedenfor. På iPad og MacBook kan du søge på modelnummeret, der står på bagsiden, fx A2338.
         </p>
         {showResults && (
           <nav
@@ -377,7 +385,10 @@ export function BrandPicker({
                 >
                   <span>
                     <strong>{model.name}</strong>{" "}
-                    <small>{model.brand_name}</small>
+                    <small>
+                      {model.brand_name}
+                      {model.modelNumber && ` · Modelnummer ${model.modelNumber}`}
+                    </small>
                   </span>
                   <span aria-hidden="true">→</span>
                 </Link>
