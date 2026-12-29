@@ -1,6 +1,6 @@
 # Erhvervsaftale: design (29/12 2026)
 
-Status: udkast til ejerens godkendelse. Intet er bygget.
+Status: godkendt af ejeren 29/12 med it-support tilføjet. Intet er bygget. Timeprisen på it-support mangler.
 
 ## Hvorfor
 
@@ -16,6 +16,7 @@ Konkurrenterne (Telerepair, GreenMind, Humac, Elgiganten, læst 29/12) har alle 
 4. Et Privat/Erhverv-skift øverst til højre på hele siden.
 5. Erhvervssider, der kan ranke lokalt: én hovedside og én side pr. område.
 6. En konto, hvor virksomheden ser enheder, sager og fakturaer og bestiller afhentning.
+7. It-support som en del af aftalen, så virksomheden har én kontakt til både enheder og drift (tilføjet af ejeren 29/12).
 
 ## Ikke mål
 
@@ -23,6 +24,7 @@ Konkurrenterne (Telerepair, GreenMind, Humac, Elgiganten, læst 29/12) har alle 
 - Forsikringsselskaber, SKI og offentlige udbud (kræver ISO-certificering, tidligst 2028).
 - Ruteplanlægning med kort. Afhentninger er en liste pr. butik pr. dag.
 - Reservedelssalg til forhandlere (den gamle /b2b-portal). Den lukkes.
+- It-support til fast månedspris med lovet svartid, overvågning eller drift af servere. It-support sælges pr. time.
 
 ## Det må ikke ske
 
@@ -74,6 +76,13 @@ Bylisten ligger ét sted i koden, så den kan rettes uden at røre siderne.
 - Fast kontaktperson og direkte telefonnummer.
 - Opkøb af virksomhedens gamle enheder med slettebevis pr. enhed.
 
+**It-support (tilføjet 29/12, indholdet er forslag, som ejeren har sagt ja til)**
+
+- Opsætning af nye telefoner og computere, flytning af data, mail og Microsoft 365, printer og netværk, og hjælp når noget ikke virker.
+- Fjernsupport og besøg hos virksomheden i de samme byer som afhentningen.
+- Fast timepris. Virksomheder med aftale får erhvervsrabatten på timerne, og der kan købes klippekort med forudbetalte timer.
+- Timerne kommer på månedsfakturaen sammen med reparationerne.
+
 ## Tre måder at bygge det på
 
 1. **Åben aftale med faste vilkår, selvbetjent (valgt af ejeren 29/12).** Vilkårene står på siden, virksomheden opretter sig selv, og en konto samler det hele. Det er det eneste, der skiller os fra konkurrenterne, men det kræver mest: kredit, samlefaktura og afhentning findes ikke i dag.
@@ -103,6 +112,7 @@ Vej 1 bygges i to trin, så det første kan gå live uden at vente på det hele.
 - Én side pr. område: /erhverv/vejle, /erhverv/esbjerg, /erhverv/slagelse. Hver nævner sine byer i teksten, har egen titel ("Mobil- og computerreparation til erhverv i Vejle, Kolding og Horsens") og FAQ med schema.
 - Ingen side pr. by i første omgang. Viser Search Console efter 6 uger visninger på fx "erhverv kolding", laves den side.
 - /erhverv/opkoeb: salg af virksomhedens gamle enheder med slettebevis.
+- /erhverv/it-support: hvad vi hjælper med, timepris, klippekort og byerne. Skrevet til søgninger som "it support Vejle" og "it hjælp erhverv Esbjerg". Hovedsiden og områdesiderne får et afsnit, der linker hertil. Siden går først live, når timeprisen er kendt.
 - /b2b/login og /b2b/dashboard viderestilles til /erhverv. Reservedelsportalen fjernes.
 
 **Tilmelding**
@@ -118,6 +128,13 @@ Vej 1 bygges i to trin, så det første kan gå live uden at vente på det hele.
 - Rabatten hægtes på i `priceFromCatalog` (`src/lib/repair/catalog-pricing.ts`), når kunden er en godkendt erhvervskunde, og i `computeCaseTotals` (`src/lib/repairs/case-money.ts`) for sager oprettet i admin. Serveren regner; klientens tal bruges ikke.
 - Sager oprettet ved disken får rabatten automatisk, når kunden på sagen har en godkendt aftale. Personalet kan stadig rette prisen med begrundelse.
 - Rabatten gælder kun reparationslinjer, ikke enheder eller tilbehør på samme sag. En linje, hvor personalet har rettet prisen i hånden, får ikke erhvervsrabat oveni.
+
+**It-support**
+
+- Timer registreres som en linje på en sag for kunden: antal timer, hvad der blev lavet, og om det var fjernsupport eller besøg. Om det bliver en reparationssag uden enhed eller en ny sagstype, afgør den, der bygger, ud fra hvad sagsmodellen tillader.
+- Linjen får erhvervsrabatten som en reparationslinje og kommer med på månedsfakturaen og i kreditrammen.
+- Klippekort er et forudbetalt antal timer pr. virksomhed. Brugte timer trækkes fra kortet i stedet for at blive faktureret. Saldoen står på erhvervskunden i admin.
+- Bestilling i trin 1 sker pr. telefon eller via "Ring mig op". Ingen onlinebooking af tekniker og ingen fjernstyringssoftware bygges; I bruger det værktøj, I bruger i dag.
 
 **Afhentning**
 
@@ -174,6 +191,7 @@ Vej 1 bygges i to trin, så det første kan gå live uden at vente på det hele.
 - Brugte enheder på aftalen sælges gennem butikken i trin 1.
 - Rabatten gælder kun reparationslinjer, og butikken bekræfter "samme dag" manuelt.
 - Alt ubetalt tæller mod kreditrammen, og kun ejeren kan hæve den.
+- It-support: timepris med erhvervsrabat og klippekort, ingen fast månedspris, bestilling pr. telefon i trin 1.
 
 ## Åbent hos ejeren
 
@@ -183,6 +201,8 @@ Vej 1 bygges i to trin, så det første kan gå live uden at vente på det hele.
 4. Hvem er den faste kontaktperson, og hvilket telefonnummer står på erhvervssiden?
 5. Hvordan sletter I data på opkøbte enheder i dag (nulstilling på enheden eller et sletteværktøj)? Det er det, slettebeviset dokumenterer.
 6. Bogholderen: hvordan skal månedsfakturaen konteres, når dagsopgørelsen allerede har bogført salget som debitor?
+
+7. Timeprisen på it-support og størrelsen på klippekortet (fx 5 og 10 timer). Mindste fakturerede tid pr. opgave og om kørsel koster ekstra.
 
 ## Overladt til den, der bygger
 
@@ -194,4 +214,5 @@ Vej 1 bygges i to trin, så det første kan gå live uden at vente på det hele.
 
 - Search Console: visninger og klik på /erhverv-siderne efter 6 uger (i dag 201 visninger og 2 klik på 90 dage).
 - Antal tilmeldte og godkendte virksomheder, antal afhentninger, fakturerede kroner pr. måned.
+- Solgte it-timer pr. måned og hvor mange aftalekunder, der køber både reparation og it-support.
 - Andel af "samme dag"-afhentninger, der faktisk blev bragt tilbage samme dag. Tallet skal måles, før det bruges i annoncer.
