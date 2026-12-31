@@ -1,0 +1,176 @@
+{
+ "search": {
+  "collection": {
+   "products": {
+    "165109410": {
+     "id": 165109410,
+     "image": 505488314,
+     "brand": {
+      "title": "TUNIQ"
+     },
+     "code": "NT-47-386",
+     "ean": "8719273493861",
+     "price": {
+      "price": 1.99,
+      "price_incl": 2.4079,
+      "price_excl": 1.99,
+      "price_old": 0,
+      "price_old_incl": 0,
+      "price_old_excl": 0
+     },
+     "url": "tuniq-samsung-galaxy-a18-4g-book-case-tpu-and-pu-p.html",
+     "title": "TUNIQ Samsung Galaxy A18 4G Book Case TPU and PU - Pink",
+     "variant": "Pink"
+    }
+   }
+  }
+ },
+ "product": {
+  "id": 165109410,
+  "image": 505488314,
+  "brand": {
+   "title": "TUNIQ"
+  },
+  "code": "NT-47-386",
+  "ean": "8719273493861",
+  "price": {
+   "price": 1.99,
+   "price_incl": 2.4079,
+   "price_excl": 1.99,
+   "price_old": 0,
+   "price_old_incl": 0,
+   "price_old_excl": 0
+  },
+  "url": "tuniq-samsung-galaxy-a18-4g-book-case-tpu-and-pu-p.html",
+  "title": "TUNIQ Samsung Galaxy A18 4G Book Case TPU and PU - Pink",
+  "variant": "Pink",
+  "images": [
+   "505488314",
+   "505488328",
+   "505488347",
+   "505488361"
+  ]
+ },
+ "listing": [
+  {
+   "id": 165109280,
+   "image": 505210502,
+   "brand": {
+    "title": "TUNIQ"
+   },
+   "code": "NT-47-332",
+   "ean": "8719273493328",
+   "price": {
+    "price": 2.5,
+    "price_incl": 3.025,
+    "price_excl": 2.5,
+    "price_old": 0,
+    "price_old_incl": 0,
+    "price_old_excl": 0
+   },
+   "url": "tuniq-iphone-18-pro-max-iphone-17-pro-ma-165109280.html",
+   "title": "TUNIQ iPhone 18 Pro Max/iPhone 17 Pro Max Back Cover Case Silicone with Pattern and MagSafe - Yellow",
+   "variant": "Yellow"
+  },
+  {
+   "id": 165109282,
+   "image": 505212104,
+   "brand": {
+    "title": "TUNIQ"
+   },
+   "code": "NT-47-214",
+   "ean": "8719273492147",
+   "price": {
+    "price": 3.5,
+    "price_incl": 4.235,
+    "price_excl": 3.5,
+    "price_old": 0,
+    "price_old_incl": 0,
+    "price_old_excl": 0
+   },
+   "url": "tuniq-iphone-18-pro-max-iphone-17-pro-ma-165109282.html",
+   "title": "TUNIQ iPhone 18 Pro Max/iPhone 17 Pro Max Back Cover Case Skintouch TPU and PC with MagSafe - Grey",
+   "variant": "Grey"
+  },
+  {
+   "id": 165109283,
+   "image": 505213586,
+   "brand": {
+    "title": "TUNIQ"
+   },
+   "code": "NT-47-342",
+   "ean": "8719273493427",
+   "price": {
+    "price": 3.5,
+    "price_incl": 4.235,
+    "price_excl": 3.5,
+    "price_old": 0,
+    "price_old_incl": 0,
+    "price_old_excl": 0
+   },
+   "url": "tuniq-iphone-18-pro-max-iphone-17-pro-ma-165109283.html",
+   "title": "TUNIQ iPhone 18 Pro Max/iPhone 17 Pro Max Back Cover Case Airbag TPU and PU with Camera Stand and MagSafe - Grey",
+   "variant": "Grey"
+  },
+  {
+   "id": 165109286,
+   "image": 505201899,
+   "brand": {
+    "title": "TUNIQ"
+   },
+   "code": "NT-47-299",
+   "ean": "8719273492994",
+   "price": {
+    "price": 2.99,
+    "price_incl": 3.6179,
+    "price_excl": 2.99,
+    "price_old": 0,
+    "price_old_incl": 0,
+    "price_old_excl": 0
+   },
+   "url": "tuniq-iphone-18-pro-max-iphone-17-pro-ma-165109286.html",
+   "title": "TUNIQ iPhone 18 Pro Max/iPhone 17 Pro Max Back Cover Case Armour TPU and PC with Stand - Grey",
+   "variant": "Grey"
+  },
+  {
+   "id": 165109292,
+   "image": 505210110,
+   "brand": {
+    "title": "TUNIQ"
+   },
+   "code": "NT-47-328",
+   "ean": "8719273493281",
+   "price": {
+    "price": 2.5,
+    "price_incl": 3.025,
+    "price_excl": 2.5,
+    "price_old": 0,
+    "price_old_incl": 0,
+    "price_old_excl": 0
+   },
+   "url": "tuniq-iphone-18-pro-max-iphone-17-pro-ma-165109292.html",
+   "title": "TUNIQ iPhone 18 Pro Max/iPhone 17 Pro Max Back Cover Case Silicone with Pattern and MagSafe - Light Blue",
+   "variant": "Light Blue"
+  },
+  {
+   "id": 165109297,
+   "image": 505213547,
+   "brand": {
+    "title": "TUNIQ"
+   },
+   "code": "NT-47-341",
+   "ean": "8719273493410",
+   "price": {
+    "price": 3.5,
+    "price_incl": 4.235,
+    "price_excl": 3.5,
+    "price_old": 0,
+    "price_old_incl": 0,
+    "price_old_excl": 0
+   },
+   "url": "tuniq-iphone-18-pro-max-iphone-17-pro-ma-165109297.html",
+   "title": "TUNIQ iPhone 18 Pro Max/iPhone 17 Pro Max Back Cover Case Airbag TPU and PU with Camera Stand and MagSafe - Light Blue",
+   "variant": "Light Blue"
+  }
+ ]
+}

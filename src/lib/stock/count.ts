@@ -203,7 +203,7 @@ function isCountable(p: ProductRow): boolean {
   return isPart(p) || p.attributes?.needs_review === true || (p.is_active !== false && p.status !== "archived");
 }
 
-async function findByCode(db: Db, columns: string, code: string): Promise<ProductRow[]> {
+export async function findByCode(db: Db, columns: string, code: string): Promise<ProductRow[]> {
   const variants = codeVariants(code);
   if (variants.length === 0) return [];
   const results = await Promise.all(

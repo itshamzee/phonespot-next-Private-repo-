@@ -1,5 +1,6 @@
 import type { AttachBarcodeResult, CountChange, CountProgress, CreateDraftResult, LookupResult, SetCountResult } from "@/lib/stock/count";
 import type { CountPartsResult } from "@/lib/stock/count-parts";
+import type { CreateFromSupplierResult, SupplierLookup } from "@/lib/stock/count-supplier";
 import type { DraftKind } from "@/lib/stock/count-schemas";
 import type { CountStoreSlug } from "@/lib/stock/rules";
 
@@ -57,4 +58,12 @@ export function createDraft(input: { kind: DraftKind; title: string; code: strin
 
 export function fetchParts(store: CountStoreSlug) {
   return call<CountPartsResult>(`${BASE}/parts?locationSlug=${store}`);
+}
+
+export function supplierPreview(code: string) {
+  return call<SupplierLookup>(`${BASE}/supplier`, { action: "preview", code });
+}
+
+export function createFromSupplier(input: { code: string; price: number; counted: number }, store: CountStoreSlug) {
+  return call<CreateFromSupplierResult>(`${BASE}/supplier`, { action: "create", ...input, locationSlug: store });
 }

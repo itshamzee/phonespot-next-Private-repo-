@@ -39,3 +39,17 @@ export const createDraftSchema = z.object({
   counted: z.number().int().min(0).max(100_000),
   locationSlug: z.string().max(40).optional(),
 });
+
+const supplierCode = z.string().trim().regex(/^\d{8,14}$/, "Koden kan ikke læses");
+
+export const supplierCountSchema = z.discriminatedUnion("action", [
+  z.object({ action: z.literal("preview"), code: supplierCode }),
+  z.object({
+    action: z.literal("create"),
+    code: supplierCode,
+    /** Salgspris i øre. */
+    price: z.number().int().min(100, "Vælg en salgspris").max(10_000_000),
+    counted: z.number().int().min(0).max(100_000),
+    locationSlug: z.string().max(40).optional(),
+  }),
+]);

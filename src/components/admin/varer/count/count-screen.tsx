@@ -13,6 +13,7 @@ import { ItemCard } from "./item-card";
 import { NameSearch } from "./name-search";
 import { RecentList } from "./recent-list";
 import { ScanField } from "./scan-field";
+import { SupplierItem } from "./supplier-item";
 import { CreateDraft, UnknownCode } from "./unknown-code";
 import { useCountSession } from "./use-count-session";
 
@@ -29,7 +30,7 @@ export function CountScreen({ location, canSwitch }: { location: CountLocation; 
   const [search, setSearch] = useState<{ code: string | null } | null>(null);
 
   const { view, scan } = s;
-  const overlay = camera || search !== null || view.kind === "create";
+  const overlay = camera || search !== null || view.kind === "create" || view.kind === "supplier";
 
   // Fokus tilbage i scanfeltet efter hver handling, så håndscanneren altid virker.
   useEffect(() => {
@@ -182,6 +183,18 @@ export function CountScreen({ location, canSwitch }: { location: CountLocation; 
               code={view.code}
               onFind={() => setSearch({ code: view.code })}
               onCreate={() => s.startCreate(view.code)}
+            />
+          )}
+
+          {view.kind === "supplier" && (
+            <SupplierItem
+              key={view.code}
+              code={view.code}
+              hit={view.hit}
+              store={store}
+              onClose={s.reset}
+              onManual={() => s.startCreate(view.code)}
+              onCreated={s.created}
             />
           )}
 

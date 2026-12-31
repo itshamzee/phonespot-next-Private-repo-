@@ -65,6 +65,16 @@ beforeEach(() => {
       if (url.pathname.endsWith("/create")) {
         return json({ countId: "c7", previousQty: 0, countedQty: body.counted, delta: body.counted, location, productId: "p7", title: body.title }, 201);
       }
+      if (url.pathname.endsWith("/supplier")) {
+        if (body.action === "preview") {
+          return json(
+            body.code === "8719273492147"
+              ? { found: true, supplier: "NT Mobiel", title: "Tuniq Skintouch cover til iPhone 17 Pro Max, grå", image: null, suggestedPrice: 19900, costPrice: null, unknownModels: [] }
+              : { found: false },
+          );
+        }
+        return json({ countId: "c9", previousQty: 0, countedQty: body.counted, delta: body.counted, location, productId: "p9", title: "Tuniq Skintouch cover til iPhone 17 Pro Max, grå" }, 201);
+      }
       if (url.pathname.endsWith("/barcode")) return json({ productId: body.productId, ean: body.code });
       return json({ countId: "c1", previousQty: 0, countedQty: 0, delta: 0 });
     }),
@@ -277,5 +287,39 @@ describe("Optælling", () => {
     });
     expect(api.calls.some((c) => c.url === "/api/admin/products")).toBe(false);
     await waitFor(() => expect(field()).toHaveFocus());
+  });
+
+  it("henter en ukendt stregkode hos leverandøren og beder kun om pris og antal", async () => {
+    setup();
+    scan("8719273492147");
+    expect(await screen.findByText("Tuniq Skintouch cover til iPhone 17 Pro Max, grå")).toBeInTheDocument();
+    expect(screen.getByText("Ny vare · fundet hos NT Mobiel")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "199 kr." })).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(screen.getByRole("button", { name: "149 kr." }));
+    fireEvent.change(screen.getByLabelText("Hvor mange har du talt?"), { target: { value: "6" } });
+    fireEvent.click(screen.getByRole("button", { name: "Gem 6" }));
+    expect(await screen.findByText("Gemt: 6 stk. Tuniq Skintouch cover til iPhone 17 Pro Max, grå")).toBeInTheDocument();
+    expect(api.calls.filter((c) => c.url.endsWith("/supplier")).at(-1)?.body).toEqual({
+      action: "create",
+      code: "8719273492147",
+      price: 14900,
+      counted: 6,
+      locationSlug: "vejle-gaagade",
+    });
+  });
+
+  it("tager ikke en scannet stregkode som antal på en ny leverandørvare", async () => {
+    setup();
+    scan("8719273492147");
+    const qty = await screen.findByLabelText("Hvor mange har du talt?");
+    fireEvent.change(qty, { target: { value: "8719273493427" } });
+    expect(qty).toHaveValue("");
+    expect(screen.getByText("Gem denne vare, før du scanner den næste.")).toBeInTheDocument();
+  });
+
+  it("viser den manuelle vej, når leverandøren ikke kender koden", async () => {
+    setup();
+    scan("5701234567899");
+    expect(await screen.findByRole("button", { name: "Opret ny vare" })).toBeInTheDocument();
   });
 });

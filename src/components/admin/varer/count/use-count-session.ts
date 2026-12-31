@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { CountCandidate, CountProgress } from "@/lib/stock/count";
 import type { CountStoreSlug } from "@/lib/stock/rules";
-import { attachBarcode, fetchProgress, lookupByCode, saveCount, undoCount } from "./api";
+import type { SupplierPreview } from "@/lib/stock/count-supplier";
+import { attachBarcode, fetchProgress, lookupByCode, saveCount, supplierPreview, undoCount } from "./api";
 import {
   countedToday,
   isLargeDifference,
@@ -28,6 +29,8 @@ export type View =
   | ItemView
   | { kind: "candidates"; code: string; list: CountCandidate[]; truncated: boolean }
   | { kind: "unknown"; code: string }
+  /** Ukendt hos os, men fundet hos en leverandør: vælg pris og antal. */
+  | { kind: "supplier"; code: string; hit: SupplierPreview }
   | { kind: "create"; code: string };
 
 /** Det der skal ske, når den nuværende vare er gemt. */
@@ -126,6 +129,9 @@ export function useCountSession(store: CountStoreSlug) {
       setBusy("lookup");
       clearPrompts();
       const res = await lookupByCode(code, store);
+      // Kender vi ikke koden, spørger vi leverandørerne, før personalet bliver bedt om at taste.
+      const supplier =
+        res.ok && res.data.candidates.length === 0 && /^\d{8,14}$/.test(code) ? await supplierPreview(code) : null;
       setBusy(null);
       if (!res.ok) {
         setView({ kind: "idle" });
@@ -134,7 +140,10 @@ export function useCountSession(store: CountStoreSlug) {
         return;
       }
       const { candidates, truncated } = res.data;
-      if (candidates.length === 0) {
+      if (candidates.length === 0 && supplier?.ok && supplier.data.found) {
+        vibrate(40);
+        setView({ kind: "supplier", code, hit: supplier.data });
+      } else if (candidates.length === 0) {
         vibrate(200);
         setView({ kind: "unknown", code });
       } else if (candidates.length === 1) {

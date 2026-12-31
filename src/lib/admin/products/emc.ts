@@ -315,3 +315,19 @@ export function danishCopy(p: SupplierProduct): DanishCopy {
 
   return { title, shortDescription, highlights: highlights.slice(0, 5), description, attributes };
 }
+
+// ---------------------------------------------------------------------------
+// Opslag på stregkode. Den almindelige søgeside sender gæster til forsiden, men
+// søgefeltets eget kald (journal3/search) svarer med de varer, der matcher.
+// ---------------------------------------------------------------------------
+
+export function emcSearchUrl(code: string): string {
+  return `https://euromobilecompany.com/index.php?route=journal3/search&search=${encodeURIComponent(code)}`;
+}
+
+/** Produktlinks i søgesvaret (JSON med indlejret HTML). */
+export function parseEmcSearch(body: string): string[] {
+  const flat = body.replace(/\\\//g, "/");
+  const urls = [...flat.matchAll(/https:\/\/(?:www\.)?euromobilecompany\.com\/en\/[a-z0-9/-]+-\d{4,7}(?=[\\"'?#\s])/g)].map((m) => m[0]);
+  return [...new Set(urls)].filter(isEmcProductUrl);
+}
