@@ -126,8 +126,10 @@ async function copyImages(db: Admin, sources: string[]): Promise<string[]> {
       try {
         const res = await get(source, "image/*");
         const type = (res?.headers.get("content-type") ?? "").split(";")[0].trim();
-        if (!res || !type.startsWith("image/")) return null;
+        // Kun rigtige fotos, og kun når de kan gemmes om til WebP: leverandørens rå fil lægges aldrig i vores lager.
+        if (!res || !["image/jpeg", "image/png", "image/webp"].includes(type)) return null;
         const image = await optimizeProductImage(Buffer.from(await res.arrayBuffer()), type);
+        if (image.contentType !== "image/webp") return null;
         const name = `accessories/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${image.ext}`;
         const { error } = await db.storage.from("product-images").upload(name, image.data, { contentType: image.contentType, cacheControl: IMAGE_CACHE_SECONDS, upsert: false });
         return error ? null : db.storage.from("product-images").getPublicUrl(name).data.publicUrl;
@@ -190,11 +192,12 @@ export async function createFromSupplierForCount(
       product_number: product.articleNumber,
       ...(hit.supplier === "emc" ? { barcode: product.articleNumber } : {}),
       ...(hit.costPrice ? { cost_source: hit.supplier, cost_ref: product.articleNumber, cost_updated_at: new Date().toISOString() } : {}),
-      attributes: { ...row.attributes, ...copy.attributes, created_from: "optaelling" },
+      attributes: { ...row.attributes, ...copy.attributes },
       specifications: {
         ...(row.specifications as Record<string, unknown>),
         source_url: product.sourceUrl,
         supplier: hit.supplier,
+        created_from: "optaelling",
         supplier_title: product.title,
         ...(product.unknownModels.length ? { supplier_models: product.unknownModels } : {}),
         ...(product.modelCodes.length ? { model_codes: product.modelCodes } : {}),
